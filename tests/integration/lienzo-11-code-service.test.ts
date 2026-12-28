@@ -102,6 +102,8 @@ test('LIENZO 1.1 · un fallo a mitad de la escritura devuelve todos los archivos
 test('LIENZO 1.1 · un error de sintaxis conserva la última vista y el archivo de la persona',async t=>{
   const {op,open,put,text}=setup(t),first=open();
   const stamp=op.codeStamp();
+  // La fecha de un archivo avanza a saltos de unos 16 ms, y este cambio no varía su tamaño.
+  await new Promise(done=>setTimeout(done,50));
   put('src/marca.css',aplicacion['src/marca.css']!.replace('#0b5c5c','#223344'));
   assert.notEqual(op.codeStamp(),stamp);
   const edited=open(),paper=op.codePiece(edited.key('button · Salir'),edited.revision).fields.find(f=>f.key==='background')!;

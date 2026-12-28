@@ -4,6 +4,7 @@ import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, rea
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { test, type TestContext } from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { provideDependencies, releaseDependencies } from '../../packages/core/src/live-dependencies.ts';
 
 function put(root: string, files: Record<string, string | Buffer>) {
@@ -246,7 +247,8 @@ test('ni los programas que más pesan son los de la persona: cambiar uno en la c
 test('una copia sin usar suelta las dependencias que se le dieron y las recibe otra vez; lo que instaló su agente se queda', async t => {
   const { project, copy, scratch, use } = monorepo(t), site = '.venv/Lib/site-packages';
   put(project, { '.venv/pyvenv.cfg': 'home = C:\\Python', [`${site}/uno/__init__.py`]: '', [`${site}/uno-1.dist-info/METADATA`]: '', 'vendor/composer/installed.json': '{}' });
-  const give = () => provideDependencies({ projectRoot: project, copyRoot: copy, scratch }), release = () => releaseDependencies({ copyRoot: copy, scratch });
+  // La fecha de un archivo avanza a saltos de unos 16 ms: se espera a que un cambio posterior tenga otra.
+  const give = async () => { await provideDependencies({ projectRoot: project, copyRoot: copy, scratch }); await delay(50); }, release = () => releaseDependencies({ copyRoot: copy, scratch });
   const there = () => ['node_modules', 'paquetes/propio/node_modules', '.venv', 'vendor'].filter(path => existsSync(join(copy, path)));
   await give();
   // Usarlas no cuenta como cambiarlas.

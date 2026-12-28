@@ -2421,6 +2421,10 @@ for (const [name, link] of [['ΦΑΚΕΛΟΣ', 'φακελοσ'], ['ENLACE~1', '
   // El segundo es el nombre corto que Windows da al otro, si el disco los tiene activos.
   test(`un acceso «${link}» en el sitio de «${name}» no deja escribir ni borrar fuera de la copia`, { skip: process.platform !== 'win32' }, async t => {
     const { base, project, open } = workspace(t, { 'a.txt': 'a\n', [name + '/x.txt']: 'del proyecto\n', [name + '/y.txt']: 'y\n' });
+    if (name === 'ENLACE~1') {
+      mkdirSync(join(base, 'nombre-largo'));
+      if (!existsSync(join(base, 'NOMBRE~1'))) return t.skip('Este disco no da nombres cortos.');
+    }
     const copies = await open(), folder = await copies.create('claude'), outside = join(base, 'fuera');
     put(outside, { 'x.txt': 'de fuera\n', 'y.txt': 'y\n' });
     rmSync(join(folder, name), { recursive: true });
