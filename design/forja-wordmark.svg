@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 22">
+  <title>FORJA</title>
+  <g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="bevel">
+    <path d="M3 18.5v-15h14M3 10.5h11"/>
+    <path d="M26 3.5h11l3 3v9l-3 3H26l-3-3v-9z"/>
+    <path d="M47 18.5v-15h13l2 2v4l-2 2H47m9 0 7 7"/>
+    <path d="M83 3.5V15l-3.5 3.5h-8L68 15"/>
+    <path d="m90 18.5 7-15h3l7 15m-14.5-5h12"/>
+  </g>
+</svg>

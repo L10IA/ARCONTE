@@ -1,0 +1,22 @@
+{
+  "@apps/desktop/src/renderer/studios/project-editor/ProjectEditorPanel.tsx": {
+    "Accesos del editor": "Editor shortcuts",
+    "Auto": null,
+    "Abrir por ruta": "Open by path",
+    "Escribe la ruta desde la carpeta del proyecto. Auto reconoce el formato por la extensión.": "Enter a path relative to the project folder. Auto detects the format from the file extension.",
+    "Encontrar por contenido": "Find by content",
+    "Busca una palabra del archivo y abre una coincidencia para editarla.": "Search for a word in the file and open a match to edit it.",
+    "Volver al borrador": "Return to draft",
+    "Ir al archivo abierto": "Go to open file",
+    "Para buscar en una sola carpeta, indica su ruta en el prefijo. Por ejemplo, docs. Déjalo vacío para buscar en todo el proyecto.": "To search one folder, enter its path as the prefix. For example, docs. Leave it blank to search the whole project.",
+    "Procesando… El contenido y el resumen están en modo de lectura.": "Working… The content and summary are read-only for now.",
+    "Archivo de destino": "Target file",
+    "Cambiar la ruta de apertura no cambia el destino. Guardar modifica el archivo abierto.": "Changing the path above does not change the target. Saving updates the open file.",
+    "Edita el contenido para activar el guardado. El resumen es opcional y aparecerá en el historial.": "Edit the content to enable saving. The optional summary will appear in the history.",
+    "Puedes revisar las diferencias antes de guardar los cambios en disco.": "You can review the differences before saving your changes to disk.",
+    "Solo podrás guardar cuando el contenido pase la validación.": "You can save once the content passes validation."
+  },
+  "@apps/desktop/src/renderer/studios/research/ResearchExperimentSection.tsx": {
+    "Los datos, las transformaciones y los resultados se guardan en esta prueba. El proyecto de arriba solo se usa al crear una nueva.": "Data, transformations and results are saved to this test. The project above is only used when creating a new test."
+  }
+}

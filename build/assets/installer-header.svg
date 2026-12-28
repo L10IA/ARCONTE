@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="57" viewBox="0 0 150 57">
+  <title>ARCONTE</title>
+  <defs><clipPath id="art"><path d="M26 0h124v57H7z"/></clipPath></defs>
+  <rect width="150" height="57" fill="#211e1b"/>
+  <image href="../../design/futurismo-industrial.webp" x="7" width="143" height="57" preserveAspectRatio="xMaxYMin slice" clip-path="url(#art)"/>
+  <path d="M112 0h38v57h-55z" fill="#211e1b"/>
+  <image href="arconte.svg" x="112" y="14" width="29" height="29"/>
+</svg>

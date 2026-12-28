@@ -1,0 +1,21 @@
+.fs-app dialog.us-popup:has(.ct-studio){width:min(94vw,750px)}
+.ct-studio{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;overflow-wrap:anywhere}
+.ct-studio *{min-width:0}
+.fs-app .ct-studio :is(p,label,select,section){margin:0}
+.ct-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.ct-row>button:last-child[aria-label]{margin-inline-start:auto}
+.ct-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.fs-app .ct-option,.fs-app .ct-check{display:flex;align-items:flex-start;gap:10px;cursor:pointer;color:#edf4fd}
+.fs-app .ct-option,.fs-app .ct-box{display:grid;gap:6px;line-height:1.5;padding:12px;background:#171d25;border:1px solid #404b59;border-radius:10px}
+.fs-app .ct-option{grid-template-columns:auto minmax(0,1fr);gap:10px;font-size:14px}
+.ct-option:focus-within{outline:2px solid var(--accent)}
+.ct-studio input[type=checkbox]{height:17px;width:17px;flex:none;accent-color:#8ec7ff}
+.ct-option:has(:checked){border-color:#668ab1}
+.ct-studio bdi,.ct-read{display:block;white-space:pre-wrap}
+.ct-new,.ct-sample strong{color:#9be6ca}
+.fs-app .ct-studio .ct-warning{color:#ffdb9d}
+.ct-box{position:relative}
+.ct-crop{position:absolute;inset:0;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none}
+.ct-crop>div{box-sizing:border-box;line-height:1.2;overflow-wrap:anywhere;overflow:hidden}
+.ct-sample{flex:1 1 240px;font-size:14px;line-height:1.6}
+@media(max-width:560px){.ct-grid{grid-template-columns:minmax(0,1fr)}}

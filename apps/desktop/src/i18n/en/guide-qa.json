@@ -1,0 +1,62 @@
+{
+  "@apps/desktop/src/renderer/studios/qa-queue/QaGuide.tsx": {
+    "Planear pruebas": "Plan tests",
+    "Planes": "Plans",
+    "Registrar evidencia": "Record evidence",
+    "Registros": "Records",
+    "Revisar archivos": "Check files",
+    "Rutas indicadas": "Paths entered",
+    "Resolver desacuerdos": "Resolve disagreements",
+    "Abiertos": "Open",
+    "Organizar tareas": "Organize tasks",
+    "Sin terminar": "Unfinished",
+    "Respaldar archivos": "Back up files",
+    "Puntos guardados": "Saved points",
+    "Accesos de calidad y tareas": "Quality and task shortcuts",
+    "Consultando planes y tareas…": "Loading plans and tasks…",
+    "Registra una carpeta en Proyectos para crear planes y tareas.": "Register a folder in Projects to create plans and tasks.",
+    "El proyecto elegido recibe los nuevos planes y tareas. La cola y los registros muestran todos los proyectos.": "New plans and tasks go to the selected project. The queue and records cover all projects.",
+    "Elige qué quieres hacer en este proyecto. Puedes gestionar tareas y respaldos sin crear un plan de pruebas.": "Choose what to do in this project. You can manage tasks and backups without creating a test plan."
+  },
+  "@packages/core/src/qa-factory-service.ts": {
+    "[qa-factory:ambiguous-evidence] Hay varios registros de la misma ejecución. Selecciona la evidencia exacta.": "[qa-factory:ambiguous-evidence] Multiple records match this run. Select the exact evidence record."
+  },
+  "@apps/desktop/src/renderer/studios/qa-queue/QaPlanSection.tsx": {
+    "Elige una evidencia de este proyecto y explica cómo respalda el veredicto.": "Choose evidence from this project and explain how it supports the verdict.",
+    " Para resolver un desacuerdo de otro proyecto, selecciónalo arriba.": " To resolve a disagreement in a different project, select that project above.",
+    "Elige el registro de evidencia": "Select an evidence record",
+    "Crea un plan para vincular los resultados con sus criterios.": "Create a plan to link results to its criteria.",
+    "Identifica esta ejecución con un nombre único, por ejemplo, prueba-01.": "Give this run a unique name, such as test-01.",
+    "Indica la versión o revisión exacta que probaste.": "Enter the exact version or revision you tested.",
+    "Elige el resultado observado. Solo una prueba aprobada satisface el criterio.": "Choose the observed outcome. Only a passing test satisfies the criterion.",
+    "Anota el comando que usaste o explica por qué omitiste la ejecución.": "Enter the command you used or explain why you skipped the run.",
+    "Incluye el fragmento de salida que respalda el resultado. Retira claves y datos personales.": "Include the output excerpt that supports the result. Remove keys and personal data.",
+    "Revisa el criterio y la versión antes de guardar el resultado.": "Review the criterion and version before saving the result.",
+    "Define qué debe funcionar y cómo lo comprobarás. Adapta los ejemplos a tu proyecto. Crear el plan no ejecuta el comando.": "Define what should work and how you will check it. Adapt the examples to your project. Creating a plan does not run the command.",
+    "Vincula una prueba real con el criterio que evaluaste. Registra también los fallos para conservar el historial.": "Link an actual test to the criterion you checked. Record failures as well to preserve the history.",
+    "Este plan pertenece a otro proyecto. El resultado se guardará en el proyecto del plan.": "This plan belongs to another project. The result will be saved in the project that owns the plan.",
+    "Sustituye las rutas de ejemplo por archivos del proyecto. Puedes comprobar enlaces, versiones o la huella SHA-256 sin modificar los archivos.": "Replace the sample paths with files in your project. Check links, versions or SHA-256 hashes without changing the files.",
+    "Describe ambas posturas y acuerda una prueba para decidir. Al resolver, selecciona la ejecución que respalda el veredicto.": "Describe both positions and agree on a test to settle the issue. Select the run that supports your decision."
+  },
+  "@apps/desktop/src/renderer/studios/qa-queue/WorkQueueSection.tsx": {
+    "Asigna un agente y una prioridad. Usa la misma clave de espacio de trabajo para las tareas que no puedan ejecutarse al mismo tiempo.": "Assign an agent and a priority. Use the same worktree key for tasks that cannot run at the same time.",
+    "Al reclamar una tarea sin filtros puedes tomar trabajo de cualquier proyecto. Revisa el espacio y el agente antes de continuar.": "Claiming a task without filters can take work from any project. Check the worktree and agent before continuing."
+  },
+  "@apps/desktop/src/renderer/studios/qa-queue/RestorePointsSection.tsx": {
+    "Elige la tarea antes de editar los archivos. Indica las rutas desde la carpeta de su proyecto, separadas por comas. El respaldo solo incluye esos archivos.": "Select the task before editing the files. Enter paths relative to its project folder, separated by commas. Only those files will be backed up.",
+    "Agrega una tarea a la cola para guardar una copia de sus archivos antes de modificarlos.": "Queue a task to back up its files before making changes."
+  },
+  "@apps/desktop/src/renderer/governance/policy.tsx": {
+    "Probar evaluación consulta las reglas actuales y registra la solicitud en el historial. Conceder permiso guarda una regla activa hasta que la revoques.": "Test evaluation checks the current rules and logs the request in the history. Grant permission saves an active rule until you revoke it.",
+    "Todos los proyectos": "All projects",
+    "Solo este proyecto": "This project only",
+    "El campo vacío o con el valor global abarca todos los proyectos. Escribe el identificador del proyecto para limitar el permiso.": "Leaving the field blank or entering global covers all projects. Enter a project ID to limit the permission.",
+    "El alcance depende de la ruta indicada.": "The scope depends on the path you entered.",
+    "Sin una ruta, esta regla no limita el acceso a una carpeta o archivo.": "Without a path, this rule does not limit access to a folder or file.",
+    "Historial de solicitudes": "Request history",
+    "La simulación solo usa solicitudes registradas con el identificador global. Para consultar un proyecto, escribe su identificador arriba.": "The simulation only uses requests logged under the global ID. Enter a project ID above to check its history.",
+    "La simulación solo usa solicitudes de este proyecto. Puedes probar la revocación de sus permisos y de los permisos globales que le afectan.": "The simulation only uses requests from this project. Test revoking project permissions or global permissions that apply to it.",
+    "Sin permisos activos para este historial": "No active permissions for this history",
+    "Sin límite de ruta": "No path restriction"
+  }
+}

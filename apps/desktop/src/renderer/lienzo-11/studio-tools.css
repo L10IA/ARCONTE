@@ -1,0 +1,45 @@
+.fs-app.us-portal,.le-app.us-portal{display:contents}
+.fs-united .fs-stage{grid-template-rows:auto auto minmax(0,1fr) auto}
+.us-tools{display:flex;align-items:center;gap:4px;background:#20242b;padding:6px 10px;border-bottom:1px solid var(--line);min-width:0}
+.us-tools button svg:not(.model-symbol){stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.us-tools small{margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fs-app .us-more{display:none}
+@container mesa (max-width:1000px){
+  .us-tools:not([data-all]) .us-extra,.fs-app .us-tools small{display:none}
+  .fs-app .us-tools{gap:2px;padding-inline:8px}
+  .fs-app .us-tools button:not(:last-child){padding-inline:7px}
+  .fs-app .us-more{display:inline-flex;color:var(--accent)}
+}
+@container mesa (max-width:560px){
+  .us-tools button svg:not(.model-symbol){display:none}
+  .fs-app .us-tools button:not(:last-child){padding-inline:5px}
+}
+.us-tools button:last-child{border:1px solid #475263;border-radius:50%;width:29px;min-height:29px;flex:none}
+.fs-app .us-popup:has(iframe){width:min(1000px,96vw)}
+.fs-app .us-popup:has(.sk-root){width:min(1160px,96vw)}
+.fs-app .us-popup{overflow-wrap:anywhere}
+.us-menu{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.us-menu button{min-height:52px;background:#2a323d}
+.us-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px}
+.us-split>div{min-width:0}
+.us-split iframe{width:100%;height:min(71dvh,800px);border-radius:10px;background:#111;border:1px solid #465265}
+.us-trial{display:grid;gap:12px;align-content:start;justify-items:start}
+.us-still{display:block;max-width:100%;max-height:min(62dvh,760px);border-radius:10px;border:1px solid #465265}
+.us-split ul,.us-popup ol{padding-left:20px}
+.us-popup li{margin-block:7px}
+.us-actions,.us-swatches{display:flex;gap:8px;flex-wrap:wrap}
+.us-swatches{margin:14px 0}
+.us-swatches i{width:16px;height:16px;border:1px solid #ffffff45;border-radius:50%}
+.us-quiz{background:#191e25;border-radius:12px;padding:14px}
+.us-quiz button{margin:0 6px 6px 0}
+.us-split input[type=range]{accent-color:#9bcaff}
+@media(max-width:720px){
+ .us-split{grid-template-columns:100%;gap:14px}
+ .us-split iframe{height:60dvh}
+ .us-tools{gap:0;padding:4px 5px}
+ .fs-app .us-tools button{padding:5px 7px;gap:4px}
+}
+@media(max-width:430px){
+ .us-menu{grid-template-columns:100%}
+ .us-tools small{width:0}
+}

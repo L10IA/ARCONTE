@@ -1,0 +1,47 @@
+.workspace-file-icon {
+  display: block;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  color: var(--ink);
+}
+
+.workspace-file-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  text-align: start;
+}
+
+.workspace-file-label > :last-child { min-width: 0; overflow-wrap: anywhere; }
+
+.workspace-project-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.workspace-project-heading > div { min-width: 0; }
+
+.project-illustration {
+  flex: none;
+  display: block;
+  width: clamp(88px, 16%, 152px);
+  height: 80px;
+  object-fit: cover;
+  object-position: 60% 22%;
+  border-radius: var(--radius-detail);
+}
+
+.workspace-file-icon[hidden], .project-illustration[hidden] { display: none; }
+
+@media (max-width: 650px) {
+  .project-illustration { width: 74px; height: 64px; object-position: center; }
+}
+
+@media (forced-colors: active) {
+  .project-illustration { display: none; }
+}

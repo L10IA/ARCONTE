@@ -1,0 +1,55 @@
+.le-app .le-left .le-workspace{padding:10px 12px;display:grid;gap:1px}
+.le-app .le-workspace button{justify-content:flex-start;gap:10px;min-height:32px;text-align:left}
+.le-workspace svg{color:var(--le-muted)}
+.le-app .le-workspace button:first-child{color:var(--le-blue)}
+.le-workspace button:first-child svg{color:currentColor}
+.le-app .le-layers .le-count{font-size:11px;color:var(--le-muted);font-weight:400;margin-left:5px}
+.le-variants{display:flex;flex-direction:column;gap:16px;overflow:auto;min-height:0;padding:16px 24px}
+.le-option-top,.le-options-grid,.le-experiment,.le-allow,.le-tint-choice{display:flex;align-items:center;gap:14px}
+.le-option-top{flex-wrap:wrap}
+.le-option-top>div{margin-right:auto}
+.le-option-top label{display:flex;align-items:center;gap:10px}
+.le-app .le-option-top select,.le-app .le-direction .le-row select{width:auto;margin:0}
+.le-options-grid{display:grid;grid-template-columns:repeat(5,minmax(138px,1fr));gap:12px;flex:none;overflow:auto;padding:2px}
+.le-options-grid article,.le-hidden-choice{border:1px solid var(--le-line);border-radius:12px;overflow:hidden;padding:6px;background:var(--le-bg);min-width:0;position:relative}
+.le-options-grid .le-picked{border-color:var(--le-blue);box-shadow:0 0 0 1px var(--le-blue)}
+.le-app .le-options-grid button{width:100%;margin-top:6px;line-height:1.3}
+.le-app .le-options-grid button span{height:13px;width:13px;border:1px solid #8886;border-radius:100%}
+.le-options-grid button:after{content:'';position:absolute;inset:0}
+.le-choice-demo{height:clamp(160px,25vh,300px);overflow:hidden}
+.le-hidden-choice{height:100%;display:grid;align-content:center;text-align:center;color:var(--le-muted);font-size:13px}
+.le-hidden-choice button{color:var(--le-blue)}
+.le-experiment{display:grid;grid-template-columns:minmax(260px,1fr) minmax(310px,1.35fr);align-items:start;gap:32px;width:min(100%,1040px);align-self:center}
+.le-option-edit,.le-option-live{display:grid;gap:12px;padding:12px 0 16px;min-width:0}
+.le-option-edit .le-row{flex-wrap:wrap}
+.le-option-edit label{flex:1}
+.le-app .le-option-edit input{margin-top:6px}
+.le-option-live>p{text-align:center}
+.le-option-phone{width:100%;max-width:390px;justify-self:center;max-height:clamp(310px,44vh,700px);overflow:auto;border-radius:12px;background:var(--le-bg)}
+.le-option-phone .prototype-surface{border:0;min-height:0}
+.le-allow{line-height:1.5;margin:12px 0;gap:10px}
+.le-allow input{flex:none}
+.le-direction .le-buttons img{width:42px;height:28px;border-radius:4px;object-fit:cover}
+.le-direction .le-tint-choice{flex-wrap:wrap;margin-top:10px}
+.le-direction .le-row:has(select){margin-top:10px;flex-wrap:wrap}
+@media(max-width:760px){
+  .le-variants{overflow:visible;padding:12px;gap:12px}
+  .le-options-grid{grid-template-columns:repeat(5,138px);gap:8px}
+  .le-experiment{grid-template-columns:1fr;gap:0}
+  .le-option-live .le-row{flex-wrap:wrap}
+  .le-allow{align-items:flex-start}
+}
+
+@media(min-width:1160px){
+  .le-variants{display:grid;grid-template-columns:minmax(0,1fr) minmax(350px,32%);grid-template-rows:auto auto 1fr;gap:16px 28px}
+  .le-option-top,.le-options-grid{grid-column:1}
+  .le-experiment{display:contents}
+  .le-option-live{grid-column:2;grid-row:1/4;align-self:stretch;display:flex;flex-direction:column;min-height:0;padding-top:0}
+  .le-option-phone{align-self:center;max-height:none;min-height:260px}
+  .le-option-live>.le-row{flex-wrap:wrap}
+  .le-option-edit{grid-template-columns:1fr 1fr;align-items:center;align-content:start;gap:12px 28px;padding:10px 14px}
+  .le-option-edit>:first-child,.le-option-edit>p:last-child{grid-column:1/-1}
+  .le-choice-demo{height:clamp(180px,30vh,320px)}
+  .le-options-grid{gap:8px;grid-template-columns:repeat(5,minmax(120px,1fr))}
+  .le-app .le-options-grid button{padding:6px;font-size:12px}
+}

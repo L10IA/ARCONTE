@@ -1,0 +1,185 @@
+{
+  "@apps/desktop/src/renderer/acp-feedback.ts": {
+    "Guardando proyecto…": "Saving project…",
+    "Abriendo resultado…": "Opening result…",
+    "/Esta carpeta ya pertenece a un proyecto/": "/This folder already belongs to a project/",
+    "/^(No se encontró |No encontramos |No se pudo abrir|No se pudieron cerrar|No se reconoce |Se denegó |Elige |Selecciona |Conecta |Recupera |Confirma |Escribe |Espera |Ya hay |La carpeta |El historial supera |Solo se abren |Usa una ruta |El agente |El modelo |La conexión |La sesión |El resultado |El visor |El control de revisión |La revisión |Los datos de entrada |Parámetros? de proyecto |No hay una ejecución |Esta tarea |Este permiso |Este proyecto |Operación |Acción |Movimiento |Aspecto |Opción de configuración )/": "/^(?:Couldn't (?:find|open|close) |We couldn't find |(?:The local|The Git) executable |No safe local |Node\\.js wasn't |Antigravity CLI wasn't |ARCONTE's MCP relay |FORJA doesn't recognize |That (?:action|operation) isn't |That project operation |Delegation permission |(?:First )?[Cc]hoose |Select |Connect |Recover |Confirm |Enter |Write |Wait for |Use (?:a|an absolute) path |A (?:Codex task|run with|restore|shutdown|Blender render) |An image picker |Another review |The (?:[\\w-]+ ){0,2}folder |The history exceeds |Only text documents |The (?:[\\w-]+ ){0,2}(?:agent|model|connection|session|result|viewer|review|input) |The (?:organization revision|review control|project's model|task's model|declared functional|Claude Code session) |Project parameters? |There's no active |This (?:task|permission|project) |(?:Unknown|Invalid|Unsupported) [\\w ]*(?:operation|action)\\b|Operation |Action |Agent operation |Write operation |Duplicate action |Settings option )/"
+  },
+  "@apps/desktop/src/renderer/acp-markdown.tsx": {
+    "/^¿[^\\n]{1,400}\\?$/": "/^[^\\n]{2,400}\\?$/"
+  },
+  "@apps/desktop/src/renderer/chat-intents.ts": {
+    "/^(?:crea|crear|cr[eé]ame|puedes crear|quiero crear) (?:un |el )?(?:nuevo )?proyecto(?: nuevo)?(?: (.+))?$/iu": "/^(?:create|make|start|can you (?:create|make)|i want to (?:create|make|start)) (?:a |an |the )?(?:new )?project(?: (.+))?$/iu",
+    "/^(?:mueve|mover|pasa|traslada|guarda|puedes mover|quiero mover) (?:(?:este|el) chat|(?:esta|la) conversaci[oó]n) (?:a|al|en) (.+)$/iu": "/^(?:move|put|save|can you move|i want to move) (?:this|the) (?:chat|conversation) (?:to|into|in) (.+)$/iu",
+    "/^(?:(?:el|un|otro|mi) )?proyecto(?: (.+))?$/iu": "/^(?:(?:the|a|another|my) )?project(?: (.+))?$/iu",
+    "/^(?:de qu[eé] (?:trata|se trata|es|va)|en qu[eé] consiste|qu[eé] (?:hace|es)|resume|describe|explica|expl[ií]came) (?:el|este|mi) proyecto(?: actual)?$/iu": "/^(?:what (?:is|does) (?:the|this|my) (?:current )?project(?: (?:about|do))?|what['’]s (?:the|this|my) (?:current )?project about|(?:summarize|describe|explain) (?:the|this|my) (?:current )?project)$/iu",
+    "/\\by (?:crea|mueve|env[ií]a|ejecuta|borra|elimina)\\b/iu": "/\\band (?:create|move|send|run|delete|remove)\\b/iu",
+    "/^\\/(proyecto|mover)(?: (.+))?$/iu": "/^\\/(project|move)(?: (.+))?$/iu",
+    "proyecto": "project",
+    "/^por favor,? /iu": "/^please,? /iu",
+    "/,? por favor$/iu": "/,? please$/iu",
+    "/^desde cero$/iu": "/^from scratch$/iu",
+    "/^(?:llamado|que se llame|con (?:el )?nombre(?: de)?) (.+)$/iu": "/^(?:called|named|with the name(?: of)?) (.+)$/iu",
+    "/^(?:para|con|de|en|desde|y|que|llamado)\\b/iu": "/^(?:for|with|of|in|from|about|and|that|called|named)\\b/iu",
+    "/^llamado /iu": "/^(?:called|named) /iu",
+    "/^(?:dime|cu[eé]ntame|expl[ií]came|puedes decirme) ¿?/iu": "/^(?:tell me|can you tell me|explain) /iu",
+    "/^(?:dame|haz) un resumen de(?:l| este| mi) proyecto$/iu": "/^give me a summary of (?:the|this|my) project$/iu"
+  },
+  "@apps/desktop/src/renderer/lienzo-ui-helpers.ts": {
+    "/El documento cambió \\(revisión actual \\d+, esperada \\d+\\)/": "/The document changed \\(current revision \\d+, expected \\d+\\)/"
+  },
+  "@apps/desktop/src/renderer/prototype-code.ts": {
+    "/datos (de ejemplo|ficticios)/i": "/(?:sample|made-up|fictional) data/i"
+  },
+  "@apps/desktop/src/renderer/studios/forge/ForgeAcquisitionSection.tsx": {
+    "/prototypeRunner|qaRunner|falta el ejecutor/i": "/prototypeRunner|qaRunner|runner is missing/i"
+  },
+  "@apps/desktop/src/renderer/studios/project-editor/ProjectEditorPanel.tsx": {
+    "/conflict|cambi[oó]|modificad|lease|concurrente/i": "/conflict|\\bchanged\\b|modified|lease|concurrent/i"
+  },
+  "@apps/desktop/src/renderer/teams/team-templates-panel.tsx": {
+    "/nombre de puesto/i": "/role name/i",
+    "/nombre/i": "/\\bname\\b/i"
+  },
+  "@apps/desktop/src/renderer/teams/teams-model.ts": {
+    "/^Nombre de plantilla/": "/^Invalid template name/",
+    "/^Tope de tokens/": "/^Invalid token cap/",
+    "/^(?:Verificación|El verificador)/": "/^(?:Verification|The verifier)/",
+    "/^Segunda opinión/": "/^Second opinion/",
+    "/^Nivel (\\d+), puesto (\\d+)/": "/^Level (\\d+), role (\\d+)/",
+    "/^Nivel (\\d+):/": "/^Level (\\d+):/",
+    "/^Nivel «(.*)»:/": "/^Level “(.*)”:/",
+    "/^Puesto(?: repetido:)? ([a-z0-9-]+)[:.]/": "/^(?:Duplicate role:|Role) ([a-z0-9-]+)[:.]/",
+    "/nivel/i": "/level/i"
+  },
+  "@apps/desktop/src/renderer/settings/settings-guide.tsx": {
+    "de": "of",
+    "el": "the",
+    "la": "to",
+    "los": "and",
+    "las": "a",
+    "un": "an",
+    "una": "in",
+    "en": "on",
+    "por": "by",
+    "para": "for"
+  },
+  "@apps/desktop/src/renderer/studio-chat-targets.ts": {
+    "nombre": "name",
+    "ancho": "width",
+    "alto": "height",
+    "texto": "text",
+    "fuente": "font size",
+    "relleno": "fill",
+    "borde": "border",
+    "fondo": "background",
+    "añadir título": "add title",
+    "tipo": "type",
+    "ficha": "form",
+    "editables": "editable",
+    " Usa píxeles enteros y colores #RRGGBB. «fuente» es el tamaño del texto en píxeles. «añadir título» crea una capa de texto nueva.": " Use whole pixels and #RRGGBB colors. “font size” is the text size in pixels. “add title” creates a new text layer."
+  },
+  "@apps/desktop/src/renderer/forge-workspace.tsx": {
+    "combinar": "merge",
+    "extraer": "extract",
+    "reordenar": "reorder",
+    "Páginas": "Pages"
+  },
+  "@packages/contracts/src/conversation-form.ts": {
+    "pregunta": "question",
+    "respuesta": "answer",
+    "respuestas": "answers",
+    "comentario": "comment"
+  },
+  "@apps/desktop/src/renderer/chat-requests.tsx": {
+    "Codex cargó instrucciones externas": "Codex loaded external instructions"
+  },
+  "@apps/desktop/src/main/governance/team-executor.ts": {
+    "/(?:^|\\n)## Fuente (README\\.md@[0-9a-f]{64})\\n([\\s\\S]*?)(?=\\n\\n## Fuente |$)/": "/(?:^|\\n)## Source (README\\.md@[0-9a-f]{64})\\n([\\s\\S]*?)(?=\\n\\n## Source |$)/"
+  },
+  "@apps/desktop/src/main/governance/egm-executor.ts": {
+    "Modo ": "Strict ",
+    "Instrucciones": "Stage-specific instructions",
+    "Trabaja ": "Work only with ",
+    "## Borrador a auditar": "## Draft to audit",
+    "## Borrador original": "## Original draft",
+    "## Informe de revisión independiente": "## Independent review report",
+    "## Archivos de referencia del proyecto": "## Project reference files"
+  },
+  "@apps/desktop/src/main/governance/visual-studio-validation.ts": {
+    "Campo IPC prohibido: ": "Forbidden IPC field: ",
+    "Campo IPC prohibido: projectRoot": "Forbidden IPC field: projectRoot"
+  },
+  "@packages/core/src/support-bundle-service.ts": {
+    "Se alcanzó el límite de archivos de la vista previa.": "The preview file limit was reached."
+  },
+  "@packages/core/src/context-memory-service.ts": {
+    "/supera el límite/": "/exceeds (?:the|this version's) /",
+    "acordado": null,
+    "bugs": null
+  },
+  "@apps/desktop/src/renderer/lienzo-workspace.tsx": {
+    ".lienzo-header select[aria-label=\"Documento de LIENZO\"]": ".lienzo-header select[aria-label=\"LIENZO document\"]"
+  },
+  "@packages/core/src/forge-external-service.ts": {
+    "CRC-32 de texto UTF-8": null
+  },
+  "@packages/core/src/forge-external-catalog.ts": {
+    "if ($null -eq $payload.inputBase64) { throw 'Selecciona una entrada UTF-8.' }": null,
+    "if ($bytes.Length -gt 65536) { throw 'La entrada supera los 65536 bytes.' }": null,
+    "if ($LASTEXITCODE -ne 0 -or $result -isnot [string] -or $result -cnotmatch '^[0-9A-F]{8}$') { throw 'Salida CRC-32 inválida.' }": null
+  },
+  "@packages/core/src/forge-package-builder.ts": {
+    "if ([string]::IsNullOrEmpty($payload.inputBase64)) { throw 'Selecciona un archivo CSV con datos.' }": null,
+    "if ($rows.Count -eq 0) { throw 'El CSV necesita una cabecera y al menos una fila.' }": null
+  },
+  "@packages/core/src/system-bar-paths.ts": {
+    "utf8": null
+  },
+  "@apps/desktop/src/main/screen-control.ts": {
+    "es": null
+  },
+  "@packages/core/src/qa-plan-runner.ts": {
+    "Hash SHA-256 inválido": "Invalid SHA-256 hash"
+  },
+  "@apps/desktop/src/renderer/studios/deliverables/SourcesAndOutcomesSection.tsx": {
+    "Incumplido": "Not met"
+  },
+  "@packages/mcp-bridges/src/mcp-stdio.mjs": {
+    "utf8": null
+  },
+  "@packages/mcp-bridges/src/bridge-policy.mjs": {
+    "utf8": null
+  },
+  "@packages/mcp-bridges/src/codex-mcp-server.mjs": {
+    "utf8": null,
+    "xhigh": null,
+    "ARCONTE MCP": null,
+    "Codex {0}.": null
+  },
+  "@packages/mcp-bridges/src/claude-code-mcp-server.mjs": {
+    "utf8": null,
+    "xhigh": null,
+    "opus": null
+  },
+  "@packages/mcp-bridges/src/antigravity-mcp-server.mjs": {
+    "utf8": null,
+    "archivo": null,
+    "encargo": null,
+    "entrega": null,
+    "bloqueo": null,
+    "acuse": null,
+    "aviso": null,
+    "ninguno": null,
+    "de: {0}": null,
+    "para: {0}": null,
+    "fecha: {0}": null,
+    "tipo: {0}": null,
+    "worktree: {0}": null,
+    "archivos: {0}": null,
+    "responde_a: {0}": null
+  },
+  "@apps/desktop/src/renderer/chat-work.tsx": {
+    ".cw-edit select": null
+  }
+}

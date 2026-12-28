@@ -1,0 +1,314 @@
+{
+  "OK": null,
+  "» (v": "” (v",
+  "{0} «{1}»": "{0} “{1}”",
+  "@apps/desktop/src/renderer/context-memory-panel.tsx": {
+    " «": " “",
+    "»": "”"
+  },
+  "@apps/desktop/src/renderer/OrganizationWorkspace.tsx": {
+    "».": "”.",
+    "«": "“"
+  },
+  "@apps/desktop/src/renderer/teams/team-templates-panel.tsx": {
+    " a ": " to ",
+    "«": "“",
+    "»?": "”?",
+    "problemas": "issues"
+  },
+  "@apps/desktop/src/renderer/teams/api-connections-panel.tsx": {
+    "»?": "”?"
+  },
+  "A&lejar": "Zoom &out",
+  "Ve&ntana": "&Window",
+  "Python": null,
+  "Bash": null,
+  "Rust": null,
+  "Unlicense": null,
+  "Arial": null,
+  "Georgia": null,
+  "Verdana": null,
+  "Microsoft": null,
+  "Grep": null,
+  "Glob": null,
+  "Bearer ": null,
+  "Bearer": null,
+  "Bearer {0}": null,
+  "Temp": null,
+  "Planificado": "Planned",
+  "Hecha": "Done",
+  "Incumplido": "Unmet",
+  "Cumplido": "Met",
+  "Urgente": "Urgent",
+  "Alta": "High",
+  "Acento": "Accent",
+  "Primario": "Primary",
+  "Informativa": "Informational",
+  "Respondiendo…": "Responding…",
+  "Componentes": "Components",
+  "Traza": "Trace",
+  "{0} % consumido": "{0}% used",
+  "Catalizador inventivo (TRIZ)": "Inventive catalyst (TRIZ)",
+  "@packages/core/src/team-execution-workers.ts": {
+    " devoluciones.": " returns.",
+    " caracteres.]": " characters.]"
+  },
+  "Cor&tar": "Cu&t",
+  "&Acercar": "Zoom &in",
+  "&Minimizar": "&Minimize",
+  "@packages/core/src/forge-service.ts": {
+    " (limpiado)": " (cleaned up)"
+  },
+  "@apps/desktop/src/renderer/studios/qa-queue/RestorePointsSection.tsx": {
+    " archivo(s)": " file(s)"
+  },
+  "@apps/desktop/src/renderer/studios/forge/ForgeSuggestionsSection.tsx": {
+    " ocurrencias": " occurrences",
+    "ninguno": "none"
+  },
+  "@apps/desktop/src/renderer/profiles-security-panel.tsx": {
+    " paso(s))": " step(s))",
+    " y ": " and ",
+    "docs/reporte.pdf": "docs/report.pdf",
+    "n/d": "n/a"
+  },
+  "@apps/desktop/src/renderer/ui/feature-map.tsx": {
+    " temas": " topics"
+  },
+  " · Eliminados: ": " · Deleted: ",
+  " · Incumplidos: ": " · Unmet: ",
+  " · Indeterminables: ": " · Undetermined: ",
+  " · Medido: ": " · Measured: ",
+  " · Recibiendo…": " · Receiving…",
+  " · Redacciones: ": " · Redactions: ",
+  " · Redacciones:": " · Redactions:",
+  "· Redacciones: ": "· Redactions: ",
+  "@packages/contracts/src/team-execution.ts": {
+    " elementos.": " items."
+  },
+  "@apps/desktop/src/renderer/ui/local-extension-scope.tsx": {
+    " y ": " and ",
+    "proyecto": "project"
+  },
+  "@apps/desktop/src/renderer/forge-workspace.tsx": {
+    " y ": " and ",
+    "compuesto.pdf": "combined.pdf",
+    "optimizada.{0}": "optimized.{0}"
+  },
+  "; red: ": "; network: ",
+  "Acercar": "Zoom in",
+  "Alejar": "Zoom out",
+  "Activaciones (": "Activations (",
+  "Atestaciones (": "Attestations (",
+  "Bajar": "Move down",
+  "Subir": "Move up",
+  "Beneficio:": "Benefit:",
+  "Coherente": "Consistent",
+  "Conectando…": "Connecting…",
+  "Conectando": "Connecting",
+  "Corridas": "Runs",
+  "Cuadrado 1:1": "Square 1:1",
+  "Cualquiera": "Any",
+  "Dependientes inversos: ": "Reverse dependents: ",
+  "Elipse": "Ellipse",
+  "Flecha": "Arrow",
+  "General equilibrado": "Balanced general",
+  "Horizontal 16:9": "Landscape 16:9",
+  "Vertical 9:16": "Portrait 9:16",
+  "Importable: ": "Can be imported: ",
+  "Importando…": "Importing…",
+  "Ir a": "Go to",
+  "Mitad derecha": "Right half",
+  "Mitad izquierda": "Left half",
+  "Ninguno": "None",
+  "No concluyente": "Inconclusive",
+  "No comprobable": "Can't be checked",
+  "No instalada": "Not installed",
+  "No satisfecho": "Not met",
+  "Satisfecho": "Met",
+  "Organigrama:": "Team chart:",
+  "Posponer": "Postpone",
+  "Predeterminada": "Default",
+  "Predeterminada: {0}": "Default: {0}",
+  "Reabrir": "Reopen",
+  "Reclamo: ": "Claim: ",
+  "Recompilar": "Rebuild",
+  "Reconsiderar": "Reconsider",
+  "Reducido": "Reduced",
+  "Refutada": "Refuted",
+  "Reintentando…": "Retrying…",
+  "Respaldada": "Supported",
+  "Retirado": "Withdrawn",
+  "Siguientes": "Next",
+  "Sintetizador (Synthesizer)": "Synthesizer",
+  "Sintetizar": "Synthesize",
+  "Superado": "Superseded",
+  "Trazo": "Stroke",
+  "Agenda": "Calendar",
+  "Denegar": "Deny",
+  "Servicios": "Services",
+  "[+Permitida] ": "[+Allowed] ",
+  "[-Bloqueada] ": "[-Blocked] ",
+  "[Imagen]": "[Image]",
+  "[llave omitida]": "[key omitted]",
+  "@packages/agents/src/visual-image-broker.ts": {
+    "[omitido]": "[omitted]"
+  },
+  "@packages/core/src/visual-studio-generation.ts": {
+    "[omitido]": "[omitted]"
+  },
+  "@packages/core/src/research-experiment-service.ts": {
+    "[ruta-oculta]": "[hidden-path]",
+    "$1[ruta-oculta]": "$1[hidden-path]",
+    "$1[ruta-oculta]$1": "$1[hidden-path]$1"
+  },
+  "@packages/core/src/arconte-hub-transport.ts": {
+    "[ruta]": "[path]"
+  },
+  "@packages/agents/src/lienzo-mcp-broker.ts": {
+    "[ruta]": "[path]"
+  },
+  "@packages/core/src/chat-work-effects.ts": {
+    "[temporal]": "[temporary]"
+  },
+  "<PROYECTO>": "<PROJECT>",
+  "C:\\ruta\\archivo.ts": "C:\\path\\file.ts",
+  "C:\\ruta\\documento-a.pdf": "C:\\path\\document-a.pdf",
+  "C:\\ruta\\imagen.png": "C:\\path\\image.png",
+  "C:\\ruta\\proyecto": "C:\\path\\project",
+  "C:\\ruta\\resultado.pdf": "C:\\path\\result.pdf",
+  "Ej. 12:34": "E.g., 12:34",
+  "Importa un marco de Figma como PNG o SVG.": "Import a Figma frame as PNG or SVG.",
+  "SVG (saneado)": "SVG (sanitized)",
+  "@apps/desktop/src/renderer/studios/forge/ForgeAcquisitionSection.tsx": {
+    "conversor-1.0.zip": "converter-1.0.zip",
+    "forja://internal/conversor": "forja://internal/converter",
+    "https://example.org/conversor": "https://example.org/converter"
+  },
+  "@apps/desktop/src/renderer/studios/collaboration/TeamRunsSection.tsx": {
+    "datos/inventario.csv": "data/inventory.csv"
+  },
+  "@apps/desktop/src/renderer/deliverables-panel.tsx": {
+    "docs/entregable-local.md": "docs/local-deliverable.md",
+    "docs/nota.md": "docs/note.md"
+  },
+  "@apps/desktop/src/renderer/studios/qa-queue/QaPlanSection.tsx": {
+    "docs/indice.md": "docs/index.md"
+  },
+  "@apps/desktop/src/renderer/qa-queue-panel.tsx": {
+    "docs/indice.md": "docs/index.md",
+    "docs/nota-cola.txt": "docs/queue-note.txt",
+    "inestable": "flaky"
+  },
+  "@apps/desktop/src/renderer/studios/project-editor/ProjectEditorPanel.tsx": {
+    "documentos/archivo.md": "documents/file.md"
+  },
+  "@apps/desktop/src/renderer/chat-work.tsx": {
+    "src/acceso.ts": "src/sign-in.ts"
+  },
+  "@apps/desktop/src/renderer/side-chat-panel.tsx": {
+    "src/archivo.ts": "src/file.ts"
+  },
+  "@apps/desktop/src/renderer/prototype-code.ts": {
+    "nombre@example.org": "name@example.org"
+  },
+  "@apps/desktop/src/renderer/studios/visual-studio/ApiImageGeneratorSection.tsx": {
+    "assets/generated/portada.png": "assets/generated/cover.png"
+  },
+  "@apps/desktop/src/renderer/studios/visual-studio/CodexImageGeneratorSection.tsx": {
+    "assets/generated/codex-portada.png": "assets/generated/codex-cover.png"
+  },
+  "@packages/core/src/workflow-studio-egm.ts": {
+    "02-informe-revision": null,
+    "03-propuesta-ajustes": null
+  },
+  "@apps/desktop/src/renderer/settings/local-extension-library.tsx": {
+    "elementos": "items"
+  },
+  "@apps/desktop/src/renderer/studios/qa-queue/QaEvaluationSection.tsx": {
+    "contaminada": "contaminated"
+  },
+  "@packages/core/src/policy-broker-service.ts": {
+    "denegada": "denied"
+  },
+  "@apps/desktop/src/main/index.ts": {
+    "gobernanza": "governance"
+  },
+  "gravedad alta": "high severity",
+  "@apps/desktop/src/renderer/ui/project-pickers.tsx": {
+    "marcadas": "selected",
+    "proyecto": "project"
+  },
+  "@packages/core/src/forge-manifest-registry.ts": {
+    "ninguno": "none"
+  },
+  "@packages/core/src/coordinated-release-service.ts": {
+    "ninguno": "none"
+  },
+  "no (": "no (",
+  "no concluyente": "inconclusive",
+  "no reportado": "not reported",
+  "par #{0}": "pair #{0}",
+  "@packages/core/src/quota-work.ts": {
+    "respuesta": "answer"
+  },
+  "@packages/core/src/lienzo-service.ts": {
+    "fondo-carbon": "charcoal-background",
+    "texto-hueso": "bone-text"
+  },
+  "es-MX": "en-US",
+  "@apps/desktop/src/renderer/governance/policy.tsx": {
+    "(global)": null
+  },
+  "@apps/desktop/src/renderer/ui/contextual-help-content.ts": {
+    "01-instalar-y-primer-arranque.md": "01-install-and-first-launch.md",
+    "02-organizar-proyectos.md": "02-organize-projects.md",
+    "03-memoria-e-historiales.md": "03-memory-and-histories.md",
+    "04-encargos-permisos-y-tareas.md": "04-assignments-permissions-and-tasks.md",
+    "05-editar-y-versionar-entregables.md": "05-edit-and-version-deliverables.md",
+    "06-revisar-y-resolver-qa.md": "06-review-and-resolve-qa.md",
+    "07-capacidades-en-forja.md": "07-capabilities-in-forja.md",
+    "08-flujos-y-entregas-coordinadas.md": "08-flows-and-coordinated-deliveries.md",
+    "09-vigilar-avisos-y-apagado.md": "09-monitoring-alerts-and-shutdown.md",
+    "docs/manual/01-instalar-y-primer-arranque.md": "docs/manual/en/01-install-and-first-launch.md",
+    "docs/manual/02-organizar-proyectos.md": "docs/manual/en/02-organize-projects.md",
+    "docs/manual/03-memoria-e-historiales.md": "docs/manual/en/03-memory-and-histories.md",
+    "docs/manual/04-encargos-permisos-y-tareas.md": "docs/manual/en/04-assignments-permissions-and-tasks.md",
+    "docs/manual/05-editar-y-versionar-entregables.md": "docs/manual/en/05-edit-and-version-deliverables.md",
+    "docs/manual/06-revisar-y-resolver-qa.md": "docs/manual/en/06-review-and-resolve-qa.md",
+    "docs/manual/07-capacidades-en-forja.md": "docs/manual/en/07-capabilities-in-forja.md",
+    "docs/manual/08-flujos-y-entregas-coordinadas.md": "docs/manual/en/08-flows-and-coordinated-deliveries.md",
+    "docs/manual/09-vigilar-avisos-y-apagado.md": "docs/manual/en/09-monitoring-alerts-and-shutdown.md",
+    "Escape": null
+  },
+  "ARCONTE sigue abierto. El idioma cambiará la próxima vez que lo abras.": "ARCONTE is still open. The language will change the next time you open it.",
+  "No se pudo reiniciar ARCONTE. Ciérralo y ábrelo de nuevo para cambiar el idioma.": "Couldn't restart ARCONTE. Close it and open it again to change the language.",
+  "Idioma · Language": "Language · Idioma",
+  "El idioma nuevo se aplica al reiniciar ARCONTE.": "The new language takes effect after ARCONTE restarts.",
+  "Reiniciar ARCONTE": "Restart ARCONTE",
+  "Cambiar el idioma": "Change the language",
+  "language english inglés español spanish traducción": "idioma language english ingles espanol spanish translation",
+  "Idioma guardado.": "Language saved.",
+  "El idioma elegido no está disponible.": "The selected language isn't available.",
+  "@apps/desktop/src/renderer/settings/SettingsWorkspace.tsx": {
+    "Escape": null
+  },
+  "@apps/desktop/src/renderer/studios/forge/ForgeVerifierSection.tsx": {
+    " a ": " to "
+  },
+  "@apps/desktop/src/renderer/remote-mcp-panel.tsx": {
+    " de ": " of "
+  },
+  "@apps/desktop/src/renderer/lienzo-11/review-studio.tsx": {
+    " de ": " of "
+  },
+  "@apps/desktop/src/renderer/lienzo-11/team-studio.tsx": {
+    " de ": " of "
+  },
+  "@packages/core/src/lienzo-11-learning.ts": {
+    " de ": " of "
+  },
+  "@apps/desktop/src/main/governance/extensions.ts": {
+    " y ": " and "
+  }
+}

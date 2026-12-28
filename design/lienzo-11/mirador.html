@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src __HASHES__; frame-src blob:; base-uri 'none'; form-action 'none'">
+<title>Del boceto al prototipo · LIENZO 1.1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#14171c;color:#f7f8fa;font:15px/1.52 "Segoe UI",system-ui,sans-serif;color-scheme:dark}
+header,.bar,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #373d46;padding:15px max(4vw,18px);letter-spacing:1px;font-size:13px}
+header strong{display:flex;align-items:center;gap:10px}header span,.tag{color:#9dcaff}
+main{margin:30px auto 60px;width:min(92%,1180px)}h1,h2,p{margin:0}
+h1{font-size:clamp(25px,3.2vw,38px);line-height:1.16;letter-spacing:-1.1px;font-weight:600}
+h2{font-size:17px;font-weight:600}p,small{color:#c1c8d3}p{margin:9px 0 15px}
+.grid{display:grid;grid-template-columns:1.22fr 1fr;gap:20px;align-items:start;margin-top:20px}
+article,aside{padding:22px;border:1px solid #393f48;background:#20242a;border-radius:15px;min-width:0}
+button,select{max-width:100%;font:inherit;font-size:14px;font-weight:600;padding:9px 14px;border-radius:8px;background:#323943;color:#eff4fd;border:1px solid #47505d;cursor:pointer}
+button:hover{border-color:#afd4ff}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #f1be68;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+.main,[aria-pressed=true]{background:#99c6ff;color:#10233c;border-color:#99c6ff}
+.sketches{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:15px 0}
+figure{margin:0;min-width:0}figcaption{color:#cfd5df;font-size:13px;margin-bottom:6px}
+svg.paper{display:block;width:100%;background-color:#fffcf4;background-image:radial-gradient(#d9d5ca .85px,transparent 1px);background-size:13px 13px;border-radius:8px}
+.paper.active{touch-action:none;cursor:crosshair;outline:3px solid #99c6ff}
+polyline{stroke:#383e52;fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+text{font:italic 23px Georgia;fill:#262f44}text.link{font:600 18px "Segoe UI",sans-serif;fill:#265799}
+nav{justify-content:flex-start;margin:14px 0}
+.sample{border:1px solid #424a55;border-radius:12px;background:#181c21;padding:14px 16px}
+iframe{display:block;width:100%;height:350px;border:0;background:#fff;border-radius:10px;margin:16px 0}
+details{border-top:1px solid #404650;margin-top:15px;padding-top:12px}summary{cursor:pointer;font-weight:600;color:#aed1ff}
+details p{font-size:14px}details button{margin:4px 5px 5px 0}details output{display:block;color:#f3cb80}
+[hidden]{display:none!important}.status{font-size:14px;color:#ffcf84}
+aside{margin-top:20px}aside p{max-width:93ch}
+@media(max-width:850px){.grid{grid-template-columns:1fr}main{margin-top:20px}}
+@media(max-width:480px){article,aside{padding:14px}body{font-size:14px}.sketches{gap:8px}button,select{padding:9px;font-size:13px}iframe{height:390px}}
+</style></head>
+<body><header><strong><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" fill="none" stroke="#aed1ff" stroke-width="2"/><path d="M3 21L21 3V21Z" fill="#aed1ff"/></svg> LIENZO <span>1.1</span></strong><span>Laboratorio local</span></header>
+<main><h1>Del boceto al prototipo</h1><p>Visita al mirador · Dos turnos reales de Claude Code sobre un ejemplo ficticio. Puedes reproducirlos sin conexión.</p>
+<div class="grid">
+<article><div class="bar"><h2>1. Boceto de partida</h2><button id="draw" aria-expanded="false">Dibujar otra versión</button></div>
+<p>Seis trazos con etiquetas y dos flechas indican qué hace cada pantalla y cómo volver.</p>
+<div class="sketches" id="papers"></div>
+<div id="tools" hidden>
+<label>Trazo que quieres sustituir
+<select id="piece"></select></label>
+<p>Traza sobre la hoja resaltada. Usa un gesto por elemento. Puedes corregirlo o volver al boceto original.</p>
+<div class="row"><button id="reset">Restablecer</button><button id="saveSketch">Descargar boceto</button></div>
+<p class="status" role="status" id="notice">La variante se queda aquí. El prototipo de la derecha reproduce el boceto de partida.</p></div>
+<details><summary>Guía y práctica del boceto</summary><p>Elige Dibujar otra versión, selecciona una pieza y trázala de nuevo. Descarga tu variante antes de cerrar.</p>
+<b>¿Qué debe señalar la flecha de Volver?</b><div><button data-answer="no">El campo de correo</button><button data-answer="yes">La primera pantalla</button></div><output aria-live="polite"></output></details>
+</article>
+<article><h2>2. Probar el resultado</h2>
+<nav aria-label="Turnos del agente"><button aria-pressed="true" id="first">Primera propuesta</button><button aria-pressed="false" id="second">Tras el chat</button></nav>
+<div class="sample"><small class="tag" id="turn">Turno 1 · Interpretación</small><div id="brief" aria-live="polite">El agente convirtió los trazos en títulos, un correo obligatorio, una tarjeta y dos botones.</div></div>
+<iframe sandbox="allow-scripts" title="Prototipo de visita"></iframe>
+<div class="row"><button id="restart">Reiniciar</button><button class="main" id="download">Descargar HTML</button></div>
+<details><summary>Guía y práctica del prototipo</summary><p>Prueba el botón con el campo vacío. Escribe visita@example.invalid y pulsa Enter. En la confirmación pulsa Volver. Elige Tras el chat para comparar.</p>
+<b>¿Qué cambió tras el segundo turno?</b><div><button data-answer="yes">Texto y fondo del botón</button><button data-answer="no">La ruta de la reserva</button></div><output aria-live="polite"></output></details>
+</article></div>
+<aside><h2>3. Del estudio al proyecto</h2>
+<p>En esta prueba, ARCONTE guardó dos pantallas editables, los trazos y ambas versiones HTML en un proyecto aislado. Verificó su contenido al reabrirlo. La demostración no accede a tus proyectos ni envía dibujos al agente.</p>
+<details><summary>Guía y práctica de entrega</summary><p>Selecciona un turno y descarga su HTML. Ábrelo en otra ventana y comprueba el recorrido. Conserva por separado el boceto que quieras reutilizar.</p>
+<b>¿Descargar HTML modifica el código de un proyecto?</b><div><button data-answer="no">Sí, se aplica al descargar</button><button data-answer="yes">No, es una copia navegable</button></div><output aria-live="polite"></output></details>
+</aside></main>
+<script>
+'use strict'
+const {sketch,html}=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('__PAYLOAD__'),c=>c.charCodeAt(0))))
+const $=id=>document.getElementById(id)
+const draft=structuredClone(sketch),papers=[],lines=new Map()
+let editing=false,version=0
+const urls=html.map(s=>URL.createObjectURL(new Blob([s],{type:'text/html;charset=utf-8'})))
+function show(next){
+  version=next
+  $('first').setAttribute('aria-pressed',String(!next))
+  $('second').setAttribute('aria-pressed',String(!!next))
+  $('turn').textContent=next?'Turno 2 · Misma sesión':'Turno 1 · Interpretación'
+  $('brief').textContent=next?'«Cambia el verbo a Confirmar y el fondo a verde». El destino y el resto de la pantalla se conservaron.':'El agente convirtió los trazos en títulos, un correo obligatorio, una tarjeta y dos botones.'
+  document.querySelector('iframe').src=urls[next]
+}
+$('first').onclick=()=>show(0)
+$('second').onclick=()=>show(1)
+$('restart').onclick=()=>show(version)
+function download(url,name){
+  const a=document.createElement('a')
+  a.href=url;a.download=name;document.body.append(a);a.click();a.remove()
+}
+$('download').onclick=()=>download(urls[version],version?'Visita.html':'Visita-original.html')
+$('saveSketch').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:'application/json'}))
+  download(url,'Boceto-mirador.json')
+  setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+const strokes=draft.frames.flatMap(f=>f.strokes)
+const update=()=>papers.forEach((svg,i)=>{
+  const active=editing&&draft.frames[i].strokes.some(s=>s.id===$('piece').value)
+  svg.classList.toggle('active',active)
+  draft.frames[i].strokes.forEach(s=>lines.get(s.id).style.stroke=active&&s.id===$('piece').value?'#125bad':'')
+})
+$('draw').onclick=()=>{
+  editing=!editing;$('tools').hidden=!editing;$('draw').setAttribute('aria-expanded',String(editing))
+  $('draw').textContent=editing?'Ocultar herramientas':'Dibujar otra versión';update()
+}
+$('piece').onchange=update
+function paint(s,points=s.xy){lines.get(s.id).setAttribute('points',points.map(p=>p.join(',')).join(' '))}
+$('reset').onclick=()=>{
+  sketch.frames.flatMap(f=>f.strokes).forEach((s,i)=>{strokes[i].xy=structuredClone(s.xy);paint(strokes[i])})
+  $('notice').textContent='Boceto de partida restaurado.'
+}
+draft.frames.forEach((frame,i)=>{
+  const figure=document.createElement('figure')
+  const caption=document.createElement('figcaption')
+  caption.textContent=i?'B · Confirmación':'A · Invitación'
+  const make=tag=>document.createElementNS('http://www.w3.org/2000/svg',tag)
+  const svg=make('svg')
+  svg.setAttribute('viewBox','0 0 360 500');svg.setAttribute('class','paper');svg.setAttribute('role','img')
+  svg.setAttribute('aria-label',caption.textContent+' · '+frame.strokes.map(s=>s.label).join(', '))
+  const text=(x,y,value,style='')=>{
+    const t=make('text');t.setAttribute('x',x);t.setAttribute('y',y);t.textContent=value;t.setAttribute('class',style);svg.append(t)
+  }
+  frame.strokes.forEach((s,j)=>{
+    const line=make('polyline');lines.set(s.id,line);paint(s);svg.append(line)
+    text(j===2?120:43,[33,i?190:169,374][j],s.label)
+    $('piece').add(new Option((i?'B':'A')+' · '+s.label,s.id))
+  })
+  text(47,454,i?'←  A  ·  Invitación':'→  B  ·  Confirmación','link')
+  figure.append(caption,svg);$('papers').append(figure);papers.push(svg)
+  let stroke,points,owner
+  function push(e){
+    const r=svg.getBoundingClientRect()
+    const clamp=(v,n)=>Math.round(Math.min(n,Math.max(0,v)))
+    if(points.length<2048)points.push([clamp((e.clientX-r.left)*360/r.width,360),clamp((e.clientY-r.top)*500/r.height,500)])
+    paint(stroke,points)
+  }
+  svg.onpointerdown=e=>{
+    if(!svg.classList.contains('active')||owner!==undefined||e.button!==0)return
+    e.preventDefault();owner=e.pointerId;svg.setPointerCapture(owner)
+    stroke=strokes.find(s=>s.id===$('piece').value);points=[];push(e)
+  }
+  svg.onpointermove=e=>{if(owner===e.pointerId)push(e)}
+  svg.onpointerup=e=>{
+    if(e.pointerId!==owner)return
+    push(e);owner=undefined
+    const xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
+    if(Math.max(...xs)-Math.min(...xs)<16||Math.min(...ys)>476){
+      paint(stroke);$('notice').textContent='Haz el trazo más ancho y deja espacio en el borde inferior.';return
+    }
+    stroke.xy=points
+    $('notice').textContent='Variante local. El agente aún no ha interpretado estos cambios. Puedes descargar los trazos.'
+  }
+  svg.onlostpointercapture=e=>{if(owner===e.pointerId){paint(stroke);owner=undefined}}
+})
+for(const button of document.querySelectorAll('[data-answer]'))button.onclick=()=>{
+  button.closest('details').querySelector('output').textContent=button.dataset.answer==='yes'?'Correcto. Prueba ahora el recorrido.':'Revisa los pasos e inténtalo otra vez.'
+}
+show(0)
+</script></body></html>

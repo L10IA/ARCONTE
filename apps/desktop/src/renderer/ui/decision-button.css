@@ -1,0 +1,44 @@
+/* La forma de los botones y el icono distinguen las acciones incluso en alto contraste. */
+.button.decision-button {
+  display: inline-flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  max-width: 100%;
+  padding: 8px 14px;
+  white-space: normal;
+  line-height: 1.4;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.decision-button > svg { flex: none; stroke-width: 2.4; }
+.decision-button > span { min-width: 0; }
+.decision-button > span small { display: block; margin-top: 3px; font-weight: 400; font-size: .8rem; }
+.button.decision-button[data-decision="allow"] {
+  background: var(--success);
+  border: 1px solid var(--success);
+  color: var(--module-ink);
+}
+.button.decision-button[data-decision="deny"] {
+  background: var(--dangerBg);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+.button.decision-button[data-decision="allow"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--success) 86%, var(--text));
+}
+.button.decision-button[data-decision="deny"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--dangerBg) 88%, var(--danger));
+}
+.button.decision-button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.button.decision-button:active:not(:disabled) { box-shadow: inset 0 0 0 2px currentColor; }
+
+@media (forced-colors: active) {
+  .button.decision-button[data-decision="deny"] { border: 3px double ButtonText; }
+  .button.decision-button[data-decision="allow"] { border: 2px solid ButtonText; }
+  .button.decision-button:focus-visible { outline-color: Highlight; }
+}
+
+.button.decision-button[data-decision]:disabled { background: var(--raised); color: var(--muted); border: 1px dashed var(--control-border); }

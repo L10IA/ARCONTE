@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <title>FORJA</title>
+  <desc>F angular en cobre con un martillo rojo horizontal y una empuñadura corta.</desc>
+  <path fill="#ed6255" d="M10.9 11.45h5.4v2.65h-5.4zM15 9.5l.85-.85h3.7v1.95l-.75.75v2.5l.85 1.5-.7 1h-1.35l-1.8-1.4V10.8l-.8-.7z"/>
+  <path fill="#c74f44" d="M6.75 11.6l.75-.7H11l.65.55v2.65l-.65.55H7.5l-.75-.7z"/>
+  <path fill="#e4ae89" d="M8 3h13l-4 4h-7l-3 3v8l-4 4V8z"/>
+</svg>

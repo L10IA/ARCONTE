@@ -1,0 +1,143 @@
+.screen-review-panel {
+  max-width: 980px;
+  margin: 0 auto;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.screen-review-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.screen-review-heading h2 {
+  margin: 0;
+  font: 600 28px/1.2 var(--font-brand);
+}
+
+.screen-review-kicker {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.screen-review-local {
+  font-size: 12px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-control);
+  padding: 5px 9px;
+}
+
+.screen-review-source {
+  padding: var(--space-5) 0;
+  border-block: 1px solid var(--line);
+  margin: var(--space-6) 0;
+}
+
+.screen-review-source label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+.screen-review-source select {
+  width: 100%;
+  min-height: 42px;
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-control);
+  padding: var(--space-2) var(--space-3);
+}
+
+.screen-review-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.screen-review-actions button {
+  min-height: 38px;
+  background: var(--raised);
+  color: inherit;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-control);
+  padding: 9px 13px;
+  cursor: pointer;
+}
+
+.screen-review-actions button:disabled,
+.screen-review-actions button[aria-disabled="true"] {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px dashed var(--control);
+  opacity: 1;
+  cursor: default;
+}
+
+.screen-review-panel :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.screen-review-muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.screen-review-status {
+  display: grid;
+  gap: var(--space-1);
+  border-left: 3px solid var(--accent);
+  padding-left: 14px;
+}
+
+.screen-review-status span {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.screen-review-error {
+  color: var(--danger);
+  background: var(--dangerBg);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-control);
+  padding: var(--space-2) var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.screen-review-capability {
+  border-top: 1px solid var(--line);
+  margin-top: 28px;
+  padding-top: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.screen-review-capability p {
+  margin: 6px 0;
+}
+
+@media (forced-colors: active) {
+  .screen-review-status {
+    border-color: Highlight;
+  }
+
+  .screen-review-actions button,
+  .screen-review-source select {
+    background: Canvas;
+    color: CanvasText;
+    border-color: ButtonText;
+  }
+
+  .screen-review-actions button:disabled,
+  .screen-review-actions button[aria-disabled="true"] {
+    color: GrayText;
+    border-color: GrayText;
+    opacity: 1;
+  }
+}

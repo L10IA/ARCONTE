@@ -1,0 +1,128 @@
+:root[data-theme="light"] {
+  color-scheme: light;
+  --chrome: #eae9e4;
+  --canvas: #f4f3ef;
+  --surface: #fdfcf9;
+  --raised: #dfded7;
+  --code-bg: #f7f5ee;
+  --banner: #dfe4da;
+  --text: #292824;
+  --muted: #605f58;
+  --text-muted: var(--muted);
+  --line: #cbc9bf;
+  --control: #7c7970;
+  --accent: #9d462f;
+  --signal: #c9771a;
+  --lienzo-mark: #2349b2;
+  --forge-mark: #ab202b;
+  --module-ink: #fdfcf9;
+  --onAccent: #fdfcf9;
+  --success: #2f6344;
+  --successBg: #e7eee5;
+  --warning: #82551f;
+  --warningBg: #f3ead7;
+  --danger: #a23332;
+  --dangerBg: #f5e7e1;
+  --info: #295964;
+  --infoBg: #e4eceb;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --chrome: #191a19;
+  --canvas: #202120;
+  --surface: #272826;
+  --raised: #333532;
+  --code-bg: #191613;
+  --banner: #2b3834;
+  --text: #f1eee5;
+  --muted: #bebdb5;
+  --text-muted: var(--muted);
+  --line: #42443f;
+  --control: #85867e;
+  --accent: #eab467;
+  --signal: #eab467;
+  --lienzo-mark: #87afff;
+  --forge-mark: #ff8179;
+  --module-ink: #191a19;
+  --onAccent: #211a13;
+  --success: #add0b7;
+  --successBg: #26372b;
+  --warning: #eab467;
+  --warningBg: #3d3322;
+  --danger: #f3aba2;
+  --dangerBg: #3d2826;
+  --info: #aed0d6;
+  --infoBg: #24373a;
+}
+
+:root {
+  --radius-control: 4px;
+  --radius-detail: 6px;
+  --radius-panel: 6px;
+  --radius-dialog: 9px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --font-ui: "Segoe UI", sans-serif;
+  --font-brand: Bahnschrift, "Segoe UI", sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --motion: 140ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --backdrop: rgb(16 15 13 / .56);
+  --highlight-inset: inset 0 1px 0 rgb(241 230 212 / .06);
+  --shadow-overlay: 0 12px 32px rgb(28 24 20 / .16);
+}
+
+:root[data-theme="light"][data-contrast="more"] {
+  --text: #1b1a17;
+  --muted: #423f38;
+  --line: #787368;
+  --control: #5c5950;
+  --accent: #7d3320;
+  --onAccent: #faf9f5;
+}
+
+:root[data-theme="dark"][data-contrast="more"] {
+  --text: #faf5ea;
+  --muted: #e3dacb;
+  --line: #8d8274;
+  --control: #b5aa9a;
+  --accent: #f3c67f;
+  --onAccent: #1b1815;
+}
+
+@media (prefers-contrast: more) {
+  :root[data-theme="light"] {
+    --text: #1b1a17;
+    --muted: #423f38;
+    --line: #787368;
+    --control: #5c5950;
+    --accent: #7d3320;
+    --onAccent: #faf9f5;
+  }
+
+  :root[data-theme="dark"] {
+    --text: #faf5ea;
+    --muted: #e3dacb;
+    --line: #8d8274;
+    --control: #b5aa9a;
+    --accent: #f3c67f;
+    --onAccent: #1b1815;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms;
+  }
+}
+
+:root[data-theme-switching],
+:root[data-theme-switching] * {
+  --motion: 0ms;
+  transition-duration: 0ms !important;
+}

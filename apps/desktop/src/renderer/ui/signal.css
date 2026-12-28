@@ -1,0 +1,31 @@
+/* El cuadro ámbar del logotipo. Late al trabajar, se detiene con contorno si hace falta la persona y se asienta al acabar. */
+.signal, .cw-square, .project-progress::before, .ph-state[data-active=true]::before { background: var(--signal); }
+.signal { display: inline-block; flex: none; width: 8px; height: 8px; }
+.signal[data-state=working], .cw-square, .project-progress::before, .ph-state[data-active=true]::before {
+  box-shadow: 0 0 9px color-mix(in srgb, var(--signal) 75%, transparent); animation: signal-beat 1.8s ease-in-out infinite;
+}
+.signal[data-state=needs] { outline: 1.5px solid var(--signal); outline-offset: 2px; margin: 3px; }
+.signal[data-state=done] { animation: signal-settle .45s var(--ease-out) 1; }
+.signal-core { fill: var(--signal); transform-box: fill-box; transform-origin: center; }
+.signal-core[data-state=working] { filter: drop-shadow(0 0 5px var(--signal)); animation: signal-beat 1.8s ease-in-out infinite; }
+.signal-core[data-state=needs] { stroke: var(--signal); stroke-width: 4; paint-order: stroke; }
+.signal-core[data-state=done] { animation: signal-settle .45s var(--ease-out) 1; }
+@keyframes signal-beat { 50% { opacity: .38; } }
+@keyframes signal-settle { from { transform: scale(1.5); } }
+.brand { position: relative; }
+/* Cabe en el margen que ya había bajo el logotipo: aparecer o irse no mueve nada. */
+.brand-signal {
+  position: absolute; inset-block-start: calc(100% + 1px); inset-inline-start: 41px; white-space: nowrap;
+  color: var(--muted); font: 500 .72rem/1.2 var(--font-ui); letter-spacing: 0;
+}
+.brand-signal[data-state=needs] { color: var(--text); font-weight: 600; }
+.signal-line { display: flex; align-items: center; gap: 9px; }
+@media (max-width: 640px) { .brand-signal { position: static; } }
+@media (prefers-reduced-motion: reduce) {
+  .signal, .signal-core, .cw-square, .project-progress::before, .ph-state[data-active=true]::before { animation: none !important; }
+}
+@media (forced-colors: active) {
+  .signal, .cw-square { forced-color-adjust: none; background: Highlight; box-shadow: none; }
+  .signal[data-state=needs] { outline-color: CanvasText; }
+  .signal-core { forced-color-adjust: none; fill: Highlight; }
+}

@@ -1,0 +1,15 @@
+.fs-app dialog:has(.fc-chat){width:min(94vw,750px)}
+.fc-chat{overflow-wrap:anywhere;min-width:0}
+.fc-chat .fc-row,.fc-chat .fc-examples{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:12px 0}
+.fc-chat .fc-row:first-child{justify-content:space-between}
+.fc-chat .fc-scope{display:grid;gap:3px;flex:1;min-width:0}
+.fc-chat .fc-scope strong{font-size:17px;font-weight:600}
+.fc-chat .fc-examples button{color:var(--accent);padding:5px 9px;min-height:31px;text-align:left;font-weight:500;font-size:12.5px;overflow-wrap:anywhere}
+.fc-chat .fc-exact,.fc-chat .fc-diff{padding:12px 15px;margin:12px 0;border-radius:10px;border:1px solid #43546b;background:#181e26}
+.fc-chat .fc-exact textarea{font-family:Consolas,monospace;line-height:1.5}
+.fc-chat .fc-diff ul{padding-left:20px;white-space:pre-wrap}
+.fs-app .fc-chat .fc-alert{color:#ffcc96}
+.fc-chat .fs-check input{flex:none}
+.fc-chat .fc-row:last-child{margin-bottom:0}
+.fs-app .fc-chat button[aria-pressed=true]{background:#2d4662;color:#b9dcff;border-color:#638ab5}
+.fs-app .fc-chat textarea:focus-visible,.fs-app .fc-chat button:focus-visible{outline:2px solid #ffc577;outline-offset:2px}

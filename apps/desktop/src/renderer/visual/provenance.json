@@ -1,0 +1,198 @@
+{
+  "design": "ARCONTE v7",
+  "approvedPackageSha256": "E643CDB2992BECD9EE90E1A41FEF7BD7D350E1A528F31227D1ABB1E02F207A54",
+  "scope": "Only resources used by the actual renderer; original package remains private.",
+  "generatedIconsSha256": "BB2774B0EAEA1DD21589D1A55BA65BBF19D5A711CC61244FADE3A052B50696B7",
+  "records": [
+    {
+      "source": "09-instalador-cuentas-importacion/assets/instalador/02-ubicacion.png",
+      "sourceSha256": "B813579A4E279A4B23ABE7DF69972CBEACF93270FA8C32DA321B2402F1C7E908",
+      "sourceBytes": 2764230,
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "output": "welcome.png",
+      "outputSha256": "A7BB472BD83627BADBBC19E9D0F7C7384EFB4733ED0783E1911B14CC2E9CDA72",
+      "bytes": 1726690,
+      "dimensions": {
+        "width": 1024,
+        "height": 1024
+      },
+      "transform": "Proportional resize with pinned Electron nativeImage quality=best; PNG, no crop or recoloring. Layout alone uses object-fit."
+    },
+    {
+      "source": "09-instalador-cuentas-importacion/assets/instalador/07-conservar.png",
+      "sourceSha256": "C70BDA91B8FA4CCD3358CADF688B1518AF6B861520B5AE784F8C35BF1AC2E985",
+      "sourceBytes": 2828782,
+      "sourceDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "output": "recovery.png",
+      "outputSha256": "1CEB3E05010F69FAEC337BAA0FC1DE39DFB297654E3EC034CF81CA9A6256D35D",
+      "bytes": 165413,
+      "dimensions": {
+        "width": 320,
+        "height": 320
+      },
+      "transform": "Proportional resize with pinned Electron nativeImage quality=best; PNG, no crop or recoloring. Layout alone uses object-fit."
+    },
+    {
+      "source": "04-iconografia/acciones/chat.svg",
+      "sourceSha256": "7AFC1D156809DDE6EC6FAAE812841EC5E00F81C3037C0557FC113019961F8E73",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/check.svg",
+      "sourceSha256": "ADB63EE6FB1B202F5CF8D1C90A1E25FE08006D3B6ADE61D023BAB142396ABE19",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/close.svg",
+      "sourceSha256": "7DCF9723E067DAA30871C3BA52B66893F7629C46F83BC6A4399C117F9BD94CD9",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/copy.svg",
+      "sourceSha256": "4B9F170864E52D99C861094333E11C0F8494B7CF891A3A3CE485B01D3517446A",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/download.svg",
+      "sourceSha256": "31C1F0BC8254FC792A7125E4A510D160774EF8F0B2AF31D5C1A47120ABC98803",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/filter.svg",
+      "sourceSha256": "8F55B1738FA47DF67F7F749F7BC284A0DF6584FCD7F6949598473D62A6515137",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/folder.svg",
+      "sourceSha256": "670D40CC7B7641D1CA396741203CFF4020FD775D1C3433E7561995F52CC47FBE",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/history.svg",
+      "sourceSha256": "986CEDDA93687419E1F101C82392B2BF30501EF417B98C9CD3F803B0EFDD4B1D",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/info.svg",
+      "sourceSha256": "8AA42B86DAC6C8A15A9D7A75F8845E586486D2C6EDEA108C09D0F2B0B6A1DC1F",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/link.svg",
+      "sourceSha256": "EFC6C69F4A9B5BC6C8BB1C201DC00A8D30C62857EB961622EEF359A883A60E60",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/more.svg",
+      "sourceSha256": "7371A63795F47D3235DE7CB3D425479FC54BA480AC5807B5EA04169851D37B1B",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/open.svg",
+      "sourceSha256": "1714442F01D25AE480D6AB329D37131B6F5A06452AB6A95B3F04F5C4D2CBF838",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/pause.svg",
+      "sourceSha256": "A2DA8AC6BF6B6139CE4C70380F144B3F16B56A09D1BB3458D45FA21EF7DF6BD4",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/play.svg",
+      "sourceSha256": "E29C3E9E8767DA61E6F710A4A9086D2236DB2261309A3B0C62D5FE5B6E555750",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/plus.svg",
+      "sourceSha256": "E2B50846F8CC1975464B1EE4BA694F57E4D4A2E330319689B589B478501C367E",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/rename.svg",
+      "sourceSha256": "C72E8B2C85E005F7B04BA40EE20EAAC13875F72F78CCA37C14B1557ED3098F88",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/retry.svg",
+      "sourceSha256": "69082A565C0373CAED9020A93A507306726B81DF027A8402A8CE19272BA50E47",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/search.svg",
+      "sourceSha256": "3690FD785602042F3E63F7B19C90AF78C5C7B759F7A9285F4A6C4DB198D9F3AE",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/settings.svg",
+      "sourceSha256": "85A9E4B1FE67630C54FD9F6CD230D9726564FE7F37E27B3703FF78754E0C8664",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/shield.svg",
+      "sourceSha256": "D324C6F4AEB215B89094E0E198535BC8B6C03680D2CC2972B2FEEDE8CBFB0C4B",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/stop.svg",
+      "sourceSha256": "381518D60CA8ED698E948C069E9B45E8D1E2C6AB9E7BE7099E98C5011AEEE5E7",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/trash.svg",
+      "sourceSha256": "B1E26E46A6025EBDDB8757511289FEDFB0ECAE4D74F9FF3B03A55D7FECBA49ED",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/undo.svg",
+      "sourceSha256": "42B8F8D17C5385DA3B921C55C892F96DF53C72CF3E2B717116334C0070E0F950",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "04-iconografia/acciones/warning.svg",
+      "sourceSha256": "F327DD5A744502A53E46800DDF01154C8EE57CCFDF0F4D0C03418E0AC742DDF2",
+      "output": "../ui/icons.tsx",
+      "transform": "Same vector geometry in shared JSX; size 16/24 px, currentColor, decorative semantics."
+    },
+    {
+      "source": "09-instalador-cuentas-importacion/tokens.css",
+      "sourceSha256": "7F9BCDFA0990ACAFAD9DEE175E75896523795DE17FB911F7A6C93B9EF14534B9",
+      "output": "../ui/tokens.css",
+      "outputSha256": "7F9BCDFA0990ACAFAD9DEE175E75896523795DE17FB911F7A6C93B9EF14534B9",
+      "transform": "None"
+    }
+  ],
+  "derivativeGenerator": {
+    "file": "build/generate-renderer-visual.cjs",
+    "sha256": "BF9EB5AD4DC80809DE4C47885446A98D9A1D27F54A267B0A9D22594543F6F55E",
+    "runtime": "45.3.0"
+  }
+}

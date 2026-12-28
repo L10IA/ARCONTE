@@ -1,0 +1,94 @@
+.mcp-local {
+  --mcp-pad: clamp(14px, 2.5vw, 24px);
+  width: min(57rem, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border-radius: var(--dialog-radius);
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  color: var(--ink);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  font: .9375rem/1.5 var(--font-ui);
+}
+.mcp-local[open] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.mcp-local::backdrop { background: rgb(0 0 0 / .6); }
+.mcp-local :is(button, input, textarea, select, summary, [tabindex]) { scroll-margin-block: 12px; }
+.mcp-local h2, .mcp-local h3 { font: 700 1.2rem/1.25 var(--heading-font); margin: 0; }
+.mcp-local h2 { font-size: 1.35rem; }
+.mcp-local h2::before { content: ''; display: inline-block; width: .46em; height: .46em; margin-inline-end: .55em; vertical-align: .1em; background: var(--accent); }
+.mcp-local h4 { font-size: 1rem; margin: 0; }
+.mcp-local .button { white-space: normal; min-height: 44px; }
+.mcp-local .button.primary:enabled { background: var(--accent); color: var(--onAccent); border-color: var(--accent); }
+.mcp-local .button.mcp-local-danger:enabled { color: var(--danger); border-color: var(--danger); }
+.mcp-local .button:enabled:hover { text-decoration: underline; text-underline-offset: .22em; }
+.mcp-local-head, .mcp-local-line, .mcp-local-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mcp-local-head, .mcp-local-line { justify-content: space-between; }
+.mcp-local-head { padding: 12px var(--mcp-pad); border-bottom: 1px solid var(--border); flex-wrap: nowrap; }
+.mcp-local-head .button { flex: 0 0 44px; }
+.mcp-local-grid { display: grid; grid-template-columns: minmax(14rem, 32%) minmax(0, 1fr); min-height: 0; }
+.mcp-local-grid > :is(aside, section) {
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px;
+  min-width: 0; min-height: 0; padding: var(--mcp-pad); overflow-y: auto;
+}
+.mcp-local-grid > aside { background: var(--canvas); border-inline-end: 1px solid var(--border); }
+.mcp-local p, .mcp-local-line > span, .mcp-local-actions > span, .mcp-local li span { color: var(--muted); font-size: .875rem; line-height: 1.5; }
+.mcp-local-grid aside ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.mcp-local-grid li button {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; width: 100%; padding: 11px 12px;
+  border: 1px solid var(--border); border-radius: var(--surface-radius); background: var(--surface);
+  overflow-wrap: anywhere; color: var(--ink); text-align: start;
+}
+.mcp-local-grid li button:hover:enabled { background: var(--raised); }
+.mcp-local-grid li button[aria-pressed="true"] { border-color: var(--accent); background: var(--raised); }
+.mcp-local-grid li button:disabled { opacity: 1; color: var(--muted); }
+.mcp-local-grid .mcp-local-switch { display: none; }
+.mcp-local label { display: grid; gap: 6px; color: var(--ink); font-size: .93rem; font-weight: 600; }
+.mcp-local :is(input, textarea, select) {
+  display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 44px; padding: 9px 11px;
+  border: 1px solid var(--control-border); border-radius: var(--control-radius);
+  color: var(--ink); background: var(--surface); font: 400 .9375rem/1.45 var(--font-ui);
+}
+.mcp-local textarea { resize: vertical; min-height: 5rem; max-height: 42dvh; }
+.mcp-local label + p, .mcp-local-line + p[id] { margin-top: -8px; }
+.mcp-local :is(input,textarea)[aria-invalid="true"] { border-color: var(--danger); }
+.mcp-local-body [role="status"]:empty { display: none; }
+.mcp-local [role="status"], .mcp-local .mcp-local-message {
+  padding: 10px 12px; border-inline-start: 3px solid var(--accent); background: var(--banner);
+  color: var(--ink); font-size: .9rem;
+}
+.mcp-local .mcp-local-message[role="alert"] { display: grid; gap: 8px; justify-items: start; border-color: var(--danger); background: var(--dangerBg); }
+.mcp-local [role="alert"] p, .mcp-local p.mcp-local-error { color: var(--danger); }
+.mcp-local details { border-block: 1px solid var(--border); }
+.mcp-local summary { min-height: 44px; padding-block: 11px; font-weight: 600; }
+.mcp-local details[open] { padding-bottom: 12px; }
+.mcp-local pre {
+  white-space: break-spaces; overflow-wrap: anywhere; tab-size: 2; unicode-bidi: plaintext;
+  background: var(--code-bg); color: var(--ink); border-radius: var(--control-radius);
+  border: 1px solid var(--border); font: .875rem/1.55 var(--font-mono); margin: 0; padding: 14px;
+}
+.mcp-local-result, .mcp-local-export { display: grid; grid-template-columns: minmax(0,1fr); gap: 9px; }
+.mcp-local :is(.mcp-local-result, .mcp-local-export) .button { justify-self: start; }
+.mcp-local-export { padding-top: 15px; border-top: 1px solid var(--border); }
+@media (max-width: 680px) {
+  .mcp-local { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+  .mcp-local h2 { font-size: 1.15rem; }
+  .mcp-local-grid { display: block; overflow-y: auto; }
+  .mcp-local-grid > :is(aside, section) { overflow: visible; }
+  .mcp-local-grid > aside { border-inline-end: 0; border-bottom: 1px solid var(--border); gap: 8px; }
+  .mcp-local-grid aside ul { display: none; }
+  .mcp-local-grid .mcp-local-switch { display: block; }
+  .mcp-local-actions .button { flex: 1 1 auto; }
+}
+@media (max-height: 440px) {
+  .mcp-local[open] { display: block; }
+  .mcp-local-grid > :is(aside, section) { overflow: visible; }
+}
+@media (forced-colors: active) {
+  .mcp-local h2::before { border: 1px solid CanvasText; }
+  .mcp-local .button.primary:enabled { border: 4px double ButtonText; }
+  .mcp-local-grid li button[aria-pressed="true"] { outline: 2px solid Highlight; }
+}

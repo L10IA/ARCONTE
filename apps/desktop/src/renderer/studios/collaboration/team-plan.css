@@ -1,0 +1,9 @@
+.team-plan { min-inline-size:0; margin-block:10px; padding:12px 14px; color:var(--text); background:var(--surface); border:1px solid var(--border); border-inline-start:3px solid var(--accent); border-radius:var(--radius-control); overflow-wrap:anywhere; }
+.team-plan :is(h4,h5) { margin-block:0 6px; font-size:1rem; }
+.team-plan p { margin:3px 0; line-height:1.5; white-space:pre-wrap; }
+.team-plan-list { margin-block:8px 12px; padding-inline-start:1.5rem; }
+.team-plan-list > li { padding-block:8px; border-block-start:1px solid var(--border); }
+.team-plan-list > li::marker { font-weight:650; color:var(--accent); }
+.team-plan ul { padding-inline-start:1.3rem; }
+:root[data-reading=large] .team-plan { font-size:1.1rem; }
+@media (forced-colors:active) { .team-plan {border-color:CanvasText;} }

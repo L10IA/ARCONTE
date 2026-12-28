@@ -1,0 +1,15 @@
+export {
+  STORE_CRITICALITY_POLICY,
+  StoreCorruptQuarantinedError,
+  StoreDecryptionError,
+  quarantineCorruptJsonStore,
+  readPossiblyEncryptedJsonFile,
+  writePossiblyEncryptedJsonFile,
+  writePossiblyEncryptedJsonFileAsync,
+  type EncryptedStoreEnvelope,
+  type QuarantineCorruptOptions,
+  type ReadJsonStoreOptions,
+  type StoreCriticality,
+  type StoreSecretCipher,
+  type WriteJsonStoreOptions,
+} from './store-security.ts';

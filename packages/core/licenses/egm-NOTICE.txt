@@ -1,0 +1,14 @@
+ARCONTE — Aviso de atribución para el flujo Elephant-Goldfish Model (EGM)
+========================================================================
+
+Este paquete distribuye la integración nativa en ARCONTE del flujo de trabajo
+Elephant-Goldfish Model (EGM v0.1.1) publicado por Google LLC bajo términos
+de la licencia Apache 2.0:
+
+  Proyecto original: google/elephant-goldfish-model (v0.1.1)
+  Titular de derechos: Google LLC
+  Licencia aplicable: Apache-2.0 (ver archivo adjunto egm/LICENSE)
+
+En ARCONTE, las definiciones de estándares de revisión, perspectivas y etapas
+han sido implementadas de forma nativa y original en TypeScript para ejecución
+local controlada sin incluir compilaciones externas ni paquetes sin verificar.

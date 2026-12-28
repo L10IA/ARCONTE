@@ -1,0 +1,53 @@
+{
+  "name": "arconte",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local desktop workspace for ARCONTE",
+  "license": "MIT",
+  "type": "module",
+  "main": "out/main.cjs",
+  "engines": {
+    "node": ">=24.14.0"
+  },
+  "scripts": {
+    "assets:win": "electron build/generate-branding.cjs",
+    "build": "node build/build.mjs",
+    "dev": "npm run build && electron .",
+    "check": "tsc --noEmit",
+    "qa:smoke": "node build/release.mjs smoke",
+    "security:check": "node build/release.mjs security",
+    "release:verify": "node build/release.mjs verify",
+    "release:sbom": "node build/release.mjs sbom",
+    "test": "npm run test:integration",
+    "test:integration": "node --test tests/integration/*.test.*",
+    "test:e2e": "npm run build && playwright test",
+    "build:bar:win": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File packages/arconte-bar/build.ps1",
+    "build:mcp:win": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File packages/arconte-mcp/build.ps1",
+    "build:installer:win": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File build/native-progress/build.ps1",
+    "package:win": "npm run check && npm run test && npm run build && npm run build:bar:win && npm run build:mcp:win && npm run build:installer:win && electron-builder --win nsis --x64 --publish never --config build/electron-builder.yml"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "@types/markdown-it": "14.1.2",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@xmldom/xmldom": "0.8.15",
+    "electron": "45.3.0",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "markdown-it": "15.0.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "shiki": "4.6.0",
+    "typescript": "7.0.2"
+  },
+  "overrides": {
+    "cross-spawn@>=7.0.0 <7.1.2": "7.1.2",
+    "minimatch@>=7.0.0 <11.0.8": "11.0.10",
+    "semver@>=7.0.0 <7.8.6": "7.8.6",
+    "tar@>=7.0.0 <8.0.2": "8.1.0"
+  }
+}

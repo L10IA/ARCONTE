@@ -1,0 +1,151 @@
+{
+  "design": "ARCONTE v8",
+  "sourcePackage": "paquete-visual-completo-v8-20261113",
+  "approvals": {
+    "04-iconografia/catalogo.json": "aa4fc67ed82880d39e57029e1dba5f14843ae81b834a367407c00e30a6c04760",
+    "10-ilustraciones/catalogo.json": "b24fa4d3439a7662b57c907a1ba864d0f6e5e73f2289fbc453ecd4b7766b4324"
+  },
+  "derivatives": "Pillow 13.0.0 (new WebP only)",
+  "records": [
+    {
+      "source": "04-iconografia/atlas-aprobado.png",
+      "sourceSha256": "c035ab8be2693486508aa40d40be393f20a506df53645f6d75da5521ad913bf7",
+      "output": "workspace/files/pdf.webp",
+      "outputSha256": "7d39a74f5eac665a59addeeebcbf585a15a2a49885a16f1873e66d0e7f77d83a",
+      "transform": "Atlas cell (0, 0), origin top left. Full cell resized proportionally to 144 px using Lanczos. Lossless WebP."
+    },
+    {
+      "source": "04-iconografia/atlas-aprobado.png",
+      "sourceSha256": "c035ab8be2693486508aa40d40be393f20a506df53645f6d75da5521ad913bf7",
+      "output": "workspace/files/document.webp",
+      "outputSha256": "3cfef79327e5b4d480f2a5effa53d2ef0581888e6cf1f23212635e13346dd911",
+      "transform": "Atlas cell (1, 0), origin top left. Full cell resized proportionally to 144 px using Lanczos. Lossless WebP."
+    },
+    {
+      "source": "04-iconografia/atlas-aprobado.png",
+      "sourceSha256": "c035ab8be2693486508aa40d40be393f20a506df53645f6d75da5521ad913bf7",
+      "output": "workspace/files/sheet.webp",
+      "outputSha256": "494430b4451e5b58e0a5e8ef084467c9437852679cdadf20dfeeb8973a93fdcd",
+      "transform": "Atlas cell (2, 0), origin top left. Full cell resized proportionally to 144 px using Lanczos. Lossless WebP."
+    },
+    {
+      "source": "04-iconografia/atlas-aprobado.png",
+      "sourceSha256": "c035ab8be2693486508aa40d40be393f20a506df53645f6d75da5521ad913bf7",
+      "output": "workspace/files/slides.webp",
+      "outputSha256": "54bcadb93ba708658b0acdf7aed8125edcd738b08a31e7a6046e6b8397092ca6",
+      "transform": "Atlas cell (3, 0), origin top left. Full cell resized proportionally to 144 px using Lanczos. Lossless WebP."
+    },
+    {
+      "source": "04-iconografia/atlas-aprobado.png",
+      "sourceSha256": "c035ab8be2693486508aa40d40be393f20a506df53645f6d75da5521ad913bf7",
+      "output": "workspace/files/text.webp",
+      "outputSha256": "4f77b03a7f846a315fad5bcf0938e0fc5a2f8e2de9cae6ed3681e1eee7f9b01c",
+      "transform": "Atlas cell (0, 1), origin top left. Full cell resized proportionally to 144 px using Lanczos. Lossless WebP."
+    },
+    {
+      "source": "04-iconografia/atlas-aprobado.png",
+      "sourceSha256": "c035ab8be2693486508aa40d40be393f20a506df53645f6d75da5521ad913bf7",
+      "output": "workspace/files/code.webp",
+      "outputSha256": "6ffb375f030e461be3753cc19d4df5b378b4040f5b3462fe4a2d2a85d5c7d4b4",
+      "transform": "Atlas cell (1, 1), origin top left. Full cell resized proportionally to 144 px using Lanczos. Lossless WebP."
+    },
+    {
+      "source": "04-iconografia/atlas-aprobado.png",
+      "sourceSha256": "c035ab8be2693486508aa40d40be393f20a506df53645f6d75da5521ad913bf7",
+      "output": "workspace/files/data.webp",
+      "outputSha256": "4e4000ecaed7b598687c6ff571c9308bb66a31e55864e3b4dec7db43b139a6de",
+      "transform": "Atlas cell (2, 1), origin top left. Full cell resized proportionally to 144 px using Lanczos. Lossless WebP."
+    },
+    {
+      "source": "04-iconografia/atlas-aprobado.png",
+      "sourceSha256": "c035ab8be2693486508aa40d40be393f20a506df53645f6d75da5521ad913bf7",
+      "output": "workspace/files/image.webp",
+      "outputSha256": "9f77e7bb9d84261d97211643709994050824e96b8b38b16c211210b0803406b1",
+      "transform": "Atlas cell (3, 1), origin top left. Full cell resized proportionally to 144 px using Lanczos. Lossless WebP."
+    },
+    {
+      "source": "04-iconografia/atlas-aprobado.png",
+      "sourceSha256": "c035ab8be2693486508aa40d40be393f20a506df53645f6d75da5521ad913bf7",
+      "output": "workspace/files/vector.webp",
+      "outputSha256": "6bc8cfeabcb08ed462cf678a51bf9dff5182c1828044fb74ac16f452ed8d14c9",
+      "transform": "Atlas cell (0, 2), origin top left. Full cell resized proportionally to 144 px using Lanczos. Lossless WebP."
+    },
+    {
+      "source": "04-iconografia/atlas-aprobado.png",
+      "sourceSha256": "c035ab8be2693486508aa40d40be393f20a506df53645f6d75da5521ad913bf7",
+      "output": "workspace/files/audio.webp",
+      "outputSha256": "1df25bb32f68fb0db2fac1a51012c1dab58f4a8683e584d49a45200d28b52a11",
+      "transform": "Atlas cell (1, 2), origin top left. Full cell resized proportionally to 144 px using Lanczos. Lossless WebP."
+    },
+    {
+      "source": "04-iconografia/atlas-aprobado.png",
+      "sourceSha256": "c035ab8be2693486508aa40d40be393f20a506df53645f6d75da5521ad913bf7",
+      "output": "workspace/files/video.webp",
+      "outputSha256": "579db6dcded79487d0defa591bd6bf8c29b7cc14371d0f0911984cbc4cdb059b",
+      "transform": "Atlas cell (2, 2), origin top left. Full cell resized proportionally to 144 px using Lanczos. Lossless WebP."
+    },
+    {
+      "source": "04-iconografia/atlas-aprobado.png",
+      "sourceSha256": "c035ab8be2693486508aa40d40be393f20a506df53645f6d75da5521ad913bf7",
+      "output": "workspace/files/archive.webp",
+      "outputSha256": "ff60a696eb3a7ce548545a9202468ce2649fa6d8e7f17c2d3d2a8e0ea378f7d0",
+      "transform": "Atlas cell (3, 2), origin top left. Full cell resized proportionally to 144 px using Lanczos. Lossless WebP."
+    },
+    {
+      "source": "04-iconografia/atlas-complemento.png",
+      "sourceSha256": "426de2cb1e7c84f4e432226accdce48aad0e873d360e3e164a79ef58f2ac04df",
+      "output": "workspace/files/markdown.webp",
+      "outputSha256": "652e88e2980d8ed946e39cb2fc1fe91b232be7cbe81e33c10f0a7da18885de9a",
+      "transform": "Atlas cell (0, 0), origin top left. Full cell resized proportionally to 144 px using Lanczos. Lossless WebP."
+    },
+    {
+      "source": "04-iconografia/atlas-complemento.png",
+      "sourceSha256": "426de2cb1e7c84f4e432226accdce48aad0e873d360e3e164a79ef58f2ac04df",
+      "output": "workspace/files/generic.webp",
+      "outputSha256": "bcbcd45b5a4078984bfcb636c1acc0b1e9cc2a874e2a361d67e9ad905546ab9a",
+      "transform": "Atlas cell (1, 0), origin top left. Full cell resized proportionally to 144 px using Lanczos. Lossless WebP."
+    },
+    {
+      "source": "09-instalador-cuentas-importacion/assets/instalador/03-accesos.png",
+      "sourceSha256": "95e876fabf67658a33972db6a578c2cc7952fabb74916f6fe6cf1b489166389a",
+      "output": "workspace/scenes/connections.webp",
+      "outputSha256": "0248f330bf26484b200e3645a126d21b369064c83d2a68be8ad67e6a1965115c",
+      "transform": "Full 384 px proportional Lanczos resize. Lossless WebP. No crop or recoloring."
+    },
+    {
+      "source": "09-instalador-cuentas-importacion/assets/instalador/04-revision.png",
+      "sourceSha256": "4fb45b82aa81f100f032e3fa7cba4937e3f5dbf5566ca3cf4c364b26b5c411fd",
+      "output": "workspace/scenes/review.webp",
+      "outputSha256": "4205b6ffcdd8518030fdaa8781daeae607f7cac0af101e9f9f0e946bced44f33",
+      "transform": "Full 384 px proportional Lanczos resize. Lossless WebP. No crop or recoloring."
+    },
+    {
+      "source": "09-instalador-cuentas-importacion/assets/instalador/05-instalacion.png",
+      "sourceSha256": "d2df33a40a58201209df3a52e83af1f63706a89ebb9bf065f34a7ee0ee49b054",
+      "output": "workspace/scenes/progress.webp",
+      "outputSha256": "7f2f7b7a9d89f7817aa8b5bf27c1451d51c797e451751341c8af7096d7ccd4cb",
+      "transform": "Full 384 px proportional Lanczos resize. Lossless WebP. No crop or recoloring."
+    },
+    {
+      "source": "09-instalador-cuentas-importacion/assets/instalador/06-listo.png",
+      "sourceSha256": "96bae3de104af0fafdb2e41b297b95c7b450dbc61a424e9926491c3a189ddf52",
+      "output": "workspace/scenes/complete.webp",
+      "outputSha256": "aca22856f14763687d340f36cdaa9d11a3e9749106a67dbba1b21b30607eea41",
+      "transform": "Full 384 px proportional Lanczos resize. Lossless WebP. No crop or recoloring."
+    },
+    {
+      "source": "09-instalador-cuentas-importacion/assets/instalador/02-ubicacion.png",
+      "sourceSha256": "b813579a4e279a4b23abe7df69972cbeacf93270fa8c32da321b2402f1c7e908",
+      "output": "welcome.png",
+      "outputSha256": "a7bb472bd83627badbbc19e9d0f7c7384efb4733ed0783e1911b14cc2e9cda72",
+      "transform": "Existing proportional PNG derivative verified against original and existing renderer provenance."
+    },
+    {
+      "source": "09-instalador-cuentas-importacion/assets/instalador/07-conservar.png",
+      "sourceSha256": "c70bda91b8fa4ccd3358cadf688b1518af6b861520b5ae784f8c35bf1ac2e985",
+      "output": "recovery.png",
+      "outputSha256": "1ceb3e05010f69faec337baa0fc1de39dfb297654e3ec034cf81ca9a6256d35d",
+      "transform": "Existing proportional PNG derivative verified against original and existing renderer provenance."
+    }
+  ]
+}

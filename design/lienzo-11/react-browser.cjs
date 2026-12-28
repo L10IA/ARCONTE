@@ -1,0 +1,63 @@
+const path=require('node:path'),fs=require('node:fs')
+const {pathToFileURL}=require('node:url')
+const assert=require('node:assert/strict')
+const {chromium}=require(path.join(process.env.LIENZO_NODE_MODULES||path.resolve('node_modules'),'playwright'))
+const out=path.resolve(process.argv[2])
+const url=file=>pathToFileURL(path.join(out,file)).href
+;(async()=>{
+const b=await chromium.launch({headless:true,executablePath:process.env.LIENZO_CHROMIUM||undefined})
+try{
+const errors=[],report=[]
+const p=await b.newPage({offline:true,locale:'es-MX',viewport:{width:1440,height:900}})
+p.on('console',m=>{if(m.type()==='error'){console.log(m.text());errors.push(m.text())}})
+p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
+p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('red')})
+p.setDefaultTimeout(6500)
+const $=s=>p.locator(s)
+const button=t=>p.getByRole('button',{name:t,exact:true}).first()
+const click=t=>button(t).click()
+const shot=async name=>{await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await p.screenshot({path:path.join(out,name+'.png')})}
+const key=k=>p.keyboard.press(k)
+const enter=$('[data-proto-element=entrar]')
+await p.goto(url('index.html'));await enter.waitFor()
+
+for(const width of [1440,720,390,320]){
+ await p.setViewportSize({width,height:840})
+ const focus=el=>el.evaluate(e=>e===document.activeElement)
+ const fits=async()=>{
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+  await $('img').evaluateAll(list=>Promise.all(list.map(i=>i.decode())))
+ }
+ await fits()
+ const mail=$('input[type=email]'),password=$('input[type=password]')
+ assert.equal(await enter.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(49, 69, 139)')
+ await enter.click()
+ assert(await focus(mail))
+ assert.equal(await mail.getAttribute('aria-invalid'),'true')
+ await mail.fill('ana@ejemplo.com')
+ await key('Tab')
+ assert(await focus(password))
+ await password.fill('bosque26')
+ await key('Tab')
+ assert(await focus(enter))
+ await key('Enter')
+ await $('[data-proto-element=volver]').waitFor()
+ await fits()
+ assert.equal(await $('img').count(),2)
+ if(width===1440)await shot('react-viajes')
+ await click('Ver reserva')
+ await $('[data-proto-element=regresar]').waitFor()
+ await fits()
+ assert.equal(await $('h1').innerText(),'Tu estancia')
+ if(width===390)await shot('react-reserva')
+ await click('Volver a mis viajes')
+ await click('Cerrar sesión')
+ await enter.waitFor()
+ assert.equal(await mail.inputValue(),'')
+ assert.equal(await password.inputValue(),'')
+ report.push(width+' px · foco, campos, recursos, reserva y regreso')
+}
+assert.deepEqual(errors,[])
+console.log('OK',report)
+}finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

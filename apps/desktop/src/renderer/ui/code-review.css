@@ -1,0 +1,84 @@
+.code-view { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-detail); overflow: hidden; }
+.code-toolbar, .code-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.code-toolbar { justify-content: space-between; padding: 8px 12px; background: var(--surface); }
+.code-toolbar strong { min-width: 0; overflow-wrap: anywhere; }
+.code-copy { font-size: 12px; }
+.code-scroll {
+  display: flex;
+  max-height: 30rem;
+  max-width: 100%;
+  overflow: auto;
+  border-top: 1px solid var(--border);
+  background: var(--canvas);
+}
+.acp-markdown .code-scroll pre {
+  margin: 0;
+  padding: 10px;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  white-space: pre;
+  overflow-wrap: normal;
+  font: 13px/1.65 Consolas, monospace;
+  tab-size: 4;
+}
+.acp-markdown .code-source code { font: inherit; }
+.acp-markdown .code-gutter { user-select: none; text-align: end; color: var(--muted); padding-inline-end: 0; font-variant-numeric: tabular-nums; }
+.code-syntax-keyword { color: var(--accent); font-weight: 650; }
+.code-syntax-comment { color: var(--muted); font-style: italic; }
+.code-syntax-string { color: var(--success); }
+.code-syntax-value { color: var(--info); }
+.message-source { color: var(--muted); }
+.message-source .code-copy, .proposed-diff p { margin-block: 6px; }
+.acp-markdown .message-source pre, .proposed-diff pre {
+  margin-block: 8px;
+  max-height: 30rem;
+  padding: 10px;
+  overflow: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+  tab-size: 4;
+  color: var(--ink);
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+}
+.diff-removed { color: var(--danger); background: var(--dangerBg); }
+.diff-added { color: var(--success); background: var(--successBg); }
+@media (forced-colors: active) {
+  .code-view,
+  .code-scroll,
+  .code-toolbar,
+  .acp-markdown .message-source pre,
+  .proposed-diff pre {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+  .code-syntax-keyword,
+  .code-syntax-comment,
+  .code-syntax-string,
+  .code-syntax-value {
+    color: CanvasText;
+  }
+  .diff-added {
+    background: Canvas;
+    color: CanvasText;
+    border-left: 3px solid Highlight;
+    padding-left: 4px;
+    font-weight: 600;
+  }
+  .diff-removed {
+    background: Canvas;
+    color: CanvasText;
+    border-left: 3px dashed CanvasText;
+    padding-left: 4px;
+    text-decoration: line-through;
+  }
+  .code-scroll:focus-visible,
+  .proposed-diff pre:focus-visible,
+  .acp-markdown .message-source pre:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

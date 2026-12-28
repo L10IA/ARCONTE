@@ -1,0 +1,102 @@
+{
+  "exceptions": [
+    {
+      "scanner": "gitleaks",
+      "finding": "47ba25389a548b66719167c8c195807f52bfa193:tests/integration/side-chat-e41.test.ts:generic-api-key:26",
+      "owner": "Responsable de seguridad ARCONTE (revisión humana 2026-12-03)",
+      "reason": "Dato sintético de prueba en un commit ya hecho; revisado línea por línea el 2026-12-03, no es una credencial. El árbol actual ya no lo contiene.",
+      "expires": "2027-06-01"
+    },
+    {
+      "scanner": "gitleaks",
+      "finding": "4f53e119d7ee17eae780aa279a5a483dd803deaa:tests/integration/side-chat-e41.test.ts:generic-api-key:26",
+      "owner": "Responsable de seguridad ARCONTE (revisión humana 2026-12-03)",
+      "reason": "Dato sintético de prueba en un commit ya hecho; revisado línea por línea el 2026-12-03, no es una credencial. El árbol actual ya no lo contiene.",
+      "expires": "2027-06-01"
+    },
+    {
+      "scanner": "gitleaks",
+      "finding": "2887698439287de376f3f9857b10400b7ff3ef98:tests/integration/side-chat-e41.test.ts:generic-api-key:26",
+      "owner": "Responsable de seguridad ARCONTE (revisión humana 2026-12-03)",
+      "reason": "Dato sintético de prueba en un commit ya hecho; revisado línea por línea el 2026-12-03, no es una credencial. El árbol actual ya no lo contiene.",
+      "expires": "2027-06-01"
+    },
+    {
+      "scanner": "gitleaks",
+      "finding": "05e3bf9535b1d4cf9599403312b9b05c7f1ec782:tests/integration/side-chat-e41.test.ts:generic-api-key:26",
+      "owner": "Responsable de seguridad ARCONTE (revisión humana 2026-12-03)",
+      "reason": "Dato sintético de prueba en un commit ya hecho; revisado línea por línea el 2026-12-03, no es una credencial. El árbol actual ya no lo contiene.",
+      "expires": "2027-06-01"
+    },
+    {
+      "scanner": "gitleaks",
+      "finding": "fc6dbbbf36a32ae44aa4e877f67def2f2db6418d:tests/integration/support-bundle-x13.test.ts:generic-api-key:205",
+      "owner": "Responsable de seguridad ARCONTE (revisión humana 2026-12-03)",
+      "reason": "Dato sintético de prueba en un commit ya hecho; revisado línea por línea el 2026-12-03, no es una credencial. El árbol actual ya no lo contiene.",
+      "expires": "2027-06-01"
+    },
+    {
+      "scanner": "gitleaks",
+      "finding": "a5b5e27dbdfd4125e9e0fccbd768e89347ddb818:tests/integration/support-bundle-x13.test.ts:generic-api-key:166",
+      "owner": "Responsable de seguridad ARCONTE (revisión humana 2026-12-03)",
+      "reason": "Dato sintético de prueba en un commit ya hecho; revisado línea por línea el 2026-12-03, no es una credencial. El árbol actual ya no lo contiene.",
+      "expires": "2027-06-01"
+    },
+    {
+      "scanner": "gitleaks",
+      "finding": "f29c0b09212921db0e7a5198a507fae875d06af8:tests/integration/privacy-redaction.test.ts:generic-api-key:40",
+      "owner": "Responsable de seguridad ARCONTE (revisión humana 2026-12-03)",
+      "reason": "Dato sintético de prueba en un commit ya hecho; revisado línea por línea el 2026-12-03, no es una credencial. El árbol actual ya no lo contiene.",
+      "expires": "2027-06-01"
+    },
+    {
+      "scanner": "gitleaks",
+      "finding": "f29c0b09212921db0e7a5198a507fae875d06af8:tests/integration/privacy-redaction.test.ts:jwt:31",
+      "owner": "Responsable de seguridad ARCONTE (revisión humana 2026-12-03)",
+      "reason": "Dato sintético de prueba en un commit ya hecho; revisado línea por línea el 2026-12-03, no es una credencial. El árbol actual ya no lo contiene.",
+      "expires": "2027-06-01"
+    },
+    {
+      "scanner": "gitleaks",
+      "finding": "449e2672571256419981ce2fb3c005c09f873c0e:tests/integration/privacy-redaction.test.ts:generic-api-key:40",
+      "owner": "Responsable de seguridad ARCONTE (revisión humana 2026-12-03)",
+      "reason": "Dato sintético de prueba en un commit ya hecho; revisado línea por línea el 2026-12-03, no es una credencial. El árbol actual ya no lo contiene.",
+      "expires": "2027-06-01"
+    },
+    {
+      "scanner": "gitleaks",
+      "finding": "449e2672571256419981ce2fb3c005c09f873c0e:tests/integration/privacy-redaction.test.ts:jwt:31",
+      "owner": "Responsable de seguridad ARCONTE (revisión humana 2026-12-03)",
+      "reason": "Dato sintético de prueba en un commit ya hecho; revisado línea por línea el 2026-12-03, no es una credencial. El árbol actual ya no lo contiene.",
+      "expires": "2027-06-01"
+    },
+    {
+      "scanner": "gitleaks",
+      "finding": "0cff08186784424c5ceffe59b4ab7e3175c06f9b:tests/integration/support-bundle-x13.test.ts:generic-api-key:25",
+      "owner": "Responsable de seguridad ARCONTE (revisión humana 2026-12-03)",
+      "reason": "Dato sintético de prueba en un commit ya hecho; revisado línea por línea el 2026-12-03, no es una credencial. El árbol actual ya no lo contiene.",
+      "expires": "2027-06-01"
+    },
+    {
+      "scanner": "gitleaks",
+      "finding": "b197ed44c6a52d97d46de48693d17e8aad61a2b5:tests/integration/support-bundle-x13.test.ts:generic-api-key:25",
+      "owner": "Responsable de seguridad ARCONTE (revisión humana 2026-12-03)",
+      "reason": "Dato sintético de prueba en un commit ya hecho; revisado línea por línea el 2026-12-03, no es una credencial. El árbol actual ya no lo contiene.",
+      "expires": "2027-06-01"
+    },
+    {
+      "scanner": "gitleaks",
+      "finding": "0a5c64ccba714a9247ae0cf7abfb78066f9d0572:tests/integration/support-bundle-x13.test.ts:generic-api-key:25",
+      "owner": "Responsable de seguridad ARCONTE (revisión humana 2026-12-03)",
+      "reason": "Dato sintético de prueba en un commit ya hecho; revisado línea por línea el 2026-12-03, no es una credencial. El árbol actual ya no lo contiene.",
+      "expires": "2027-06-01"
+    },
+    {
+      "scanner": "osv",
+      "finding": "glob@7.2.3:GHSA-c6wh-w8c3-cv3g",
+      "owner": "Responsable de seguridad ARCONTE (revisión humana 2026-12-07)",
+      "reason": "Severidad moderada únicamente en devDependencies (electron-winstaller -> temp -> rimraf@2.6.3, no entra al instalador NSIS ni a app.asar; rimraf@2 no admite glob@8+).",
+      "expires": "2027-03-07"
+    }
+  ]
+}

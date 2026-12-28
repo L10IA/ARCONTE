@@ -1,0 +1,42 @@
+name: Algo no funciona · Something isn’t working
+description: Cuéntanos un fallo de ARCONTE. · Report a problem with ARCONTE.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Escribe en español o en inglés. Borra claves, cuentas y rutas personales antes de enviar.
+        Write in Spanish or English. Remove keys, accounts and personal paths before you submit.
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Qué hiciste y qué pasó · What you did and what happened
+      placeholder: |
+        1. Abrí… / I opened…
+        2. Pulsé… / I clicked…
+        3. Vi… / I saw…
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Qué esperabas · What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de ARCONTE y de Windows · ARCONTE and Windows versions
+      placeholder: ARCONTE 1.0.0 · Windows 11 25H2
+    validations:
+      required: true
+  - type: dropdown
+    id: agentes
+    attributes:
+      label: Agentes que usabas · Agents in use
+      multiple: true
+      options: [Claude Code, Codex, Antigravity, OpenCode, Modelo por API · API model, Ninguno · None]
+  - type: textarea
+    id: extra
+    attributes:
+      label: Capturas o registros · Screenshots or logs

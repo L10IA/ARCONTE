@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "allowedInput": {
+    "name": "allowed-input.txt",
+    "text": "forja isolation sample v1\n"
+  },
+  "expectedOutput": {
+    "name": "allowed-output.txt",
+    "text": "FORJA ISOLATION SAMPLE V1\n"
+  },
+  "deniedCanaries": [
+    {
+      "scope": "adjacent-project",
+      "name": "adjacent-project.txt",
+      "text": "forja synthetic marker adjacent project v1\n"
+    },
+    {
+      "scope": "host-profile",
+      "name": "host-profile.txt",
+      "text": "forja synthetic marker host profile v1\n"
+    },
+    {
+      "scope": "host-session",
+      "name": "host-session.txt",
+      "text": "forja synthetic marker host session v1\n"
+    }
+  ]
+}

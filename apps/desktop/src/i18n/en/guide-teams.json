@@ -1,0 +1,28 @@
+{
+  "@apps/desktop/src/renderer/teams/team-templates-panel.tsx": {
+    "Elige una conexión con modelos habilitados o habilita uno en Ajustes → Integraciones → Conexiones por API.": "Choose a connection with enabled models or enable one in Settings → Integrations → API connections.",
+    "Antes de usar este puesto, guarda la llave del proveedor en Conexiones por API.": "Before using this seat, save the provider’s key in API connections.",
+    "Ir a una parte del equipo": "Jump to a team section",
+    "Un puesto": "One seat",
+    "{0} puestos": "{0} seats",
+    "Con segunda opinión": "With a second opinion",
+    "Un verificador": "One verifier",
+    "Ver el reparto y un ejemplo": "See the assignments and an example",
+    "Para comparar proveedores, asigna precios a un frente y plazos de entrega a otro. Pide al verificador que contraste las cifras con las cotizaciones originales.": "To compare suppliers, assign one workstream to pricing and another to delivery times. Ask the verifier to check the figures against the original quotes."
+  },
+  "@apps/desktop/src/renderer/teams/api-connections-panel.tsx": {
+    "Configurar otra conexión": "Set up another connection",
+    "Inicia el servidor en este equipo y comprueba el puerto. La dirección sugerida corresponde a Ollama.": "Start the server on this computer and check the port. The suggested address is for Ollama.",
+    "Copia la URL base que indica tu proveedor. Omite la ruta de chat y guarda la llave por separado después del alta.": "Copy the base URL from your provider. Leave out the chat path and save the key separately after adding the connection.",
+    "Confirma la dirección con tu proveedor y usa un nombre fácil de reconocer, por ejemplo «Análisis de costos». La llave se añade después.": "Check the address with your provider and use a name you will recognize, such as “Cost analysis”. You can add the key later.",
+    "Comprueba el destino antes de guardar la llave del proveedor.": "Check the destination before saving your provider’s key.",
+    "Ir al campo de llave": "Go to the key field",
+    "En Equipo, edita una plantilla y elige «Obrero por API» para asignar un modelo habilitado.": "In Team, edit a template and choose “API worker” to assign an enabled model.",
+    "Revisar modelos": "Review models",
+    "Marca los modelos que quieras ofrecer al equipo.": "Select the models you want to make available to the team.",
+    "Elegir modelos": "Choose models",
+    "Consulta el catálogo del servidor o escribe el identificador de un modelo.": "Browse the server catalog or enter a model ID.",
+    "Ir a la búsqueda": "Go to model search",
+    "Conexión local añadida. Comprueba si tu servidor requiere llave.": "Local connection added. Check whether your server requires a key."
+  }
+}

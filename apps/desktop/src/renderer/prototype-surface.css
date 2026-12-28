@@ -1,0 +1,16 @@
+.prototype-surface {
+  display: block;
+  align-self: start;
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  border: 1px solid var(--line, #c4c9cf);
+  border-radius: 10px;
+  overflow: clip;
+  box-shadow: 0 6px 24px rgb(0 0 0 / .12);
+}
+
+.prototype-surface.is-mobile {
+  max-width: 390px;
+  border-radius: 18px;
+}

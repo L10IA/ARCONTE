@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="314" viewBox="0 0 164 314">
+  <title>ARCONTE — Tu trabajo sigue vivo</title>
+  <rect width="164" height="314" fill="#211e1b"/>
+  <image href="arconte.svg" x="13" y="14" width="27" height="27"/>
+  <text x="48" y="33" fill="#f1e6d4" font-family="Bahnschrift, Segoe UI, sans-serif" font-size="16" font-weight="700" letter-spacing="1.6">ARCONTE</text>
+  <image href="../../design/futurismo-industrial.webp" y="55" width="164" height="181" preserveAspectRatio="xMaxYMin slice"/>
+  <text x="14" y="263" fill="#f1e6d4" font-family="Bahnschrift, Segoe UI, sans-serif" font-size="17" font-weight="600">Tu trabajo</text>
+  <text x="14" y="286" fill="#eab467" font-family="Bahnschrift, Segoe UI, sans-serif" font-size="20" font-weight="600">sigue vivo.</text>
+</svg>

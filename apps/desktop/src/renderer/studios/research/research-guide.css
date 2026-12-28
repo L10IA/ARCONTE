@@ -1,0 +1,50 @@
+.research-notebook {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.research-notebook > summary { cursor: pointer; font-weight: 600; }
+.research-notebook .acp-entry { border-top: 1px solid var(--border); }
+.research-notebook .forge-form-grid { align-items: start; margin-block: var(--space-3); }
+.research-notebook .acp-field { display: grid; gap: var(--space-1); min-width: 0; }
+.research-notebook .acp-field small { color: var(--muted); font-size: .85rem; line-height: 1.45; }
+.research-notebook :is(input, textarea, select, button) { min-width: 0; max-width: 100%; scroll-margin-block: var(--space-4); }
+.research-notebook pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.research-notebook h4 { margin-block: var(--space-4) var(--space-1); }
+.research-notebook h3 { margin-block: 0 var(--space-2); }
+.research-jumps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+}
+
+.research-jumps button {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  text-align: start;
+  font: inherit;
+  font-size: .9rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: var(--space-3);
+  border: 1px solid var(--control-border);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  background: var(--surface);
+  cursor: pointer;
+}
+.research-jumps span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.research-jumps button:disabled { border-inline-start-color: var(--control-border); cursor: default; opacity: 1; }
+.research-jumps button:enabled:is(:hover, :focus-visible) { background: var(--raised); border-color: var(--accent); }
+.research-jumps button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.research-target {
+  display: grid;
+  gap: var(--space-1);
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: var(--space-3);
+  margin-block: var(--space-3);
+}
+.research-target span { color: var(--muted); font-size: .9rem; line-height: 1.45; }

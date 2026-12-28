@@ -1,0 +1,159 @@
+.ar-chat-commands:not([hidden]) {
+  position: fixed;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--shadow-overlay);
+  color: var(--ink);
+  font: .92rem/1.35 var(--font-ui);
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.ar-chat-commands .ar-chat-command-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  padding: 10px 14px;
+  font-size: .82rem;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.ar-chat-commands .ar-chat-command-header strong {
+  color: var(--ink);
+  font-size: .9rem;
+}
+.ar-chat-commands-compact .ar-chat-command-header {
+  position: absolute;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.ar-chat-commands .ar-chat-command-header strong::before {
+  content: '';
+  display: inline-block;
+  background: var(--accent);
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 8px;
+  vertical-align: .06em;
+}
+.ar-chat-commands [role="listbox"] {
+  padding: 4px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ar-chat-commands [role="option"] {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 18px 9rem minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ar-chat-commands [role="option"] span { font-size: .88rem; color: var(--muted); }
+.ar-chat-commands [role="option"]:hover { border-color: var(--control-border); }
+.ar-chat-commands [aria-selected="true"] {
+  background: var(--raised);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.ar-chat-commands [aria-selected="true"] strong { color: var(--accent); }
+.ar-chat-commands [aria-selected="true"] span { color: inherit; }
+@container (max-width: 27rem) {
+  .ar-chat-commands [role="option"] { grid-template-columns: 18px minmax(0, 1fr); }
+  .ar-chat-commands [role="option"] span { grid-column: 2; }
+}
+@media (forced-colors: active) {
+  .ar-chat-commands [aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -3px; }
+  .ar-chat-commands .ar-chat-command-header strong::before { border: 1px solid CanvasText; }
+}
+
+.ar-chat-commands .ar-command-state {
+  color: var(--muted);
+  font-size: .88rem;
+  padding: 8px 14px;
+  margin: 0;
+}
+dialog.ar-invoke {
+  box-sizing: border-box;
+  width: min(38rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  color: var(--ink);
+  font: 1rem/1.45 var(--font-ui);
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--shadow-overlay);
+  padding: 0;
+}
+dialog.ar-invoke[open] { display: flex; flex-direction: column; }
+.ar-invoke::backdrop { background: rgb(0 0 0 / .48); }
+.ar-invoke :is(header, footer, .ar-invoke-body) { padding: 14px clamp(12px, 4vw, 24px); }
+.ar-invoke :is(header, .ar-invoke-body) { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
+.ar-invoke header { border-bottom: 1px solid var(--border); }
+.ar-invoke header span { font-size: .9rem; color: var(--muted); }
+.ar-invoke header span::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  margin-inline-end: 8px;
+}
+.ar-invoke :is(h2,h3,p,pre) { margin: 0; }
+.ar-invoke h2 { font-size: 1.25rem; }
+.ar-invoke :is(h3,label) { font-weight: 600; font-size: 1rem; }
+.ar-invoke :is(p,summary) { font-size: .93rem; }
+.ar-invoke summary { cursor: pointer; }
+.ar-invoke :is(pre,textarea) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  color: var(--ink);
+  max-height: 30vh;
+  overflow: auto;
+}
+.ar-invoke textarea { font: inherit; resize: vertical; }
+.ar-invoke pre { font-size: .92rem; }
+.ar-invoke .ar-invoke-body { overflow-y: auto; min-height: 0; }
+.ar-invoke [role="alert"] { border-inline-start: 3px solid var(--accent); padding-inline-start: 10px; }
+.ar-invoke footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+}
+.ar-invoke footer button { min-height: 44px; white-space: normal; }
+@media (max-height: 520px) {
+  dialog.ar-invoke[open] { display: block; overflow-y: auto; }
+  .ar-invoke .ar-invoke-body { overflow-y: visible; }
+}
+@media (forced-colors: active) {
+  .ar-invoke header span::before { border: 1px solid CanvasText; }
+  .ar-invoke footer button.primary { border: 3px double ButtonText; }
+}

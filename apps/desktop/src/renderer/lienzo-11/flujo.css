@@ -1,0 +1,56 @@
+.le-app .le-wide-modal:has(>.lf-panel){display:flex;width:min(96vw,1140px);overflow:hidden}
+.le-modal .lf-panel{display:grid;grid-template-columns:minmax(245px,31%) minmax(0,1fr);gap:clamp(18px,2.5vw,36px);flex:1;min-height:0}
+.lf-panel :is(.lf-options,.lf-lab,.lf-scene,.lf-phone,.lf-filters>*){min-width:0}
+.lf-panel label{display:block;margin-top:8px;font-size:13px;font-weight:600}
+.le-app .lf-panel select{margin:4px 0 8px;font-weight:400;min-height:38px;white-space:nowrap;text-overflow:ellipsis}
+.lf-panel summary{font-size:13px;color:var(--le-blue);cursor:pointer}
+.lf-panel .lf-lab>div:first-child label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lf-panel .lf-lab>div:first-child select{flex:1;min-width:min(100%,180px);margin:0;max-width:320px}
+.lf-actions{padding:12px 20px;display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;border-top:1px solid var(--le-line)}
+.lf-actions [role=alert]{padding:5px 10px;border-left:3px solid #e89963;color:var(--le-ink);flex:1 1 220px;max-height:5em;overflow:auto}
+.lf-cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:15px}
+.lf-scene{display:flex;flex-direction:column;border-radius:14px;padding:13px;border:1px solid var(--le-line);background:var(--le-bg);overflow-wrap:anywhere}
+.lf-scene:first-child{border-color:var(--le-blue)}
+.lf-caption{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.lf-caption span,.lf-route small{font-size:12px;color:var(--le-muted)}
+.lf-scene:first-child .lf-caption span{color:var(--le-blue)}
+.lf-route{font-size:13px;display:grid;gap:2px;margin:10px 0 14px;padding-top:9px;border-top:1px solid var(--le-line)}
+.lf-route strong{font-size:15px;letter-spacing:-.25px}
+.lf-phone{position:relative;isolation:isolate;margin-top:auto;overflow:hidden;border-radius:12px;background:var(--lf-bg);color:var(--lf-ink);font-family:var(--lf-font),sans-serif;font-size:14px;line-height:1.42}
+.lf-phone.lf-gray{filter:grayscale(1)}
+.lf-phone.lf-contrast{filter:contrast(.52)}
+.lf-phone.lf-dense{font-size:12px}
+.lf-phone.lf-large{font-size:19px}
+.lf-mark{display:flex;align-items:center;gap:6px;padding:.6em 1em;font-family:var(--lf-title),serif;font-size:1.15em;font-weight:650}
+.lf-mark img{width:1.4em;height:1.4em;object-fit:contain}
+.lf-photo{position:relative;display:flex;isolation:isolate;background:var(--lf-accent);min-height:5.2em;align-items:flex-end;padding:.65em 1em}
+.lf-photo img,.lf-photo:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.lf-photo:before{content:"";z-index:-1;background:linear-gradient(0deg,#071c19eb,#071c1930)}
+.lf-photo span{font:600 1.35em/1.2 var(--lf-title),serif;color:white;text-shadow:0 1px 4px #081915}
+.lf-trip{display:flex;flex-direction:column;align-items:stretch;gap:.28em;padding:.9em 1em;min-height:13.5em}
+.lf-trip b{font-size:1.06em}
+.lf-trip span{font-size:.95em}
+.lf-trip strong{margin-top:.55em}
+.lf-trip ol{margin:0;padding-left:1.6em}
+.lf-trip li{padding:.32em .15em;border-bottom:1px solid color-mix(in srgb,var(--lf-ink) 18%,transparent)}
+.lf-keys{position:absolute;inset:auto 0 0;height:36%;min-height:80px;display:grid;place-items:center;background:repeating-linear-gradient(90deg,transparent 0 9%,#939eab 9% 10%),repeating-linear-gradient(0deg,#cfd5dc 0 22%,#939eab 22% 25%);color:#102742;font-size:12px;font-weight:700;border-radius:var(--lf-radius) var(--lf-radius) 0 0;text-shadow:0 0 5px white}
+.lf-filters{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:10px}
+.lf-filters button{align-self:end;margin-bottom:8px}
+@media(min-width:881px){
+  .le-modal .lf-panel{overflow:hidden;padding:0}
+  .lf-panel .lf-options,.lf-panel .lf-lab{overflow:auto;padding:18px 18px 24px}
+  .lf-options{border-right:1px solid var(--le-line)}
+  .lf-panel .lf-lab{padding-left:0}
+}
+@media(max-width:880px){
+  .le-modal .lf-panel{grid-template-columns:minmax(0,1fr)}
+  .lf-lab{border-top:1px solid var(--le-line);padding-top:14px}
+}
+@media(max-width:630px){
+  .lf-cases,.lf-filters{grid-template-columns:minmax(0,1fr)}
+  .lf-filters{gap:0}
+  .lf-actions{padding:8px 12px;gap:6px;max-height:33dvh;overflow:auto}
+  .le-app .lf-panel select,.le-app .lf-actions button{min-height:42px}
+  .le-app .lf-panel .le-learn{min-width:34px;min-height:34px}
+  .le-app .lf-panel .lf-filters button{min-height:42px}
+}

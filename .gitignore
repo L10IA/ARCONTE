@@ -1,0 +1,25 @@
+node_modules/
+dist/
+out/
+build/generated/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+*.sqlite*
+*.db*
+diagnostic-summary.md
+runtime-profile.json
+artifacts/
+.claude/settings.local.json
+packages/arconte-bar/build/
+packages/arconte-bar/bin/
+packages/arconte-mcp/build/
+packages/arconte-mcp/bin/
+# Material de firma y credenciales locales: nunca entran al repositorio.
+*.pfx
+*.p12
+*.pem
+*.key
+.npmrc

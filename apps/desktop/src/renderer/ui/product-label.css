@@ -1,0 +1,33 @@
+[data-product="FORJA"] { --product-mark: var(--forge-mark); }
+[data-product="LIENZO"] { --product-mark: var(--lienzo-mark); }
+.product-label {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  padding: 4px 0;
+  color: var(--product-mark);
+  line-height: 1;
+}
+.product-label svg { flex: none; color: currentColor; }
+.acp-activity-entry summary .product-label, .acp-entry-heading .product-label { margin-inline-start: 10px; }
+.acp-entry[data-product], .chat-turn[data-product] .chat-reply {
+  border-inline-start: 3px solid var(--product-mark);
+  padding-inline-start: 12px;
+}
+.chat-turn[data-product] .chat-proposal {
+  border-color: var(--product-mark);
+  border-inline-start-width: 3px;
+}
+.chat-turn[data-product] .chat-byline { row-gap: 4px; }
+.chat-turn[data-product] .chat-byline .product-label {
+  padding-inline-end: 10px;
+  border-inline-end: 1px solid var(--control-border);
+  margin-inline-end: 2px;
+}
+.chat-history .product-label { margin-inline-end: 8px; }
+.studio-chat[data-open=true][data-product] { border-top-color: var(--product-mark); }
+.studio-chat[data-product] .studio-chat-heading .button svg { color: var(--product-mark); }
+@media (forced-colors: active) {
+  .product-label { color: CanvasText; }
+  .acp-entry[data-product], .chat-turn[data-product] :is(.chat-reply,.chat-proposal) { border-inline-start-color: Highlight; }
+}

@@ -1,0 +1,110 @@
+.coordination {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  container: collaboration / inline-size;
+}
+.coord-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--surface-radius);
+}
+.coord-choices h3 {
+  grid-column: 1 / -1;
+  padding: 15px;
+  color: var(--ink);
+  background: var(--banner);
+  font: 700 1.12rem/1.35 var(--heading-font);
+}
+.coord-choices h3::before, .coord-kicker::before {
+  content: "";
+  display: inline-block;
+  width: .5em;
+  height: .5em;
+  margin-inline-end: .6em;
+  vertical-align: .08em;
+  background: var(--accent);
+}
+.coord-choices button {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  gap: 10px;
+  padding: 14px;
+  color: var(--accent);
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  text-align: left;
+  line-height: 1.45;
+}
+.coord-choices button:nth-of-type(even) { border-inline-start: 1px solid var(--border); }
+.coord-choices button:hover, .coord-choices button:focus-visible { background: var(--raised); }
+.coord-choices button:focus-visible { outline-offset: -3px; }
+.coord-choices button strong { color: var(--ink); font-size: .96rem; }
+.coord-choices button small { display: block; margin-top: 3px; color: var(--muted); font-size: .875rem; }
+.coordination :is([data-coord], button, input, select) { scroll-margin-block: 18px; }
+.coordination .acp-entry { padding-block: 12px; line-height: 1.5; }
+.coordination :is(h4, h3, p, summary) { margin: 0; }
+.coordination :is(.acp-entry, form) > h4, .coordination [data-coord="runs"] { margin-block: 18px 9px; }
+.coordination summary { color: var(--ink); font-size: .9rem; font-weight: 600; padding-block: 8px; }
+.coordination .acp-entry details { margin-top: 0; }
+.coordination .acp-entry > :is(.acp-note, .acp-field, .coord-help) { margin-top: 8px; }
+.coordination .acp-entry :is(.acp-actions, .acp-field, .acp-section-heading, pre, ul, li, label, .forge-form-grid) { min-width: 0; max-width: 100%; }
+.coordination .acp-entry .acp-actions { flex-wrap: wrap; }
+.coordination .acp-entry .acp-actions > div { min-width: 0; }
+.coordination pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.coordination .org-tasks .coord-card {
+  background: var(--canvas);
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--surface-radius);
+  gap: 8px;
+}
+.coordination .org-tasks .coord-card + .coord-card { margin-top: 16px; }
+.coord-kicker { font-size: .875rem; color: var(--accent); font-weight: 600; }
+.coord-progress h4 { margin-block: 5px 10px; font: 700 1.12rem/1.35 var(--heading-font); }
+.coord-roles, .coord-scopes {
+  margin-block: 8px 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 8px;
+}
+.coord-roles > div, .coordination .org-tasks .coord-scopes > li, .coord-help {
+  align-content: start;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  font-size: .875rem;
+}
+.coord-help p { margin-block: 6px; }
+.coord-roles dt { color: var(--muted); }
+.coord-roles dd { margin: 0; font-weight: 600; }
+/* El número y su agente comparten renglón aunque el nombre ocupe dos. */
+.coord-roles dd > div { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .3em; align-items: baseline; }
+.coordination .coord-impact {
+  background: var(--banner);
+  border-inline-start: 3px solid var(--accent);
+  font-size: .93rem;
+  line-height: 1.5;
+  padding: 12px;
+  margin-block: 8px;
+}
+.coord-evidence { padding: 10px 14px; background: var(--surface); }
+.coordination dialog { width: min(32rem, 92vw); max-height: 90vh; overflow: auto; border: 1px solid var(--control-border); border-radius: var(--radius-dialog); color: var(--ink); background: var(--surface); }
+.coordination dialog::backdrop { background: var(--backdrop); }
+.coordination dialog .acp-entry { border: none; }
+.coordination dialog .acp-actions { margin-top: 14px; }
+@container collaboration (max-width: 540px) {
+  .coord-choices { grid-template-columns: minmax(0,1fr); }
+  .coord-choices button:nth-of-type(even) { border-inline-start: none; }
+  .coordination .org-tasks .coord-card { padding: 10px; }
+}
+@media (forced-colors: active) {
+  .coord-choices h3::before, .coord-kicker::before { border: 1px solid CanvasText; }
+  .coord-choices button { border: 1px solid ButtonText; }
+}
+:root[data-reading=large] .coordination :is(small, .coord-impact, .coord-scopes > li, .coord-roles > div, .coord-kicker, summary) { font-size: 1.05rem; }

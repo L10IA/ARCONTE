@@ -1,0 +1,13 @@
+{
+  "schema": "arconte-dpi-qa/harness-manifest/2",
+  "files": [
+    {
+      "path": "Collect-DpiEvidence.ps1",
+      "sha256": "DE96AE65E3E86F8DF96A80B7146BF8446D9AF1F8C7E5464354BDA99538212D9D"
+    },
+    {
+      "path": "DpiQa.Native.cs",
+      "sha256": "2538C1229FD91F9871062098992E5E77E935C321B217952411D216A7B4745E33"
+    }
+  ]
+}

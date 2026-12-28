@@ -1,0 +1,50 @@
+{
+  "@apps/desktop/src/main/bar-page.ts": {
+    "Actividad": "Activity",
+    "<!doctype html><html><head><meta charset=\"utf-8\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\">\n<meta name=\"referrer\" content=\"no-referrer\">\n<style>\nimg.model-mark{width:20px;height:20px;padding:2px;border-radius:3px;background:#fdfcf9;object-fit:contain;display:inline-block;vertical-align:calc((1cap - 20px)/2);flex:none;margin-right:6px}\n:root{color-scheme:light dark;--chrome:light-dark(#eae9e4,#191a19);--canvas:light-dark(#f4f3ef,#202120);\n--surface:light-dark(#fdfcf9,#272826);--text:light-dark(#292824,#f1eee5);--muted:light-dark(#605f58,#bebdb5);\n--line:light-dark(#cbc9bf,#42443f);--control:light-dark(#7c7970,#85867e);--accent:light-dark(#9d462f,#eab467);--on:light-dark(#fdfcf9,#21180f);\n--ok:light-dark(#2f6344,#add0b7);--error:light-dark(#a23332,#f3aba2);--banner:light-dark(#dfe4da,#2b3834)}\n*{box-sizing:border-box}body{background:var(--canvas);color:var(--text);margin:0;font:14px/1.45 \"Segoe UI\",sans-serif;\nheight:100dvh;display:flex;flex-direction:column;overflow:auto;border-top:3px solid var(--accent)}\nheader,.line,.row,footer,.tools,button,.path{display:flex;align-items:center;gap:10px}\nheader{padding:10px 14px;background:var(--chrome);border-bottom:1px solid var(--line)}\nheader b{font-size:14px;letter-spacing:.08em}header svg{flex:none}\n.mark{width:8px;height:8px;background:var(--ok);display:inline-block;margin-right:6px}\n#connected{margin-left:auto;color:var(--muted);font-size:13px}\nmain{padding:16px 18px 8px;min-height:150px;flex:1;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}\nh1,h2,p{margin:0}h1{font-size:22px;line-height:1.25;letter-spacing:-.025em}h2{font-size:15px}\nsmall,time,.path,#keys,#tip,#empty p{font-size:13px;color:var(--muted)}\n#empty{text-align:center;padding:30px 10px}#empty h2{margin:8px 0;font-size:18px}\n#empty svg{color:var(--accent)}\nbutton{color:inherit;background:transparent;border:1px solid transparent;border-radius:7px;padding:7px 9px;\nfont:600 14px/1.35 \"Segoe UI\",sans-serif;cursor:pointer;min-height:36px;justify-content:center}\nbutton:hover:enabled{background:var(--surface);border-color:var(--line)}\nbutton:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}\nbutton:disabled{cursor:default;opacity:.6}\nbutton.primary{background:var(--accent);color:var(--on);padding-inline:14px}\nbutton.primary:hover:enabled{color:var(--text);border-color:var(--accent)}\n#close{width:34px;padding:6px}#show{font-size:13px;color:var(--accent);margin-left:auto}\n#feed{margin-top:9px}#feed button{border:1px solid var(--line);width:100%;margin-bottom:7px;display:grid;\ngrid-template-columns:12px minmax(0,1fr) auto;text-align:left;gap:1px 10px;background:var(--surface);padding:11px 13px}\n#feed button[aria-current=true],#feed button:hover{border-color:var(--accent);background:var(--banner)}\n#feed small{grid-column:2/-1;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-weight:400}\n#feed time{font-weight:400}\n#feed button:before{content:\"\";width:8px;height:8px;background:var(--state,var(--muted))}\n[data-status=question],[data-status=review]{--state:var(--accent)}\n[data-status=succeeded]{--state:var(--ok)}[data-status=failed]{--state:var(--error)}\n#detail{margin:14px 0 6px;background:var(--surface);border:1px solid var(--line);border-radius:9px;overflow:hidden}\n#detail .line{background:var(--banner);padding:12px 14px}\n#detail time{margin-left:auto}#detail h2{font-size:16px}\n.path{padding:12px 14px 0}.path b{color:var(--text)}\n#text{white-space:pre-wrap;unicode-bidi:plaintext;line-height:1.55;margin:10px 14px 15px;font-size:15px}\n#partial{display:block;margin:0 14px 12px}\n#status:empty{display:none}#status{padding:6px 18px;font-weight:600;color:var(--accent)}\nfooter{padding:10px 16px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--line);background:var(--chrome)}\n#compose{width:100%}label{font-weight:600}textarea{width:100%;font:15px/1.4 \"Segoe UI\",sans-serif;min-height:64px;\nmax-height:20vh;resize:vertical;margin-top:6px;border-radius:7px;background:var(--surface);color:var(--text);border:1px solid var(--control);padding:9px}\n.tools{flex-wrap:wrap;justify-content:flex-end;flex:1}#open-chat{padding-left:4px}\nsvg{stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75;flex:none}\n[hidden]{display:none!important}@media(max-width:365px){main,footer{padding:10px}header{gap:6px;padding:6px}#connected{font-size:12px}.tools{flex-basis:100%}}\n@media(forced-colors:active){.mark,#feed button:before{border:1px solid CanvasText}button.primary{border:3px double ButtonText}#feed button[aria-current=true]{outline:2px solid Highlight}}\n</style></head><body>\n<header><svg aria-hidden=\"true\" width=\"28\" height=\"28\" viewBox=\"0 0 100 100\"><path stroke-width=\"9\" stroke-linecap=\"square\" d=\"M19 15H8v70h11M81 15h11v70H81M29 68l21-36 21 36\"/><rect x=\"43\" y=\"61\" width=\"14\" height=\"14\" stroke=\"none\" fill=\"var(--accent)\"/></svg>\n<b>ARCONTE</b><span id=\"connected\"><i class=\"mark\"></i><span id=\"link\"></span></span>\n<button id=\"close\"><svg width=\"18\" height=\"18\" aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M6 18L18 6\"/></svg></button></header>\n<main tabindex=\"0\" aria-labelledby=\"title\"><div class=\"line\"><h1 id=\"title\"></h1><button id=\"show\" aria-controls=\"feed\"></button></div>\n<div id=\"empty\"><svg width=\"36\" height=\"36\" aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2M4 14h4l2 2h4l2-2h4m-11-5 2 2 4-4\"/></svg><h2></h2><p></p></div>\n<nav id=\"feed\" hidden></nav>\n<article id=\"detail\" hidden><div class=\"line\"><svg width=\"20\" height=\"20\" aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path id=\"symbol\"/></svg>\n<h2 tabindex=\"-1\"></h2><time></time></div><div class=\"path\"></div><p id=\"text\"></p><small id=\"partial\" hidden></small></article>\n<p id=\"tip\"></p><section id=\"recovery\" hidden><h2></h2><p style=\"white-space:pre-wrap\"></p></section></main>\n<div id=\"status\" role=\"status\"></div>\n<footer><div id=\"compose\" hidden><label for=\"reply\"></label><textarea id=\"reply\" rows=\"3\" maxlength=\"8000\" aria-describedby=\"keys\"></textarea><small id=\"keys\"></small></div>\n<button id=\"open-chat\"><span></span><svg width=\"16\" height=\"16\" aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"M6 18L18 6M8 6h10v10\"/></svg></button>\n<div class=\"tools\"><button class=\"primary\" id=\"review\" hidden></button><button class=\"primary\" id=\"send\" hidden><span></span>\n<svg width=\"17\" height=\"17\" aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></button></div></footer></body></html>": null,
+    "Conectada": "Connected",
+    "Cerrar panel": "Close panel",
+    "Actividad reciente": "Recent activity",
+    "Todo al día": "All caught up",
+    "Aquí aparecerán las respuestas y los avisos de tus agentes mientras trabajas.": "Replies and alerts from your agents will appear here while you work.",
+    "Agente": "Agent",
+    "Chat": "Chat",
+    "Abrir en ARCONTE": "Open in ARCONTE",
+    "Sin proyecto": "No project",
+    "Ver actividad": "View activity",
+    "Tu respuesta": "Your reply",
+    "Escribe al agente…": "Write to the agent…",
+    "Responder": "Reply",
+    "Enter para enviar · Ctrl + Enter para otra línea": "Enter to send · Ctrl + Enter for a new line",
+    "Revisar propuesta": "Review proposal",
+    "Revisa la acción y su alcance antes de decidir.": "Check the action and its scope before you decide.",
+    "Esperando al agente…": "Waiting for the agent…",
+    "Revisión en curso": "Review in progress",
+    "El envío se ha detenido. Revisa el chat antes de continuar.": "Sending stopped. Check the chat before continuing.",
+    "Envío sin confirmar. Revisa el historial antes de repetirlo.": "Delivery unconfirmed. Check the history before trying again.",
+    "El agente respondió.": "The agent replied.",
+    "El aviso ha cambiado. Comprueba el estado en ARCONTE.": "This alert has changed. Check its status in ARCONTE.",
+    "Revisión finalizada.": "Review complete.",
+    "Solo texto. Para usar comandos o menciones, abre el chat.": "Text only. Open the chat to use commands or mentions.",
+    "Abre la conversación para responder con todas las opciones.": "Open the conversation to reply with all available options.",
+    "Espera tu respuesta": "Waiting for your reply",
+    "Trabajo terminado": "Work complete",
+    "En curso": "In progress",
+    "No se completó": "Not completed",
+    "Cancelado": "Canceled",
+    "Por revisar": "Needs review",
+    "Vista parcial. Abre el chat para leer el resto.": "Partial preview. Open the chat to read the rest.",
+    "Volver a la actividad": "Back to activity",
+    "Hay actividad nueva": "New activity",
+    "Tu respuesta anterior": "Your previous reply"
+  },
+  "@apps/desktop/src/main/governance/chat-work-review.ts": {
+    "Tu mensaje": "Your message",
+    "Permitir": "Allow",
+    "Alcance del permiso": "Permission scope",
+    "Puedes retirar el permiso en Política. Solo cubre la cuenta y el alcance indicados.": "You can revoke this permission in Policy. It only covers the account and scope shown here."
+  },
+  "@apps/desktop/src/renderer/direct-chat.tsx": {
+    "Esta conversación ya no está disponible aquí. Revisa el historial.": "This conversation is no longer available here. Check your history."
+  }
+}

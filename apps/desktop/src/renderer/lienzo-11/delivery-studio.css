@@ -1,0 +1,14 @@
+.dv-studio{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.dv-card{background:#181e25;border:1px solid #3e4956;border-radius:12px;padding:14px;margin-top:12px}
+.dv-card .fs-row button{flex:none}
+.dv-split{display:grid;grid-template-columns:1fr minmax(0,1.25fr);gap:18px;margin:10px 0}
+.dv-preview{display:grid;place-items:center;min-width:0;background:#10141b;padding:10px;border-radius:8px}
+.dv-preview img{width:100%;height:210px;object-fit:contain}
+.dv-studio summary{cursor:pointer;color:var(--accent)}
+.dv-studio [role=status]{color:#9ce2bc;overflow-wrap:anywhere}
+.dv-studio [role=status]:empty{display:none}
+.fs-app .dv-studio :is(.dv-warning,[role=alert]){color:#ffd39a}
+@media(max-width:420px){
+ .dv-split{grid-template-columns:minmax(0,1fr);gap:2px}
+ .dv-preview img{height:104px}
+}

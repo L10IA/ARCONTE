@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es" data-theme="industrial">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARCONTE en uso · Estudio visual</title>
+  <link rel="stylesheet" href="escritorio.css">
+  <script defer src="escritorio.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="umbral" viewBox="0 0 100 100">
+      <path fill="currentColor" d="M15 87V43a35 35 0 0 1 70 0v44H65V43a15 15 0 0 0-30 0v44z"/>
+      <path fill="var(--mark-accent)" d="M43 64h14v23H43z"/>
+    </symbol>
+    <symbol id="vector" viewBox="0 0 100 100">
+      <path fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="square" d="M19 15H8v70h11M81 15h11v70H81M29 68l21-36 21 36"/>
+      <path fill="var(--mark-accent)" d="M43 61h14v14H43z"/>
+    </symbol>
+    <symbol id="nexo" viewBox="0 0 100 100">
+      <path fill="none" stroke="currentColor" stroke-width="13" d="M26 77V35a24 24 0 0 1 48 0v42M26 56h48"/>
+      <circle fill="var(--mark-accent)" cx="50" cy="56" r="12"/>
+    </symbol>
+    <symbol id="shield" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3zm-3 9 2 2 4-4"/>
+    </symbol>
+  </svg>
+
+  <main class="studio">
+    <header class="studio-heading">
+      <div>
+        <h1>ARCONTE en uso</h1>
+        <p>Compara las direcciones visuales con la misma tarea de ejemplo.</p>
+      </div>
+      <a class="studio-link" href="direcciones.html">Primeras propuestas <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <div class="preview-controls">
+      <div class="choices" role="group" aria-label="Identidad visual">
+        <button class="choice" type="button" data-theme-choice="industrial" aria-pressed="true"><span class="swatch" aria-hidden="true"></span>Futurismo industrial</button>
+        <button class="choice" type="button" data-theme-choice="umbral" aria-pressed="false"><span class="swatch" aria-hidden="true"></span>Umbral</button>
+        <button class="choice" type="button" data-theme-choice="vector" aria-pressed="false"><span class="swatch" aria-hidden="true"></span>Vector</button>
+        <button class="choice" type="button" data-theme-choice="nexo" aria-pressed="false"><span class="swatch" aria-hidden="true"></span>Nexo</button>
+      </div>
+      <div class="choices" role="group" aria-label="Vista previa">
+        <button class="choice" type="button" data-preview-choice="desktop" aria-controls="desktop-preview" aria-pressed="true">Escritorio</button>
+        <button class="choice" type="button" data-preview-choice="installer" aria-controls="installer-preview" aria-pressed="false">Instalador</button>
+      </div>
+    </div>
+
+    <section id="desktop-preview" class="window preview-window" aria-label="Vista previa del escritorio" data-ui>
+      <header class="window-bar">
+        <div class="brand">
+          <svg aria-hidden="true"><use data-brand-symbol href="#vector"/></svg>
+          <span class="wordmark">ARCONTE</span>
+        </div>
+        <span class="window-scope">Proyecto local</span>
+        <span class="window-controls" aria-hidden="true">− <span>□</span> ×</span>
+      </header>
+
+      <div class="workspace">
+        <aside class="app-sidebar" aria-label="Contexto del proyecto">
+          <div class="project-name"><span>Proyecto</span><strong>ARCONTE</strong></div>
+          <button type="button" class="review-nav" data-open-review title="Revisar el cambio" aria-label="Revisar el cambio">
+            <svg aria-hidden="true"><use href="#shield"/></svg><span>Revisar cambio</span>
+          </button>
+          <div class="agent-list">
+            <h2>Agentes</h2>
+            <span>Codex</span>
+            <span>Claude Code</span>
+          </div>
+        </aside>
+
+        <div class="canvas">
+          <header class="canvas-heading">
+            <h2>Validación del instalador</h2>
+            <p id="review-state" aria-live="polite">Un cambio espera tu autorización.</p>
+          </header>
+
+          <section class="review-summary" aria-labelledby="change-title">
+            <div>
+              <div class="change-meta"><span class="status-dot" aria-hidden="true"></span> <span id="change-state">Pendiente de revisión</span></div>
+              <h3 id="change-title">Conservar archivos al desinstalar</h3>
+              <p>El cambio limita la retirada a los archivos instalados por ARCONTE.</p>
+            </div>
+            <button class="button primary" type="button" data-open-review>Ver propuesta</button>
+          </section>
+
+          <div class="workspace-grid">
+            <section class="panel activity-panel" aria-labelledby="activity-title">
+              <h3 id="activity-title">Actividad del encargo</h3>
+              <ol id="activity-list" class="activity-list"></ol>
+            </section>
+            <section class="panel usage-panel" aria-labelledby="usage-title">
+              <h3 id="usage-title">Consumo de la tarea</h3>
+              <p class="token-total"><span id="token-total">—</span> <span>tokens</span></p>
+              <div id="token-share" class="token-share" aria-hidden="true"><span></span><span></span></div>
+              <dl id="usage-list" class="usage-list"></dl>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="installer-preview" class="installer-stage" aria-label="Vista previa del instalador" hidden>
+      <div class="window installer-window">
+        <header class="window-bar">
+          <div class="installer-title"><svg aria-hidden="true"><use data-brand-symbol href="#vector"/></svg> Instalar ARCONTE</div>
+          <span class="window-controls" aria-hidden="true">− <span>□</span> ×</span>
+        </header>
+        <div class="wizard">
+          <aside class="wizard-brand" aria-label="Identidad del instalador">
+            <svg aria-hidden="true"><use data-brand-symbol href="#vector"/></svg>
+            <span class="wordmark">ARCONTE</span>
+          </aside>
+          <div class="wizard-content">
+            <section id="wizard-welcome" aria-labelledby="wizard-welcome-title">
+              <h2 id="wizard-welcome-title">Te damos la bienvenida a ARCONTE</h2>
+              <p>Coordina tus agentes y proyectos desde un espacio de trabajo local.</p>
+              <p>El asistente te guiará para elegir dónde instalar ARCONTE y cómo abrirlo.</p>
+            </section>
+            <section id="wizard-shortcuts" aria-labelledby="wizard-shortcuts-title" hidden>
+              <h2 id="wizard-shortcuts-title">Accesos directos</h2>
+              <p>Elige dónde quieres abrir ARCONTE.</p>
+              <label class="checkbox"><input type="checkbox" checked> Crear acceso en el escritorio</label>
+              <label class="checkbox"><input type="checkbox" checked> Crear acceso en el menú Inicio</label>
+            </section>
+          </div>
+        </div>
+        <footer class="wizard-actions">
+          <button id="wizard-back" class="button secondary" type="button" disabled>Atrás</button>
+          <button id="wizard-next" class="button primary" type="button">Siguiente</button>
+        </footer>
+      </div>
+    </section>
+
+    <details class="brand-study">
+      <summary>Ver marcas y tamaños</summary>
+      <div class="brand-study-grid" data-theme="industrial">
+        <div>
+          <div class="brand study-arconte">
+            <svg aria-hidden="true"><use href="#vector"/></svg>
+            <span class="wordmark">ARCONTE</span>
+          </div>
+          <p>Futurismo industrial con el símbolo de Vector</p>
+        </div>
+        <div>
+          <div class="forja-lockup study-forja">
+            <img src="forja.svg" alt="" width="40" height="40">
+            <img src="forja-wordmark.svg" alt="FORJA" width="92" height="19">
+          </div>
+          <p>Adaptación y prueba de capacidades</p>
+          <div class="brand-scales" aria-label="Símbolo de FORJA a distintas escalas">
+            <span><img src="forja.svg" alt="" width="16" height="16">16 px</span>
+            <span><img src="forja.svg" alt="" width="24" height="24">24 px</span>
+            <span><img src="forja.svg" alt="" width="32" height="32">32 px</span>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <footer class="studio-footer">Prototipo para revisión visual. Las acciones se simulan.</footer>
+  </main>
+
+  <dialog id="change-dialog" class="review-dialog" aria-labelledby="review-title">
+    <div class="dialog-heading">
+      <div class="change-meta">Propuesta de ejemplo</div>
+      <h2 id="review-title">Conservar archivos al desinstalar</h2>
+      <p>La instalación se programaría al terminar la actividad, después de verificar el paquete aprobado.</p>
+    </div>
+    <dl class="review-facts">
+      <div><dt>Versión de ejemplo</dt><dd>0.1.1 a 0.1.2</dd></div>
+      <div><dt>Permisos</dt><dd>Instalación por usuario</dd></div>
+      <div><dt>Datos del proyecto</dt><dd>Se conservan</dd></div>
+    </dl>
+    <details class="review-detail">
+      <summary>Ver código</summary>
+      <p>Ejemplo de cambio en <code>build/installer.nsh</code></p>
+      <pre><code><span class="removed">- RMDir /r "$INSTDIR"</span>
+<span class="added">+ !insertmacro ArconteRemovePackagedFiles</span></code></pre>
+    </details>
+    <details class="review-detail">
+      <summary>Ver pruebas</summary>
+      <ul>
+        <li>Conservar un archivo creado por el usuario.</li>
+        <li>Rechazar un paquete alterado después de aprobarlo.</li>
+        <li>Recuperar un estado seguro si falla la instalación.</li>
+      </ul>
+    </details>
+    <form method="dialog" class="dialog-actions">
+      <button class="button secondary" value="close" autofocus>Cerrar</button>
+      <button class="button secondary" value="postpone">Posponer</button>
+      <button class="button primary" value="approve">Simular aprobación</button>
+    </form>
+  </dialog>
+</body>
+</html>

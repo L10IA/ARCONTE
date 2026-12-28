@@ -1,0 +1,201 @@
+name: ARCONTE CI
+
+on:
+  push:
+    branches: [main, master, 'integration/**']
+  pull_request:
+  workflow_dispatch:
+
+# Default to zero token scopes. Jobs that read repository contents grant only contents: read.
+permissions: {}
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Instalar OSV-Scanner verificado
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o osv-scanner https://github.com/google/osv-scanner/releases/download/v2.2.3/osv-scanner_linux_amd64
+          echo '8cdb138b36cdb9c99c455cafb32a1c83e1823448dc00e1c8ab9afe474a5e93f0  osv-scanner' | sha256sum --check
+          chmod +x osv-scanner
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Comprobar la detección sobre un lockfile vulnerable
+        run: node --test --test-name-pattern="OSV real" tests/integration/release-scanners.test.mjs
+        env:
+          ARCONTE_TEST_OSV: '1'
+      - run: node build/security-scan.mjs osv
+
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Instalar Gitleaks verificado
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz
+          echo 'a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb  gitleaks.tar.gz' | sha256sum --check
+          tar -xzf gitleaks.tar.gz gitleaks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Comprobar la detección de un secreto retirado
+        run: node --test --test-name-pattern="Gitleaks real" tests/integration/release-scanners.test.mjs
+        env:
+          ARCONTE_TEST_GITLEAKS: '1'
+      - run: node build/security-scan.mjs tree
+      - run: node build/security-scan.mjs history
+        if: ${{ !cancelled() }}
+
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run check
+      # El TEMP del servidor es una ruta corta (RUNNER~1) y los puentes MCP solo autorizan la ruta real.
+      - run: npm run test:integration
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+      - run: npm audit --audit-level=high
+  e2e:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run test:e2e
+
+  package:
+    needs: [secrets, dependencies]
+    runs-on: windows-2022
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      setup-sha256: ${{ steps.hashes.outputs.setup-sha256 }}
+      verification-sha256: ${{ steps.hashes.outputs.verification-sha256 }}
+      privacy-qualified: ${{ steps.privacy.outputs.qualified }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build
+      # Compila la barra y ejecuta sus pruebas nativas; antes solo se compilaba.
+      - run: npm run build:bar:win -- -Test
+      # Compila el relevo MCP y lo prueba: en los demás trabajos solo corre su doble en Node.
+      - run: npm run build:mcp:win
+      # Los puentes solo admiten el nombre real de la ruta temporal de Windows.
+      - run: node --test tests/integration/mcp-relay.test.ts
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+      - run: npm run build:installer:win
+      # Esta versión de Electron no descarga su binario al instalar; la verificación del instalador lo compara.
+      - run: node node_modules/electron/install.js
+      # La lista privada no se sube a la CI (build/PRIVACY.md). Esta es ficticia: prueba el
+      # empaquetado, no califica el resultado, y sign-and-publish no lo acepta.
+      - name: Preparar una lista de privacidad ficticia
+        id: privacy
+        shell: pwsh
+        run: |
+          $list = Join-Path $env:RUNNER_TEMP 'identificadores-ficticios.json'
+          '{ "version": 1, "terms": ["perfil_sintetico", "Nebulosa Hub"] }' | Out-File -LiteralPath $list -Encoding utf8
+          "ARCONTE_PRIVACY_IDENTIFIERS=$list" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "qualified=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+      - name: Empaquetar candidato sin firma ni publicación
+        run: npm exec --offline -- electron-builder --win nsis --x64 --publish never --config build/electron-builder.yml
+      - name: Comprobar que el instalador está sin firmar
+        shell: pwsh
+        run: |
+          $signature = Get-AuthenticodeSignature -LiteralPath dist/ARCONTE-Setup-x64.exe
+          if ($signature.Status -ne 'NotSigned') { throw 'CI solo admite candidatos Windows sin firma.' }
+      - run: npm run release:verify
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+      - run: node --test tests/installer/packaged-runtime.test.mjs
+        env:
+          ARCONTE_REQUIRE_CANDIDATE: '1'
+      - name: Registrar hashes verificados para sign-and-publish
+        id: hashes
+        shell: pwsh
+        run: |
+          $setupHash = (Get-FileHash -Algorithm SHA256 -LiteralPath dist/ARCONTE-Setup-x64.exe).Hash.ToUpperInvariant()
+          $receiptHash = (Get-FileHash -Algorithm SHA256 -LiteralPath dist/installer-verification.json).Hash.ToUpperInvariant()
+          "setup-sha256=$setupHash" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "verification-sha256=$receiptHash" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        id: upload
+        if: github.event_name == 'workflow_dispatch' && github.ref_protected && steps.privacy.outputs.qualified == 'true'
+        with:
+          retention-days: 1
+          name: unsigned-windows-x64
+          path: |
+            dist/ARCONTE-Setup-x64.exe
+            dist/arconte.cdx.json
+            dist/installer-verification.json
+          if-no-files-found: error
+
+  sign-and-publish:
+    # The protected release job receives the verified artifact only.
+    needs: [verify, dependencies, secrets, e2e, package]
+    if: github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ARCONTE_RELEASE_ENABLED == 'true' && needs.package.outputs.privacy-qualified == 'true'
+    environment: release
+    runs-on: windows-2022
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.package.outputs.artifact-id }}
+          path: candidate
+          merge-multiple: true
+      - name: Punto de activación de firma y publicación
+        shell: pwsh
+        env:
+          EXPECTED_VERIFICATION_SHA256: ${{ needs.package.outputs.verification-sha256 }}
+          EXPECTED_SETUP_SHA256: ${{ needs.package.outputs.setup-sha256 }}
+        run: |
+          $receiptHash = (Get-FileHash -Algorithm SHA256 -LiteralPath candidate/installer-verification.json).Hash.ToUpperInvariant()
+          if ($receiptHash -ne $env:EXPECTED_VERIFICATION_SHA256) { throw 'El recibo installer-verification.json difiere del hash emitido por package.' }
+          $record = Get-Content -Raw -LiteralPath candidate/installer-verification.json | ConvertFrom-Json
+          $setupHash = (Get-FileHash -Algorithm SHA256 -LiteralPath candidate/ARCONTE-Setup-x64.exe).Hash.ToUpperInvariant()
+          if ($setupHash -ne $env:EXPECTED_SETUP_SHA256 -or $setupHash -ne $record.sha256) { throw 'El candidato difiere del instalador verificado.' }
+          throw 'Distribución pública deshabilitada hasta integrar el certificado y el proveedor de publicación en el entorno release.'

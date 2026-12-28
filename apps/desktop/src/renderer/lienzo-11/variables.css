@@ -1,0 +1,17 @@
+.lv-panel { overflow-wrap:anywhere }
+.lv-panel .le-row { gap:8px }
+.lv-panel small { color:var(--le-muted); font-size:12px }
+.lv-panel ul { padding-left:20px; margin:8px 0 12px; line-height:1.55 }
+.lv-panel h3 { margin:0 }
+.lv-panel .le-buttons { gap:6px }
+.lv-panel .lv-palettes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); gap:9px; margin:14px 0 }
+.lv-palettes > div,.lv-resource,.lv-notice { background:var(--le-soft); border:1px solid var(--le-line); padding:12px; border-radius:10px }
+.lv-color { display:flex; align-items:center; gap:10px; margin-top:10px; font-size:13px }
+.lv-color i { width:24px; height:24px; border:1px solid var(--le-line); border-radius:7px; flex:none }
+.lv-color small { display:block; line-height:1.4 }
+.lv-resource { display:grid; gap:8px; margin-top:10px; min-width:0 }
+.lv-resource label { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+.lv-resource input[type=text] { flex:1 1 180px; min-width:0; max-width:100% }
+.lv-panel .lv-notice { padding:9px 11px; color:var(--le-ink) }
+.lv-panel input[hidden] { display:none }
+.lv-panel section:last-child { padding-bottom:3px }

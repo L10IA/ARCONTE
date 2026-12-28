@@ -1,0 +1,65 @@
+/* El panel se integra en el diálogo de comparación y usa los colores del editor. */
+.le-app .le-modal[open]:has(>.lp-root){display:flex;overflow:hidden}
+.lp-root,.lp-area,.lp-panel,.lp-scroll{min-width:0;min-height:0}
+.lp-root{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 308px}
+.lp-area{display:flex;flex-direction:column}
+.lp-tools,.lp-options,.lp-tip{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lp-tools{padding:10px 14px;border-bottom:1px solid var(--le-line)}
+.lp-options{margin-left:auto}
+.le-app .lp-options select{font:inherit;color:inherit;border:1px solid var(--le-line);background:var(--le-soft);padding:7px;border-radius:7px;width:auto}
+.le-app .lp-tools nav button{padding:6px 9px}
+.lp-tip{justify-content:space-between;padding:10px 16px;min-height:55px;border-top:1px solid var(--le-line)}
+.lp-tip p{flex:1;min-width:150px}
+.lp-scroll{flex:1;overflow:auto;overscroll-behavior:contain;background-color:var(--le-bg);background-image:radial-gradient(circle,var(--le-line) 1px,transparent 1.2px);background-size:18px 18px}
+.lp-scroll:focus-visible,.lp-reading:focus-visible,.lp-options select:focus-visible{outline:2px solid var(--le-blue);outline-offset:-3px}
+.lp-space{display:grid;place-items:center;width:max-content;min-width:100%;min-height:100%;padding:25px;cursor:crosshair;user-select:none}
+.lp-pan .lp-space,.lp-trace .lp-space{touch-action:none}
+.lp-pan .lp-space{cursor:grab}
+.lp-pan .lp-space:active{cursor:grabbing}
+.lp-pick .lp-space{cursor:default}
+.lp-frame{position:relative;box-shadow:0 4px 26px #0003;overflow:hidden;background:var(--le-panel);pointer-events:none}
+.lp-surface{position:absolute;top:0;left:0;transform-origin:0 0}
+.lp-surface .prototype-surface{border:0;border-radius:0;box-shadow:none}
+.lp-lines,.lp-box,.lp-meter{position:absolute;pointer-events:none}
+.lp-box{border:2px solid #1361e3;box-shadow:0 0 0 1px #fffe,inset 0 0 0 1px #fffd;background:#1875ff0a}
+.lp-box.lp-omit{border:2px dashed #a04c04;background:#cc690016}
+.lp-lines{inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 1px white)}
+.lp-meter{transform:translate(-50%,-50%);background:#a40950;color:white;font:600 12px/1.3 "Segoe UI",sans-serif;white-space:nowrap;border:1px solid #fff;border-radius:5px;padding:3px 7px}
+.lp-panel{overflow:auto;overscroll-behavior:contain;border-left:1px solid var(--le-line)}
+.lp-panel section{display:grid;gap:10px;padding:16px;grid-template-columns:minmax(0,1fr)}
+.lp-reading{padding:10px 12px;background:var(--le-tint);color:var(--le-blue);border-radius:9px;font-variant-numeric:tabular-nums}
+.lp-reading p{margin-top:3px;color:var(--le-ink)}
+.lp-list{max-height:clamp(132px,28vh,320px);overflow:auto;padding:3px;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+.le-app .lp-list button{justify-content:flex-start;width:100%;text-align:left;padding:8px 9px;min-height:37px}
+.lp-list button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp-list b{flex:none;width:18px;text-align:center;font-size:12px}
+.lp-list small{white-space:nowrap;margin-left:auto;font-size:11px;color:var(--le-ink)}
+.lp-batch{border-top:1px solid var(--le-line)}
+.lp-batch label{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:14px}
+.le-app .lp-batch input[type=checkbox]{appearance:auto;accent-color:var(--le-blue);width:17px;height:17px;padding:0}
+.lp-batch small{font-variant-numeric:tabular-nums;color:var(--le-muted)}
+.le-app .lp-batch .le-action{min-height:42px}
+@media(max-width:940px){
+  .le-app .le-modal[open]:has(>.lp-root){width:96vw;max-height:94dvh;height:94dvh}
+  .lp-root{display:block;overflow:auto;overscroll-behavior:contain}
+  .lp-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;border-left:0;border-top:1px solid var(--le-line);overflow:visible}
+  .lp-batch{border-top:0}
+  .lp-scroll{flex:none;height:clamp(235px,43dvh,510px)}
+  .lp-tools,.lp-tip{padding:8px 11px}
+  .le-app .lp-tools nav button{padding:5px 8px;min-height:38px}
+  .lp-list{max-height:200px}
+}
+@media(max-width:670px){
+  .lp-tools{justify-content:space-between;gap:5px}
+  .lp-options{margin:0;width:100%;justify-content:space-between}
+  .lp-panel{display:block}
+  .lp-panel section{padding:12px 14px;gap:7px}
+  .lp-batch{border-top:1px solid var(--le-line)}
+  .le-app .lp-list button,.le-app .lp-batch .le-row{min-height:42px}
+  .lp-tip p{font-size:12px}
+  .lp-space{padding:14px}
+}
+@media(max-width:385px){
+  .le-app .lp-tools nav button,.le-app .lp-options select{font-size:12px;padding:4px 5px}
+  .le-app .lp-tools nav,.lp-options{gap:2px}
+}

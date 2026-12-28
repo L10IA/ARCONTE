@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Fallo de seguridad · Security problem
+    url: https://github.com/L10IA/ARCONTE/security/advisories/new
+    about: Canal privado. No lo cuentes en una incidencia pública. · Private channel. Please don’t use a public issue.
+  - name: Guías · Guides
+    url: https://getarconte.com/blog/
+    about: Ejercicios paso a paso en español e inglés. · Step-by-step exercises in Spanish and English.

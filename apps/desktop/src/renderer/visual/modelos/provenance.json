@@ -1,0 +1,110 @@
+{
+  "sourcePackage": "ARCONTE v8 · 13-identidad-modelos/assets",
+  "usage": "Referencias originales aprobadas para entrega privada. Consultar las condiciones de marca antes de una distribución pública.",
+  "files": {
+    "claude.svg": {
+      "source": "https://claude.com/icon.svg",
+      "sha256": "B150888BC7257AF83E3B85D3C2BE4294F88986026F8168F6C12FC1FDE6697350"
+    },
+    "openai.png": {
+      "source": "https://media.ffycdn.net/us/openai/TMjT3zfy9wAuWBKS3Fk9.png",
+      "sha256": "C5A5B50F52D610D236FAD0D5A0571FD80808E164F33020C0C631DC646177BF6E"
+    },
+    "gemini.png": {
+      "source": "https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png",
+      "sha256": "5E7CFECAA53F4F65A313FE89B0F389548126544A78FAD8489510C70AE641A4A1"
+    },
+    "antigravity-color.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/antigravity-color.svg",
+      "sha256": "652128CF55A28BB958563EE372D0BD00208D9E6FD446F523F77AAFD811EEF8CA"
+    },
+    "codex-color.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/codex-color.svg",
+      "sha256": "4A2F43CE46B5B6E3722C95088F88D26EF91E6A8C2E598E70642A1C54367386E4"
+    },
+    "cohere-color.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/cohere-color.svg",
+      "sha256": "84D0EE3CBE66F030E5A18CB2C86DA9166AB2137C7A98781693BB1FBF31E392B9"
+    },
+    "deepseek-color.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/deepseek-color.svg",
+      "sha256": "DEBA5F98A5C1796E20FCAC3149BCD7EB8A32F0BDD04D048819400B1F28BD1439"
+    },
+    "flux.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/flux.svg",
+      "sha256": "C7D557466F39A895B1CD0D233A64C092EF61BA052160AF7DB20AF37464A9138A"
+    },
+    "gemma-color.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/gemma-color.svg",
+      "sha256": "8CDC48E35113D2F76F602FC93977CE8B8EEBE41BC66A65F532ED9C89F6A68E2D"
+    },
+    "grok.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/grok.svg",
+      "sha256": "9175FC90C22655160231976C849F25A03B888D7CC0E04C5F1B987B659BB07C95"
+    },
+    "groq.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/groq.svg",
+      "sha256": "078D5CF6E7A54905040C15DDACF5EA33C13042FE7739E820CEDC2096E4406651"
+    },
+    "ideogram.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/ideogram.svg",
+      "sha256": "4025876B532D087DDECDAAC90DEEF5A48ADDDE8CA14BBDD408970AC395992103"
+    },
+    "kimi-color.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/kimi-color.svg",
+      "sha256": "0BDB95375D7C6E90A1850E91CD36770DA2BC98FA33EC2D783F4A8FED027DA85F"
+    },
+    "meta-color.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/meta-color.svg",
+      "sha256": "ADF9F2C1A646CCD3A37CA8C2E7E5985D64630CD633F4B95FBA393D1D44E0578C"
+    },
+    "minimax-color.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/minimax-color.svg",
+      "sha256": "7F7187FA6D9B341AC5F22F6C5A970523AFB439DC45566D64EB4F4B9B604D6B01"
+    },
+    "mistral-color.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/mistral-color.svg",
+      "sha256": "722F74B289D95486B43662FE24FA883B333701296F618406CD0ED502299170B6"
+    },
+    "nvidia-color.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/nvidia-color.svg",
+      "sha256": "8C941E4EB8B782ECCAAEA1240C059D20BE33AB8EDA28D7C9ED9B53AC802FE683"
+    },
+    "ollama.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/ollama.svg",
+      "sha256": "3A268218FB2E6E81FA31DF70F70B51331625047794DB81DB21D35359428FAE7A"
+    },
+    "opencode.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/opencode.svg",
+      "sha256": "7CFA6E9D6726F7C9FA26C7D9AEF0DFEC52D20A137380454340F30F12CCBFD302"
+    },
+    "openrouter.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/openrouter.svg",
+      "sha256": "AE671CC83DE9BD45DB97A47ED5E38A4E1BD9F93A12BE495BA4B4F8B284026BCA"
+    },
+    "perplexity-color.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/perplexity-color.svg",
+      "sha256": "8353F3AB20822F1A933224B0EA32CC39F0C32D5740F4AF8C254B0F418E0A3A70"
+    },
+    "qwen-color.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/qwen-color.svg",
+      "sha256": "A158A0E3ED5B541E4F91384ECE02C3ACF0A0D81B7B11A46D77BAFB248B09E32C"
+    },
+    "stability-color.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/stability-color.svg",
+      "sha256": "61C4593EFFE20B4FA1F0811861BB6AC199348D955B21A5C3F719BC07C9D27D3A"
+    },
+    "zai.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/zai.svg",
+      "sha256": "E748CB5108CE37B116D7A5BA97D37E0AE97EADF6849B0DE11AFB248E244A01E1"
+    },
+    "omniroute.svg": {
+      "source": "https://raw.githubusercontent.com/cheaper-inference/OmniRoute/695f9a18a902b39676b5d78d331bf07d3dc5c592/public/favicon.svg",
+      "sha256": "AAB119F384AAE38ACBD59F07DCCC78BCBEBF2C111544EBF8EEE06E0BCCEB9C11"
+    },
+    "claudecode-color.svg": {
+      "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz#package/icons/claudecode-color.svg",
+      "sha256": "670B3D8D749D0815AD8F7E62A59D51CB5E2053CB19403F3541A8AED7036A877F"
+    }
+  }
+}

@@ -1,0 +1,83 @@
+appId: com.arconte.desktop
+productName: ARCONTE
+copyright: Copyright © 2026 ARCONTE
+asar: true
+disableAsarIntegrity: false
+electronFuses:
+  # ADR 0014: ARCONTE.exe firmado no debe servir de intérprete con ELECTRON_RUN_AS_NODE=1.
+  # Los clientes MCP lanzan resources/arconte-mcp/ArconteMcp.exe.
+  runAsNode: false
+  enableCookieEncryption: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  loadBrowserProcessSpecificV8Snapshot: false
+  grantFileProtocolExtraPrivileges: true
+artifactName: ARCONTE-Setup-${arch}.${ext}
+# Development artifacts have no authenticated update provider yet. Do not infer
+# one from the Git remote or generate app-update.yml when a remote is added.
+publish: null
+afterPack: build/after-pack.cjs
+# With signExecutable off, this runs after the Windows resource editor and before NSIS.
+afterSign: build/windows-version.cjs
+afterAllArtifactBuild: build/verify-installer-build.cjs
+directories:
+  output: dist
+files:
+  - out/**
+  - '!out/mcp-bridges/**'
+  - package.json
+extraResources:
+  - from: THIRD-PARTY-NOTICES.md
+    to: THIRD-PARTY-NOTICES.md
+  - from: packages/mcp-bridges
+    to: mcp-bridges
+    filter:
+      - README.md
+      - README.en.md
+      - SECURITY.md
+      - SECURITY.en.md
+  # build.mjs prepara aquí los puentes con los textos en los dos idiomas.
+  - from: out/mcp-bridges/src
+    to: mcp-bridges/src
+  - from: LICENSE
+    to: mcp-bridges/LICENSE
+  - from: packages/arconte-mcp/bin/ArconteMcp.exe
+    to: arconte-mcp/ArconteMcp.exe
+  - from: packages/arconte-bar/bin/ArconteBar.exe
+    to: arconte-bar/ArconteBar.exe
+  - from: packages/arconte-bar/bin/zoneinfo
+    to: arconte-bar/zoneinfo
+  - from: packages/arconte-bar/licenses
+    to: arconte-bar/licenses
+  - from: packages/core/licenses/egm-Apache-2.0.txt
+    to: egm/LICENSE
+  - from: packages/core/licenses/egm-NOTICE.txt
+    to: egm/NOTICE
+win:
+  icon: build/assets/arconte.ico
+  target: nsis
+  signExecutable: false
+nsis:
+  installerLanguages:
+    - es_ES
+    - en_US
+  # Both interactive entry points use ArconteLanguageDialog after recovery
+  # dispatch. Do not add electron-builder's second prompt during extraction.
+  displayLanguageSelector: false
+  installerIcon: build/assets/arconte.ico
+  # MUI_UNICON inherits installerIcon. An explicit uninstallerIcon would also
+  # write a loose uninstallerIcon.ico outside the update transaction.
+  installerSidebar: build/assets/installer-sidebar.bmp
+  uninstallerSidebar: build/assets/installer-sidebar.bmp
+  installerHeader: build/assets/installer-header.bmp
+  include: build/installer.nsh
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  packElevateHelper: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  deleteAppDataOnUninstall: false

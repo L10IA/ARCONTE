@@ -1,0 +1,39 @@
+.fs-united .us-tools{flex-wrap:wrap;row-gap:4px}
+.fs-united .us-tools .us-protection{font-size:12px;color:#a6e4c0}
+.us-profile{overflow:auto;max-height:55vh;max-width:100%;background:#11151d;border-radius:9px;overscroll-behavior:contain}
+.us-profile iframe{display:block;margin:auto}
+@media(max-width:540px){
+ .fs-app .us-tools:not(:has(.cn-dot,.cn-linked)){display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+ .fs-app .us-tools small{display:none}
+ .fs-app .us-tools .us-protection{grid-column:span 2}
+}
+.cn-stack{display:grid;gap:12px;min-width:0;grid-template-columns:100%}
+.fs-app dialog .cn-stack p,.fs-app dialog .cn-card p{margin:5px 0}
+.cn-stack :is(b,strong),.cn-versions small{overflow-wrap:anywhere}
+.cn-stack fieldset{display:grid;gap:10px;grid-template-columns:100%}
+.cn-card{background:#181e25;border:1px solid #3e4956;padding:13px;border-radius:12px;min-width:0;margin-block:6px}
+.cn-clients{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fs-app .cn-clients button{flex-direction:column;align-items:flex-start;min-height:75px;padding:12px}
+.fs-app dialog .cn-clients small,.fs-app dialog .cn-versions small{display:block;font-size:12px}
+.cn-versions>.fs-row{padding:10px 0;border-top:1px solid #3b434c}
+.cn-versions button,.cn-card button{flex-shrink:0}
+.cn-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.fs-app .cn-stack [role=alert]{color:#ffd39a}
+.fs-app .cn-stack [role=status]{color:#9ce2bc}
+.cn-dot,.cn-linked{display:block;flex:none;box-sizing:border-box;width:9px;height:9px;border-radius:50%;border:1px solid var(--accent)}
+.cn-linked{background:#83e3bb;border-color:#83e3bb}
+.cn-linked:has(.model-symbol){position:relative;width:16px;height:16px;margin-inline-end:2px;background:none;border:none}
+.cn-linked .model-symbol{display:block}
+.cn-linked:has(.model-symbol)::after{content:"";position:absolute;right:-2px;bottom:-1px;width:6px;height:6px;border-radius:50%;background:#83e3bb;box-shadow:0 0 0 1px var(--card)}
+.fs-app dialog .cn-card .fs-row{flex-wrap:wrap}
+.fs-app .cn-stack summary{color:var(--accent);cursor:pointer}
+.fs-app .us-tools:has(.cn-dot,.cn-linked){flex-wrap:wrap}
+@media(max-width:1160px){
+  .us-tools:has(.cn-dot,.cn-linked) small{width:0}
+}
+@media(max-width:540px){
+ .fs-app .us-tools:has(.cn-dot,.cn-linked){display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+ .us-tools:has(.cn-dot,.cn-linked) small{display:none}
+ .us-tools:has(.cn-dot,.cn-linked) button:last-child{justify-self:center}
+ .cn-stack .fs-row{flex-wrap:wrap}
+}

@@ -1,0 +1,44 @@
+.mcp-local .mcp-source-switch { flex: 1 1 auto; min-width: 0; gap: 8px 14px; }
+.mcp-local .mcp-source-switch .button { flex: 0 1 auto; max-width: 100%; }
+.mcp-remote, .mcp-remote section, .mcp-remote ul, .mcp-remote li {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px;
+  min-width: 0; align-content: start;
+}
+.mcp-remote { min-height: 0; overflow-y: auto; padding: var(--mcp-pad); gap: 18px; }
+.mcp-remote section + section { padding-top: 18px; border-top: 1px solid var(--border); }
+.mcp-remote [role="status"]:empty { display: none; }
+.mcp-remote-address { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mcp-remote-address input { flex: 1 1 18rem; }
+.mcp-remote-address .button { flex: 1 1 auto; }
+.mcp-remote ul { list-style: none; padding: 0; margin: 0; gap: 12px; }
+.mcp-remote li {
+  gap: 7px; padding: 10px 14px; background: var(--canvas);
+  border: 1px solid var(--border); border-radius: var(--surface-radius);
+}
+.mcp-remote li:has(input:checked) { border-color: var(--accent); }
+.mcp-remote :is(p, label + p) { margin: 0; }
+.mcp-remote p[dir="auto"] { white-space: pre-wrap; unicode-bidi: plaintext; }
+.mcp-remote code, .mcp-remote bdi {
+  font-family: var(--font-mono); overflow-wrap: anywhere; white-space: normal;
+}
+.mcp-local .mcp-remote-choice {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer;
+}
+.mcp-local .mcp-remote-choice input[type="checkbox"] {
+  appearance: auto; accent-color: var(--accent); width: 20px; height: 20px;
+  min-height: 20px; flex: 0 0 20px; margin: 0; padding: 0;
+}
+.mcp-remote .mcp-local-line > * { min-width: 0; max-width: 100%; }
+.mcp-remote details { border-bottom: 0; }
+.mcp-remote details[open] summary { margin-bottom: 6px; }
+@media (max-width: 480px) {
+  .mcp-local .mcp-source-switch { flex-direction: column; align-items: stretch; }
+  .mcp-local .mcp-source-switch .button { padding-inline: 8px; }
+  .mcp-remote li { padding-inline: 10px; }
+}
+@media (max-height: 440px) {
+  .mcp-remote { overflow: visible; }
+}
+@media (forced-colors: active) {
+  .mcp-remote li:has(input:checked) { outline: 2px solid Highlight; }
+}

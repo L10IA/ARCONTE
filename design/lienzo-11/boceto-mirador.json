@@ -1,0 +1,146 @@
+{
+  "sketch": {
+    "name": "Visita al mirador",
+    "intent": "Invitar a una visita y mostrar una confirmación de prueba. La persona puede volver. Sin servicios.",
+    "width": 360,
+    "height": 500,
+    "frames": [
+      {
+        "id": "a",
+        "strokes": [
+          {
+            "id": "a1",
+            "label": "visita",
+            "xy": [
+              [33,52],
+              [80,44],
+              [110,52],
+              [125,43],
+              [188,52],
+              [245,47],
+              [296,49]
+            ]
+          },
+          {
+            "id": "a2",
+            "label": "correo",
+            "xy": [
+              [25,137],
+              [26,188],
+              [325,190],
+              [331,130],
+              [30,136]
+            ]
+          },
+          {
+            "id": "a3",
+            "label": "reservar",
+            "xy": [
+              [43,333],
+              [308,336],
+              [301,402],
+              [44,399],
+              [43,334]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b",
+        "strokes": [
+          {
+            "id": "b1",
+            "label": "listo",
+            "xy": [
+              [36,56],
+              [103,53],
+              [160,65],
+              [191,55],
+              [266,59]
+            ]
+          },
+          {
+            "id": "b2",
+            "label": "día y hora",
+            "xy": [
+              [30,122],
+              [324,129],
+              [318,257],
+              [35,251],
+              [30,123]
+            ]
+          },
+          {
+            "id": "b3",
+            "label": "volver",
+            "xy": [
+              [53,340],
+              [289,341],
+              [294,401],
+              [54,399],
+              [51,339]
+            ]
+          }
+        ]
+      }
+    ],
+    "arrows": [
+      "a3 → b",
+      "b3 → a"
+    ]
+  },
+  "proposal": {
+    "screens": [
+      {
+        "id": "a",
+        "name": "Invitación",
+        "elements": [
+          {
+            "stroke": "a1",
+            "kind": "heading",
+            "text": "Visita al mirador"
+          },
+          {
+            "stroke": "a2",
+            "kind": "email",
+            "text": "Tu correo electrónico"
+          },
+          {
+            "stroke": "a3",
+            "kind": "button",
+            "text": "Reservar visita",
+            "target": "b"
+          }
+        ]
+      },
+      {
+        "id": "b",
+        "name": "Confirmación",
+        "elements": [
+          {
+            "stroke": "b1",
+            "kind": "heading",
+            "text": "¡Listo! Visita reservada"
+          },
+          {
+            "stroke": "b2",
+            "kind": "card",
+            "text": "Sábado 12 de abril, 10:30 (ejemplo de prueba)"
+          },
+          {
+            "stroke": "b3",
+            "kind": "button",
+            "text": "Volver",
+            "target": "a"
+          }
+        ]
+      }
+    ]
+  },
+  "reply": {
+    "changes": {
+      "Texto 1": "Confirmar visita",
+      "Fondo 1": "#235245"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# Conservar saltos de línea LF exactos para que los SHA-256 del recolector DPI r3 coincidan con harness-manifest.json
+tests/installer/dpi-collector/collector/*.ps1 text eol=lf
+tests/installer/dpi-collector/collector/*.cs text eol=lf
+tests/installer/dpi-collector/collector/harness-manifest.json text eol=lf
+
+# Preserve the original SVG bytes recorded in visual/modelos/provenance.json.
+apps/desktop/src/renderer/visual/modelos/*.svg text eol=lf

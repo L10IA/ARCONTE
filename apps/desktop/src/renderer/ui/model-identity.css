@@ -1,0 +1,58 @@
+.model-identity { display: inline-flex; align-items: center; max-width: 100%; min-width: 0; gap: 10px; vertical-align: middle; }
+.model-copy { display: grid; gap: 2px; min-width: 0; }
+.model-name { font-size: 15px; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+.model-detail { color: var(--muted); font-size: 12px; }
+.model-plate, .model-neutral { background: var(--raised); border: 1px solid var(--border); border-radius: var(--radius-detail); }
+.model-plate { display: inline-grid; flex: none; width: 44px; height: 44px; place-items: center; color: var(--ink); }
+.model-plate img, .model-plate svg { display: block; width: 24px; height: 24px; object-fit: contain; }
+.model-neutral { justify-self: start; padding: 7px 10px; font-weight: 600; }
+.model-identity-compact { gap: 7px; }
+.model-identity-compact .model-plate { width: 30px; height: 30px; border-radius: var(--radius-control); }
+.model-identity-compact .model-plate img, .model-identity-compact .model-plate svg { width: 20px; height: 20px; }
+.model-identity-compact .model-neutral { padding: 3px 7px; }
+.model-identity-compact .model-name { font-size: 13px; }
+/* El nombre comparte línea base con su frase y el logo queda centrado con las mayúsculas. «--mark» es el lado del logo. */
+.model-symbol { --mark: 16px; display: inline-block; flex: none; width: var(--mark); height: var(--mark); object-fit: contain; vertical-align: calc((1cap - var(--mark)) / 2); color: var(--ink); }
+/* Una pieza: en texto corrido, Chromium separaría el logo de su nombre al final de un renglón. */
+.model-label { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+/* Una imagen se apoya entera en la línea base. Aquí baja hasta su centro sin hacer más alto el renglón. */
+.model-label > .model-symbol { position: relative; top: calc((var(--mark) - 1cap) / 2); margin-top: calc((1cap - var(--mark)) / 2); }
+/* Sobre fondo oscuro, el negro pasa a blanco y los azules y verdes oscuros se aclaran sin cambiar de tono. */
+:where(:root[data-theme=dark], .fs-app) img:where([data-brand=opencode], [data-brand=ollama], [data-brand=flux], [data-brand=grok], [data-brand=groq], [data-brand=ideogram], [data-brand=openrouter], [data-brand=zai]) { filter: invert(1); }
+:where(:root[data-theme=dark], .fs-app) img:where([data-brand=kimi], [data-brand=deepseek], [data-brand=qwen]) { filter: invert(1) hue-rotate(180deg); }
+:where(:root[data-theme=dark], .fs-app) img:where([data-brand=cohere]) { filter: brightness(1.4); }
+/* Windows no recolorea imágenes. Con contraste alto, el logo va en sus colores sobre su propio fondo claro. */
+@media (forced-colors: active) { img[data-brand] { forced-color-adjust: none; filter: none; background: #fff; border-radius: 2px; } }
+.model-select, .model-select::picker(select) { appearance: base-select; }
+/* Varias pantallas ponen todos sus selectores en bloque. Aquí eso bajaría la flecha a otra línea. */
+select.model-select.model-select { display: inline-flex; gap: 0; }
+:where(.model-select:disabled) { opacity: .7; }
+.model-select::picker(select) {
+  padding: 4px; max-width: calc(100vw - 16px); max-height: min(62dvh, 440px);
+  border: 1px solid var(--control-border); border-radius: var(--radius-detail);
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow-overlay);
+}
+/* Como la flecha de los selectores del sistema que tiene al lado. */
+.model-select::picker-icon { content: ""; width: 5px; height: 5px; flex: none;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  align-self: center; margin: 0 -2px 3px 8px; transform: rotate(45deg); }
+select.model-select > button {
+  display: block; flex: 1; min-width: 0; max-width: 100%; min-height: 0;
+  padding: 0; margin: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: start;
+  opacity: 1; cursor: inherit;
+}
+.model-select selectedcontent, .model-select option { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+/* La versión elegida se lee siempre: si el nombre no cabe, ocupa otra línea. */
+.model-select selectedcontent { gap: 6px; line-height: 1.3; text-wrap: balance; }
+.model-select selectedcontent > span { min-width: 0; }
+.model-select option { min-height: 36px; padding: 5px 9px; border-radius: var(--radius-control); }
+.model-select:has(option > .model-symbol) option:not(:has(> .model-symbol))::before { content: ""; flex: none; width: 16px; }
+.model-select option:checked { font-weight: 600; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.model-select option:is(:hover, :focus-visible) { background: var(--raised); color: var(--ink); }
+.model-select option::checkmark { order: 1; margin-inline-start: auto; color: var(--accent); }
+@media (pointer: coarse) { .model-select option { min-height: 44px; } }
+@supports not (appearance: base-select) {
+  .model-select { min-height: 40px; padding: 8px 10px; background: var(--canvas); color: var(--ink); border: 1px solid var(--control-border); border-radius: var(--control-radius); }
+  select.model-select > button { display: none; }
+}
+.agent-list .model-identity-compact { margin-top: 6px; }

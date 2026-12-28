@@ -1,0 +1,247 @@
+{
+  "what": "Bitmaps of the installer side panel, derived from the approved visual package v7. Technical derivatives only: nothing drawn, recoloured or regenerated.",
+  "generator": "build/generate-installer-visual.ps1",
+  "generatorSha256": "0E218343A62F114971AB33ECC3748111CDA22DE2F7B153D88D6EEFBB7C7915C5",
+  "package": "paquete-visual-completo-v7-20261113 (private; not in the repository)",
+  "panelBackgroundRgb": "211E1B",
+  "scale": "twice the size at 100 %; made smaller at run time, never larger up to 200 %",
+  "files": [
+    {
+      "file": "lockup.bmp",
+      "width": 163,
+      "height": 60,
+      "sha256": "18CECA5F55E67E0E7F533EDE4BCC067D8071BEDA5CF6722D6299284B8B86B496",
+      "source": "01-identidad/composiciones/horizontal-oscuro.png",
+      "sourceSha256": "C5ECD438795B255AEBFECC918190C3BE0A9AD3F8486F83B3F5486DF8CD3CC3CE",
+      "sourceSize": "1101x361",
+      "crop": {
+        "x": 67.4917,
+        "y": 56.0,
+        "width": 671.0167,
+        "height": 247.0
+      },
+      "contentBox": {
+        "left": 68,
+        "top": 56,
+        "right": 738,
+        "bottom": 303,
+        "tolerance": 40
+      },
+      "method": "area average of the content box, over the composition's own background",
+      "meanBgr": [
+        50.065,
+        55.401,
+        59.904
+      ]
+    },
+    {
+      "file": "scene-bienvenida.bmp",
+      "width": 328,
+      "height": 304,
+      "sha256": "A028591B7666025FED2B68B00E0CCE2A88D4202C41143EFB7044E90682B2679C",
+      "source": "09-instalador-cuentas-importacion/assets/arquitectura.webp",
+      "sourceSha256": "B0C173DF475DD7FFF16C0E001FB9439500237AF1CDACE9BA80E2BE0A1D0CA3CB",
+      "sourceSize": "1200x800",
+      "crop": {
+        "x": 168.4211,
+        "y": 0.0,
+        "width": 863.1579,
+        "height": 800.0
+      },
+      "method": "area average of a centred crop with the proportion of the panel picture",
+      "meanBgr": [
+        53.534,
+        84.665,
+        115.694
+      ],
+      "meanBgrOfSourceCrop": [
+        54,
+        85,
+        116
+      ],
+      "meanDrift": 0.466
+    },
+    {
+      "file": "scene-ubicacion.bmp",
+      "width": 328,
+      "height": 304,
+      "sha256": "FDCD351D6B3739D1D931CA4855DF957D6ECC660A9A2A0F11CA0951AF9C00A4F4",
+      "source": "09-instalador-cuentas-importacion/assets/instalador/02-ubicacion.png",
+      "sourceSha256": "B813579A4E279A4B23ABE7DF69972CBEACF93270FA8C32DA321B2402F1C7E908",
+      "sourceSize": "1254x1254",
+      "crop": {
+        "x": 0.0,
+        "y": 45.878,
+        "width": 1254.0,
+        "height": 1162.2439
+      },
+      "method": "area average of a centred crop with the proportion of the panel picture",
+      "meanBgr": [
+        67.432,
+        94.746,
+        134.414
+      ],
+      "meanBgrOfSourceCrop": [
+        67,
+        95,
+        134
+      ],
+      "meanDrift": 0.432
+    },
+    {
+      "file": "scene-accesos.bmp",
+      "width": 328,
+      "height": 304,
+      "sha256": "D94465E2C4E5E522D252B8192E29C9FA553291AD4B6BBADA3D762480872D7321",
+      "source": "09-instalador-cuentas-importacion/assets/instalador/03-accesos.png",
+      "sourceSha256": "95E876FABF67658A33972DB6A578C2CC7952FABB74916F6FE6CF1B489166389A",
+      "sourceSize": "1254x1254",
+      "crop": {
+        "x": 0.0,
+        "y": 45.878,
+        "width": 1254.0,
+        "height": 1162.2439
+      },
+      "method": "area average of a centred crop with the proportion of the panel picture",
+      "meanBgr": [
+        63.883,
+        90.702,
+        119.078
+      ],
+      "meanBgrOfSourceCrop": [
+        64,
+        91,
+        119
+      ],
+      "meanDrift": 0.298
+    },
+    {
+      "file": "scene-resumen.bmp",
+      "width": 328,
+      "height": 304,
+      "sha256": "FA196FB54DFCD85815A036821FBB633B090B793261F3CE35C79BD6A3C2C08E4F",
+      "source": "09-instalador-cuentas-importacion/assets/instalador/04-revision.png",
+      "sourceSha256": "4FB45B82AA81F100F032E3FA7CBA4937E3F5DBF5566CA3CF4C364B26B5C411FD",
+      "sourceSize": "1254x1254",
+      "crop": {
+        "x": 0.0,
+        "y": 45.878,
+        "width": 1254.0,
+        "height": 1162.2439
+      },
+      "method": "area average of a centred crop with the proportion of the panel picture",
+      "meanBgr": [
+        87.074,
+        119.619,
+        153.762
+      ],
+      "meanBgrOfSourceCrop": [
+        87,
+        120,
+        154
+      ],
+      "meanDrift": 0.381
+    },
+    {
+      "file": "scene-instalando.bmp",
+      "width": 328,
+      "height": 304,
+      "sha256": "71134FBDF4DEDEF77549CC3D2344C6027B367641705D1FA1F61814C82D026F6E",
+      "source": "09-instalador-cuentas-importacion/assets/instalador/05-instalacion.png",
+      "sourceSha256": "D2DF33A40A58201209DF3A52E83AF1F63706A89EBB9BF065F34A7EE0EE49B054",
+      "sourceSize": "1254x1254",
+      "crop": {
+        "x": 0.0,
+        "y": 45.878,
+        "width": 1254.0,
+        "height": 1162.2439
+      },
+      "method": "area average of a centred crop with the proportion of the panel picture",
+      "meanBgr": [
+        60.853,
+        83.983,
+        117.069
+      ],
+      "meanBgrOfSourceCrop": [
+        61,
+        84,
+        117
+      ],
+      "meanDrift": 0.147
+    },
+    {
+      "file": "scene-listo.bmp",
+      "width": 328,
+      "height": 304,
+      "sha256": "B59DCAD290BA3B1FD5E26CCE8574BA8E34CEFCEE9F9A905ECAF397B77B9ED05B",
+      "source": "09-instalador-cuentas-importacion/assets/instalador/06-listo.png",
+      "sourceSha256": "96BAE3DE104AF0FAFDB2E41B297B95C7B450DBC61A424E9926491C3A189DDF52",
+      "sourceSize": "1254x1254",
+      "crop": {
+        "x": 0.0,
+        "y": 45.878,
+        "width": 1254.0,
+        "height": 1162.2439
+      },
+      "method": "area average of a centred crop with the proportion of the panel picture",
+      "meanBgr": [
+        64.508,
+        106.962,
+        148.467
+      ],
+      "meanBgrOfSourceCrop": [
+        65,
+        107,
+        148
+      ],
+      "meanDrift": 0.492
+    },
+    {
+      "file": "scene-conservar.bmp",
+      "width": 328,
+      "height": 304,
+      "sha256": "0484FE64571E127F83191A22D88BD09CB96C4D07BAACC655131A70ECB959380E",
+      "source": "09-instalador-cuentas-importacion/assets/instalador/07-conservar.png",
+      "sourceSha256": "C70BDA91B8FA4CCD3358CADF688B1518AF6B861520B5AE784F8C35BF1AC2E985",
+      "sourceSize": "1254x1254",
+      "crop": {
+        "x": 0.0,
+        "y": 45.878,
+        "width": 1254.0,
+        "height": 1162.2439
+      },
+      "method": "area average of a centred crop with the proportion of the panel picture",
+      "meanBgr": [
+        63.827,
+        95.972,
+        125.274
+      ],
+      "meanBgrOfSourceCrop": [
+        64,
+        96,
+        125
+      ],
+      "meanDrift": 0.274
+    },
+    {
+      "file": "metrics.nsh",
+      "sha256": "7253EC1FB7FB19F6B1249FE84491363A54042336A07D1B4EC5B5D1450F4D6793",
+      "method": "sizes of the bitmaps and the background colour read from the lockup composition; colours and sizes of the complement v7.1 read from its record and checked against its style sheet",
+      "adjustment": {
+        "source": "ajuste-instalador-naranja-v7.1-20261113 (private; not in the repository)",
+        "estadoRevisionSha256": "0D23F4B8DEADB0A536AFFA37893B1C4635429EF292D8D441DBB4945E3116B15A",
+        "installerOrangeCssSha256": "0DA86E191E4313FCF48992600B459511D89D2C1F83425661F00C67939AFB52B9",
+        "approval": "¡Así sí! Apruebo las barras naranjas y los ajustes del instalador. Envíalos al hilo principal para integrarlos, manteniendo el logo intacto y los bordes redondeados.",
+        "values": {
+          "progress": "C7611D",
+          "track": "EEE1CF",
+          "ink": "90400C",
+          "height": 12,
+          "radius": 6,
+          "stageRadius": 12,
+          "stageLabel": "En curso"
+        }
+      }
+    }
+  ]
+}

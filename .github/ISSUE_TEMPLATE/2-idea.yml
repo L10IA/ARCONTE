@@ -1,0 +1,19 @@
+name: Una idea · An idea
+description: Propón una mejora o una integración. · Suggest an improvement or an integration.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: tarea
+    attributes:
+      label: Qué quieres conseguir · What you want to do
+      description: Describe la tarea antes que la solución. · Describe the task before the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: hoy
+    attributes:
+      label: Cómo lo haces hoy · How you do it today
+  - type: textarea
+    id: idea
+    attributes:
+      label: Tu propuesta · Your suggestion
