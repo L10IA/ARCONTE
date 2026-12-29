@@ -28,6 +28,7 @@ import { useLiveAnnounce } from '../ui/use-live-announce.ts';
 import { SettingsFinder, SettingsIntent, type Jump } from './settings-guide.tsx';
 import './settings.css';
 import { NotificationSettings } from './notification-settings.tsx';
+import { UpdateSettings } from '../ui/desktop-update.tsx';
 
 const TeamCategoryReadyContext = createContext(true);
 
@@ -45,7 +46,8 @@ export type SettingsCategoryId =
   | 'bar-shortcuts'
   | 'integrations'
   | 'local-extensions'
-  | 'team';
+  | 'team'
+  | 'updates';
 
 interface SettingsCategoryDef {
   id: SettingsCategoryId;
@@ -103,6 +105,12 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategoryDef[] = [
     label: 'Equipo',
     icon: 'team',
   },
+  {
+    id: 'updates',
+    testId: 'settings-nav-updates',
+    label: 'Actualizaciones',
+    icon: 'download',
+  },
 ] as const;
 
 const PROJECT_AGENT_STORAGE_KEY = 'arconte.projectAgent';
@@ -138,6 +146,7 @@ const DEFAULT_PREFS: UserPreferencesV1 = {
   quotaAutoResetEnabled: false,
   quotaAutoResetTriggerUsedPercent: 99,
   language: 'system',
+  updateChecks: 'ask',
   updatedAt: null,
 };
 
@@ -750,6 +759,8 @@ export const SettingsWorkspace = memo(function SettingsWorkspace({
             </div>
           </>
         )}
+
+        {renderedCategory === 'updates' && category === 'updates' && <UpdateSettings />}
 
         {renderedCategory === 'bar-shortcuts' && category === 'bar-shortcuts' && (
           <>

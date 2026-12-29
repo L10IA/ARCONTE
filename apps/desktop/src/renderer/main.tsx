@@ -12,6 +12,7 @@ import { ModelSymbol } from './ui/model-identity.tsx';
 import { navigateTabs } from './ui/tab-navigation.ts';
 import { products, productSlots, type Product } from './ui/product-catalog.ts';
 import { OnboardingGuide } from './ui/onboarding-guide.tsx';
+import { UpdateNotice } from './ui/desktop-update.tsx';
 import { LocalExtensionImporter, type ExtensionLibraryTarget } from './ui/local-extension-importer.tsx';
 import { QuotaCheckpointNotice, QuotaCheckpointProvider } from './governance/quota-checkpoint.tsx';
 import { useLiveAnnounce } from './ui/use-live-announce.ts';
@@ -706,6 +707,7 @@ function App() {
           }
         >
           <main id="contenido" ref={content} tabIndex={-1}>
+            <UpdateNotice quiet={view.kind === 'preferences' || inLienzo || isForgeView} />
             <MemoQuotaCheckpointNotice onResume={handleInspectSimple} />
             {!draftsSafe && (
               <p role="alert" className="status-banner is-error" data-testid="drafts-unsafe">

@@ -13,6 +13,7 @@ import {
   notificationDefaults,
   type NotificationPreferences,
 } from '../../contracts/src/preferences.ts';
+import type { UpdateChoice } from '../../contracts/src/desktop-update.ts';
 import { isLanguagePreference } from '../../contracts/src/language.ts';
 import {
   assertNoSymlinkSegments,
@@ -65,6 +66,10 @@ function isNotifications(input:unknown):input is NotificationPreferences {
     typeof (input as Record<string,unknown>)[k]==='boolean');
 }
 
+function isUpdateChoice(value: unknown): value is UpdateChoice {
+  return value === 'ask' || value === 'on' || value === 'off';
+}
+
 function defaultPreferences(): UserPreferencesV1 {
   return {
     notifications:{...notificationDefaults},
@@ -79,6 +84,7 @@ function defaultPreferences(): UserPreferencesV1 {
     quotaAutoResetEnabled: DEFAULT_QUOTA_AUTO_RESET_ENABLED,
     quotaAutoResetTriggerUsedPercent: DEFAULT_QUOTA_AUTO_RESET_USED_PERCENT,
     language: 'system',
+    updateChecks: 'ask',
     updatedAt: null,
   };
 }
@@ -138,6 +144,7 @@ function sanitizeStoredPreferences(raw: unknown): UserPreferencesV1 {
       ? record.quotaAutoResetTriggerUsedPercent
       : base.quotaAutoResetTriggerUsedPercent,
     language: isLanguagePreference(record.language) ? record.language : base.language,
+    updateChecks: isUpdateChoice(record.updateChecks) ? record.updateChecks : base.updateChecks,
     updatedAt: typeof record.updatedAt === 'string' ? record.updatedAt : null,
   };
 }
@@ -244,6 +251,10 @@ export class PreferencesService {
       throw new Error('El idioma elegido no está disponible.');
     }
 
+    if (patch.updateChecks !== undefined && !isUpdateChoice(patch.updateChecks)) {
+      throw new Error('La búsqueda de versiones debe estar activada o desactivada.');
+    }
+
     if (patch.notifications!==undefined && !isNotifications(patch.notifications)) throw new Error('Selección de notificaciones inválida.');
     const notifications={...(patch.notifications??current.notifications??notificationDefaults)};
     const next: UserPreferencesV1 = {
@@ -262,6 +273,7 @@ export class PreferencesService {
       quotaAutoResetTriggerUsedPercent:
         patch.quotaAutoResetTriggerUsedPercent ?? current.quotaAutoResetTriggerUsedPercent,
       language: patch.language ?? current.language,
+      updateChecks: patch.updateChecks ?? current.updateChecks,
       updatedAt: this.now().toISOString(),
     };
 

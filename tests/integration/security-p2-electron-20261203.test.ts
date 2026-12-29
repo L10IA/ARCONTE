@@ -365,6 +365,13 @@ test('P2-A estático: los manejadores por ventana existentes siguen en su sitio'
   for (const file of walk(mainDir)) {
     const text = read(file);
     assert.doesNotMatch(text, /action:\s*'allow'/, `${file} no permite ventanas nuevas`);
+    if (file === join(mainDir, 'desktop-updater.ts')) {
+      // Solo las novedades y la página de descarga, con direcciones escritas en `update-channel.ts`.
+      assert.deepEqual(text.match(/shell\.openExternal[^,\n]*/g), [
+        'shell.openExternal(updateNotesUrl(service.version))', 'shell.openExternal(DOWNLOAD_PAGE_URL)',
+      ]);
+      continue;
+    }
     if (file === join(mainDir, 'governance.ts')) {
       assert.equal(
         (text.match(/shell\.openExternal/g) ?? []).length,

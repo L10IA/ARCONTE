@@ -1,0 +1,93 @@
+{
+  "@apps/desktop/src/renderer/ui/desktop-update.tsx": {
+    "No se pudo completar la descarga. Revisa tu conexión y vuelve a intentarlo.": "The download could not be completed. Check your connection and try again.",
+    "El archivo descargado no coincide con la versión firmada. ARCONTE lo borró y no instaló nada.": "The downloaded file does not match the signed version. ARCONTE deleted it and installed nothing.",
+    "No hay espacio suficiente en el disco para descargar la actualización.": "There is not enough disk space to download the update.",
+    "No se pudo guardar o leer la descarga en tu equipo. Puede que otro programa la esté usando. ARCONTE no instaló nada.": "The download could not be saved or read on your computer. Another program may be using it. ARCONTE did not install anything.",
+    "No se pudo guardar la copia de seguridad, así que ARCONTE no se cerró. Vuelve a intentarlo.": "The backup could not be saved, so ARCONTE did not close. Try again.",
+    "Actualización de ARCONTE": "ARCONTE update",
+    "¿Quieres que ARCONTE busque versiones nuevas?": "Do you want ARCONTE to check for new versions?",
+    "Sí, buscar una vez al día": "Yes, check once a day",
+    "No buscar": "Do not check",
+    "ARCONTE preguntará a GitHub cuál es la última versión. GitHub verá tu dirección IP, como en cualquier descarga. No se envía nada de tus proyectos ni de tus conversaciones.": "ARCONTE will ask GitHub for the latest version. GitHub will see your IP address, as with any download. Nothing from your projects or conversations is sent.",
+    "Nada se instala sin que lo pulses. Puedes cambiar tu respuesta en Configuración → Actualizaciones.": "Nothing is installed unless you click. You can change your answer in Settings → Updates.",
+    "No se pudo guardar tu respuesta. Vuelve a intentarlo.": "Your answer could not be saved. Try again.",
+    "ARCONTE se actualizó a {0}": "ARCONTE was updated to {0}",
+    "Ver novedades": "See what's new",
+    "Entendido": "Got it",
+    "Ya puedes seguir trabajando.": "You can keep working.",
+    "La actualización a {0} no terminó": "The update to {0} did not finish",
+    "Reintentar": "Retry",
+    "Ir a la página de descarga": "Go to the download page",
+    "Cerrar aviso": "Close notice",
+    "Sigues usando ARCONTE {0}. Si Windows bloqueó el instalador, puedes descargarlo desde la página de ARCONTE.": "You are still using ARCONTE {0}. If Windows blocked the installer, you can download it from the ARCONTE website.",
+    "Descargando ARCONTE {0}": "Downloading ARCONTE {0}",
+    "Cancelar descarga": "Cancel download",
+    "Descarga de la actualización": "Update download",
+    "{0} de {1} MB. Al terminar, ARCONTE se cerrará y abrirá el instalador.": "{0} of {1} MB. When it finishes, ARCONTE will close and open the installer.",
+    "Preparando ARCONTE {0}": "Preparing ARCONTE {0}",
+    "Guardando una copia de seguridad…": "Saving a backup…",
+    "Cerrando ARCONTE para abrir el instalador…": "Closing ARCONTE to open the installer…",
+    "ARCONTE {0} está listo para instalarse": "ARCONTE {0} is ready to install",
+    "ARCONTE {0} está disponible": "ARCONTE {0} is available",
+    "Instalar": "Install",
+    "Actualizar": "Update",
+    "Más tarde": "Later",
+    "ARCONTE no se cierra mientras haya trabajo en curso: {0}. Cuando termine, pulsa «Instalar».": "ARCONTE does not close while work is in progress: {0}. When it finishes, click “Install”.",
+    "El instalador ya está descargado y comprobado.": "The installer is already downloaded and verified.",
+    "Se descargan {0} MB. ARCONTE comprueba el instalador, guarda una copia de seguridad de sus datos y se cierra para instalarlo.": "{0} MB will be downloaded. ARCONTE verifies the installer, saves a backup of its data and closes to install it.",
+    "Si otros programas usan ARCONTE por MCP, el instalador te pedirá cerrarlos.": "If other programs use ARCONTE through MCP, the installer will ask you to close them.",
+    "Estás al día.": "You are up to date.",
+    "Hay una versión nueva.": "There is a new version.",
+    "No se pudo comprobar. Revisa tu conexión y vuelve a intentarlo.": "Could not check. Check your connection and try again.",
+    "Actualizaciones": "Updates",
+    "Cargando…": "Loading…",
+    "Esta copia de ARCONTE no busca versiones nuevas.": "This copy of ARCONTE does not check for new versions.",
+    "Buscando versiones nuevas…": "Checking for new versions…",
+    "Todavía no se ha buscado ninguna versión.": "No version check has been made yet.",
+    "Buscar versiones nuevas una vez al día": "Check for new versions once a day",
+    "Al buscar, GitHub ve tu dirección IP. No se envía nada de tus proyectos. Nada se instala sin que lo pulses.": "When checking, GitHub sees your IP address. Nothing from your projects is sent. Nothing is installed unless you click.",
+    "Buscar ahora": "Check now",
+    "No se pudo completar la acción. Vuelve a intentarlo.": "The action could not be completed. Try again.",
+    "Versión instalada: ": "Installed version: ",
+    "Última comprobación: ": "Last check: "
+  },
+  "@apps/desktop/src/renderer/settings/SettingsWorkspace.tsx": {
+    "Actualizaciones": "Updates"
+  },
+  "@apps/desktop/src/renderer/settings/settings-guide.tsx": {
+    "Mantén ARCONTE al día": "Keep ARCONTE up to date",
+    "Decide si ARCONTE busca versiones nuevas. Nada se descarga ni se instala sin que lo pulses.": "Decide whether ARCONTE checks for new versions. Nothing is downloaded or installed unless you click.",
+    "Buscar versiones nuevas": "Check for new versions",
+    "actualizar actualización versión descargar novedades": "update upgrade version download what's new"
+  },
+  "@apps/desktop/src/renderer/settings/notification-settings.tsx": {
+    "Te avisa cuando ARCONTE encuentra una versión nueva. La búsqueda se activa en Actualizaciones.": "Notifies you when ARCONTE finds a new version. Turn checking on in Updates."
+  },
+  "@apps/desktop/src/main/desktop-updater.ts": {
+    "No se pudo completar la operación de actualización.": "The update operation could not be completed.",
+    "Respuesta no válida.": "Invalid answer.",
+    "Operación de actualización desconocida.": "Unknown update operation."
+  },
+  "@apps/desktop/src/main/index.ts": {
+    "restauración": "restore",
+    "checkpoint de cuota": "quota checkpoint"
+  },
+  "@packages/core/src/preferences-service.ts": {
+    "La búsqueda de versiones debe estar activada o desactivada.": "Version checking must be on or off."
+  },
+  "@packages/core/src/update-channel.ts": {
+    "Versión inesperada.": "Unexpected version."
+  },
+  "@packages/core/src/update-service.ts": {
+    "Antes de actualizar a {0}": "Before updating to {0}"
+  },
+  "@apps/desktop/src/main/update-request.ts": {
+    "Dirección de actualización no admitida.": "Update address not allowed.",
+    "Redirección no admitida.": "Redirect not allowed.",
+    "Petición cancelada.": "Request canceled."
+  },
+  "@packages/mcp-bridges/src/claude-code-mcp-server.mjs": {
+    ".github": null
+  }
+}

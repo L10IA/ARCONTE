@@ -89,6 +89,11 @@ const guides: Record<SettingsCategoryId, Guide> = {
     hint: 'Empieza con el equipo base o personaliza los roles. Elige quién coordina, quién hace el trabajo y quién lo revisa.',
     topics: [['Configurar las plantillas de equipo', '#settings-intent', 'agentes orquestador verificar coordinador supervisor obrero roles']]
   },
+  updates: {
+    title: 'Mantén ARCONTE al día',
+    hint: 'Decide si ARCONTE busca versiones nuevas. Nada se descarga ni se instala sin que lo pulses.',
+    topics: [['Buscar versiones nuevas', '#settings-updates', 'actualizar actualización versión descargar novedades']]
+  },
 };
 
 const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').trim();

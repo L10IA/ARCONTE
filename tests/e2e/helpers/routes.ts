@@ -13,7 +13,8 @@ export type SettingsCategory =
   | 'bar-shortcuts'
   | 'integrations'
   | 'local-extensions'
-  | 'team';
+  | 'team'
+  | 'updates';
 
 export async function openSettings(page: Page, category: SettingsCategory): Promise<void> {
   await page.getByTestId('nav-settings').click();

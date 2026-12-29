@@ -1,6 +1,6 @@
 # ARCONTE privacy
 
-[Español](PRIVACY.md) · In effect since version 1.0.0
+[Español](PRIVACY.md) · In effect since version 1.0.1
 
 **This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.** ARCONTE contains no telemetry, analytics or automatic error reports. It doesn’t need an ARCONTE account.
 
@@ -19,10 +19,15 @@ Uninstalling ARCONTE keeps your data. To erase it, delete that folder after unin
 | MCP servers you connect | When you use them, or an agent does with your permission | The data in that request |
 | LIENZO connectors (Figma, Canva, Higgsfield and ElevenLabs) | When you connect them and import or generate something | Your authorization and the data in that request |
 | ARCONTE Bar, an optional component | If you turn on the feature | A usage lookup sent to Anthropic with your Claude Code session, a read of your Google calendar through the private link you paste, and an image download when you paste its link |
+| GitHub, to check for new versions | If you accept the daily check, click **Check now** or click **Update** | The request for the version notice and, when you update, for the installer. GitHub sees your IP address. No cookies, identifiers or project data are sent |
 
 Each client is a separate program with its provider’s own terms, data retention and telemetry. ARCONTE can’t change that. Check those policies before you use sensitive information.
 
 An agent can run commands that connect to the internet if you allow it. Codex can read files on your computer outside the project folder.
+
+## When ARCONTE checks for new versions
+
+ARCONTE asks you once and checks nothing until you answer. You can change your answer in **Settings → Updates**. Nothing is downloaded or installed unless you click.
 
 ## When you download
 

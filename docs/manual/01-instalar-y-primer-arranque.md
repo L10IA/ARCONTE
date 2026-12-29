@@ -10,6 +10,18 @@ Este recorrido describe cómo instalar ARCONTE Desktop en Windows, completar los
 4. ARCONTE conserva por defecto las tareas, proyectos, conversaciones y configuración al actualizar o desinstalar. Revisa cualquier opción de eliminación de datos antes de confirmarla.
 5. Abre **ARCONTE** desde el menú Inicio o el acceso directo del escritorio. Si ya hay una ventana abierta, el bloqueo de instancia única evita duplicar procesos sobre los mismos almacenes locales.
 
+## Mantener ARCONTE actualizado
+
+La primera vez, ARCONTE pregunta si quieres que busque versiones nuevas. Si aceptas, consulta GitHub una vez al día. GitHub ve tu dirección IP y no recibe nada de tus proyectos. Puedes cambiarlo en **Configuración → Actualizaciones**, donde también está **Buscar ahora**.
+
+1. Cuando hay una versión nueva, aparece un aviso con **Actualizar**, **Ver novedades** y **Más tarde**. Nada se instala sin que lo pulses.
+2. Al pulsar **Actualizar**, ARCONTE descarga el instalador, comprueba que sea el publicado, guarda una copia de seguridad de sus datos y se cierra. Las conversaciones en equipo no entran en esa copia. El instalador no las toca.
+3. Si hay agentes trabajando, ARCONTE no se cierra. Espera a que terminen y pulsa **Instalar**.
+4. El instalador se abre en pantalla. Si otros programas usan ARCONTE por MCP, te pedirá cerrarlos.
+5. Al volver a abrir, ARCONTE dice si la actualización terminó. Si no, puedes reintentar o ir a la página de descarga.
+
+Windows puede avisar del instalador o bloquearlo, porque todavía no lleva firma digital. Si lo bloquea, sigues con tu versión.
+
 ## Primer arranque en Chat directo
 
 ARCONTE abre **Chat directo** con **Sin proyecto** seleccionado. Escribe una pregunta para empezar. Si quieres trabajar con archivos, elige una carpeta registrada o escribe «Crea un proyecto llamado Atlas». Antes de guardar el proyecto podrás revisar el nombre y la carpeta. Para volver a una conversación, pulsa **Historial**.

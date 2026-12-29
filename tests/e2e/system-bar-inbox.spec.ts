@@ -112,11 +112,11 @@ async function launch(root: string, language:'es'|'en') {
     entryPoints:['apps/desktop/src/main/index.ts'], bundle:true, platform:'node', target:'node24', format:'cjs',
     external:['electron'], loader:{'.webp':'dataurl'}, outfile:join(out,'main.cjs'), metafile:true, banner:{js:guard},
     plugins:[{name:'barra-aislada', setup(api:PluginBuild) {
-      api.onLoad({filter:/[/\\]local-update-notice\.ts$/},async args=>{
+      api.onLoad({filter:/[/\\]update-channel\.ts$/},async args=>{
         const source=await readFile(args.path,'utf8');
-        const placeholder='export const UPDATE_NOTICE_KEY: string | null = null;';
-        if(!source.includes(placeholder)) throw Error('Revisar clave de pruebas');
-        return {contents:source.replace(placeholder,'export const UPDATE_NOTICE_KEY: string | null = '+JSON.stringify(release.publicKey)+';'),loader:'ts'};
+        const placeholder=/export const UPDATE_NOTICE_KEYS: readonly string\[\] = \[[^\]]*\];/;
+        if(!placeholder.test(source)) throw Error('Revisar clave de pruebas');
+        return {contents:source.replace(placeholder,()=>'export const UPDATE_NOTICE_KEYS: readonly string[] = '+JSON.stringify([release.publicKey])+';'),loader:'ts'};
       });
       api.onResolve({filter:/\/(cli-agent-project|cli-agent-runner|codex-app-server)\.ts$/}, args => {
         if (resolve(args.importer) !== origin) return;

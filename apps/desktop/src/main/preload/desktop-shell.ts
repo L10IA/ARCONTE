@@ -34,6 +34,26 @@ export const workSignalApi = {
   },
 } satisfies Partial<DesktopShellApi>;
 
+const update = (method: string, input?: unknown) => ipcRenderer.invoke(desktopChannels.desktopUpdate, method, input);
+export const desktopUpdateApi = {
+  desktopUpdate: {
+    get: () => update('get'),
+    choose: choice => update('choose', choice),
+    check: () => update('check'),
+    update: () => update('update'),
+    cancel: () => update('cancel'),
+    later: () => update('later'),
+    dismiss: () => update('dismiss'),
+    openNotes: () => update('openNotes'),
+    openDownloads: () => update('openDownloads'),
+    onChange(callback) {
+      const listener = (_event: Electron.IpcRendererEvent, state: Parameters<typeof callback>[0]) => callback(state);
+      ipcRenderer.on(desktopChannels.desktopUpdateChanged, listener);
+      return () => { ipcRenderer.removeListener(desktopChannels.desktopUpdateChanged, listener); };
+    },
+  },
+} satisfies Partial<DesktopShellApi>;
+
 export const shortcutApi = {
   globalShortcutStatus: () => ipcRenderer.invoke(desktopChannels.globalShortcutStatus),
 } satisfies Partial<DesktopShellApi>;

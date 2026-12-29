@@ -1,3 +1,4 @@
+import type { UpdateChoice } from './desktop-update.ts';
 import type { LanguagePreference } from './language.ts';
 
 export const USER_PREFERENCES_SCHEMA_VERSION = 1 as const;
@@ -37,6 +38,8 @@ export interface UserPreferencesV1 {
   quotaAutoResetTriggerUsedPercent: number;
   /** Se aplica al abrir ARCONTE. */
   language: LanguagePreference;
+  /** Permiso para buscar versiones nuevas en GitHub. Empieza en `ask`: no busca hasta que se responda. */
+  updateChecks: UpdateChoice;
   updatedAt: string | null;
 }
 
@@ -50,6 +53,7 @@ export interface UpdateUserPreferencesInput {
   quotaAutoResetEnabled?: boolean;
   quotaAutoResetTriggerUsedPercent?: number;
   language?: LanguagePreference;
+  updateChecks?: UpdateChoice;
 }
 
 export interface OpenDataRootResult {

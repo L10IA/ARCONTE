@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import type { UpdateManifestPayload } from '../../packages/contracts/src/updater.ts';
-import { inspectLocalUpdate, UPDATE_NOTICE_KEY } from '../../packages/core/src/local-update-notice.ts';
+import { inspectLocalUpdate, verifyUpdateNotice } from '../../packages/core/src/local-update-notice.ts';
 import { signUpdateManifest } from '../../packages/core/src/verified-updater-service.ts';
 import { createTestSymlink } from '../fixtures/symlink-helpers.ts';
 
@@ -22,7 +22,7 @@ function fixture(t: TestContext) {
   const updates = join(dataRoot, 'updates');
   const path = join(updates, 'latest.json');
   const { publicKey, privateKey } = pair();
-  const options = { dataRoot, currentVersion: '1.9.9', pinnedPublicKeyPem: publicKey };
+  const options = { dataRoot, currentVersion: '1.9.9', pinnedPublicKeys: [publicKey] };
   const now = Date.now();
   const sign = (overrides: Partial<UpdateManifestPayload> = {}) => signUpdateManifest({
     version: '1.10.0',
@@ -44,11 +44,10 @@ function fixture(t: TestContext) {
 }
 
 test('X-2: sin ancla de distribución no se consulta el perfil ni se aceptan claves externas', () => {
-  assert.equal(UPDATE_NOTICE_KEY, null);
   assert.deepEqual(inspectLocalUpdate({
     get dataRoot(): string { throw new Error('No debe consultar la ruta'); },
     currentVersion: '1.0.0',
-    pinnedPublicKeyPem: UPDATE_NOTICE_KEY,
+    pinnedPublicKeys: [],
   }), { status: 'unconfigured' });
 });
 
@@ -87,12 +86,12 @@ test('X-2: rechaza otro firmante, firma, huella, notas, clave o campo de entrega
   const signed = h.sign();
   h.inspect(JSON.stringify(signed));
   for (const key of [pair().publicKey, pair().privateKey, '', 'bad']) {
-    assert.deepEqual(inspectLocalUpdate({ ...h.options, pinnedPublicKeyPem: key }), { status: 'invalid' });
+    assert.deepEqual(inspectLocalUpdate({ ...h.options, pinnedPublicKeys: [key] }), { status: 'invalid' });
   }
   for (const change of [
     { signatureBase64: 'A'.repeat(88) }, { signatureBase64: signed.signatureBase64 + ' ' },
     { artifactSha256: 'cd'.repeat(32) }, { releaseNotes: 'otras notas' }, { artifactSizeBytes: 101 },
-    { trustedKey: h.options.pinnedPublicKeyPem }, { url: 'file:///somewhere' },
+    { trustedKey: h.options.pinnedPublicKeys[0]! }, { url: 'file:///somewhere' },
   ]) assert.deepEqual(h.inspect(JSON.stringify({ ...signed, ...change })), { status: 'invalid' });
 });
 
@@ -138,4 +137,34 @@ test('X-2: una unión de directorio hacia otro perfil no entrega el aviso aunque
   writeFileSync(join(other, 'latest.json'), JSON.stringify(h.sign()));
   if (!createTestSymlink(t, other, h.updates, 'junction')) return;
   assert.deepEqual(inspectLocalUpdate(h.options), { status: 'invalid' });
+});
+
+test('X-2: la clave de reserva firma versiones igual que la principal, y una tercera no', t => {
+  const h = fixture(t);
+  const main = pair().publicKey;
+  const text = JSON.stringify(h.sign());
+  h.inspect(text);
+  const reserve = h.options.pinnedPublicKeys[0]!;
+  assert.equal(inspectLocalUpdate({ ...h.options, pinnedPublicKeys: [main, reserve] }).status, 'available');
+  assert.deepEqual(inspectLocalUpdate({ ...h.options, pinnedPublicKeys: [main, pair().publicKey] }), { status: 'invalid' });
+});
+
+test('X-2: una clave fijada ilegible invalida el canal aunque la otra sea buena', t => {
+  const h = fixture(t);
+  h.inspect(JSON.stringify(h.sign()));
+  const [good] = h.options.pinnedPublicKeys;
+  assert.deepEqual(inspectLocalUpdate({ ...h.options, pinnedPublicKeys: [good!, 'bad'] }), { status: 'invalid' });
+});
+
+test('X-2: verifica en memoria lo recibido y dice qué clave lo firmó', t => {
+  const h = fixture(t);
+  const manifest = h.sign();
+  const spare = pair().publicKey;
+  const [key] = h.options.pinnedPublicKeys;
+  const options = { currentVersion: '1.9.9', pinnedPublicKeys: [spare, key!] };
+  assert.deepEqual(verifyUpdateNotice(Buffer.from(JSON.stringify(manifest)), options), { status: 'available', manifest, key });
+  assert.equal(verifyUpdateNotice(Buffer.from(JSON.stringify(manifest)), { ...options, currentVersion: '1.10.0' }).status, 'not-newer');
+  assert.equal(verifyUpdateNotice(Buffer.from('<html>'), options).status, 'invalid');
+  assert.equal(verifyUpdateNotice(Buffer.alloc(32 * 1024 + 1, 32), options).status, 'invalid');
+  assert.equal(readdirSync(h.dataRoot).length, 0);
 });
