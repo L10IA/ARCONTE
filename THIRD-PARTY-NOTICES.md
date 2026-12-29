@@ -425,7 +425,7 @@ This document is deterministically generated from `package-lock.json` (lockfileV
 | `style-to-object` | `2.0.2` | MIT |
 | `sumchecker` | `3.0.1` | Apache-2.0 |
 | `supports-color` | `7.2.0` | MIT |
-| `tar` | `8.1.0` | BlueOak-1.0.0 |
+| `tar` | `8.1.12` | BlueOak-1.0.0 |
 | `temp` | `0.9.4` | MIT |
 | `temp-file` | `3.4.0` | MIT |
 | `tiny-async-pool` | `1.3.0` | MIT |
