@@ -206,7 +206,7 @@ Usage fetchCodex(const std::atomic<bool> &closing, std::stop_token stop) {
         CodexReader reader(closing,stop);
         reader.start();
         reader.send({{"id",1},{"method","initialize"},{"params",{
-            {"clientInfo",{{"name","arconte_bar"},{"version","1.0.0"}}},
+            {"clientInfo",{{"name","arconte_bar"},{"version","1.0.1"}}},
             {"capabilities",{{"experimentalApi",true}}}}}});
         reader.response(1);
         reader.send({{"method","initialized"},{"params",json::object()}});

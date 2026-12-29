@@ -39,7 +39,7 @@ Notifications work while ARCONTE is open, even when its window is hidden and the
 - **Task finished** tells you if the task finished, failed or was canceled. Open activity to check the outcome.
 - **Permission requests** identify the agent and summarize the action. Select **Review and decide** to check the destination and content in the same notification. Allow once or deny. **Always allow** appears only for reusable permissions and covers the scope shown. Each file write and execution needs a separate decision. Enabling notifications never grants work permissions.
 - **Agent questions** opens the original question. Reply in the panel if quick reply is available. Otherwise, open the original task or chat.
-- **Update available** requires a valid, signed local notice of a newer stable version. If the channel is not configured yet, your choice is saved. The alert never downloads or installs anything.
+- **Update available** tells you when ARCONTE finds a newer stable version with a valid signature. Turn checking on in **Settings → Updates**. The alert never downloads or installs anything.
 
 ## Windows top bar
 

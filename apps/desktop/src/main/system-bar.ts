@@ -2,7 +2,7 @@ import { handleDesktopIpc } from './quota-checkpoint-admission.ts';
 import { connectSystemBar } from './system-bar-session.ts';
 import { BarCenter, panelSession } from './system-bar-center.ts';
 import { DesktopPush } from './desktop-push.ts';
-import { UPDATE_NOTICE_KEY } from '../../../../packages/core/src/local-update-notice.ts';
+import { UPDATE_NOTICE_KEYS } from '../../../../packages/core/src/update-channel.ts';
 import type { PreferencesService } from '../../../../packages/core/src/preferences-service.ts';
 import { notificationDefaults, type NotificationPreferences } from '../../../../packages/contracts/src/preferences.ts';
 import type { BarChatTarget } from '../../../../packages/contracts/src/system-bar.ts';
@@ -200,7 +200,7 @@ export function registerSystemBar(options: {
     try {
       switch (method) {
         case 'testNotification': return payload===undefined && pushes.test();
-        case 'updateNotice': return {configured:!!UPDATE_NOTICE_KEY,version:pushes.availableVersion};
+        case 'updateNotice': return {configured:UPDATE_NOTICE_KEYS.length>0,version:pushes.availableVersion};
         case 'getStatus':
           return getStatus();
         case 'launch':

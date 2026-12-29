@@ -55,7 +55,7 @@ Start with a project saved in Git or a copy of one. The full guide is in [Work w
 - ARCONTE is free. Each agent uses the allowance or credit in your own account with its provider.
 - Commands you allow run as your Windows user and can reach other folders. Codex can read files outside the project.
 - A merge is only as safe as your tests. If the project has none, review the changes.
-- ARCONTE doesn’t tell you about new versions yet. Follow the repository with **Watch → Custom → Releases**.
+- From 1.0.1, ARCONTE can check for new versions and update in one click. It asks you before it connects. If you have 1.0.0, [install 1.0.1 over it](docs/releases/1.0.1.en.md#move-from-100-to-101).
 
 You’ll find the [known limits of 1.0](docs/releases/1.0.0.en.md#known-limits) in the release notes.
 

@@ -2,7 +2,8 @@ import { BrowserWindow, screen, powerMonitor, type Session } from 'electron';
 import { notificationDefaults, type NotificationPreferences } from '../../../../packages/contracts/src/preferences.ts';
 import type { LanguageCode } from '../../../../packages/contracts/src/language.ts';
 import type { AgentEvent } from '../../../../packages/contracts/src/event.ts';
-import { inspectLocalUpdate, UPDATE_NOTICE_KEY } from '../../../../packages/core/src/local-update-notice.ts';
+import { inspectLocalUpdate } from '../../../../packages/core/src/local-update-notice.ts';
+import { UPDATE_NOTICE_KEYS } from '../../../../packages/core/src/update-channel.ts';
 import { barActivity, type BarActivity } from './governance/bar-activity.ts';
 import { barBounds, barTheme } from './bar-surface.ts';
 import { barAddress } from './bar-page.ts';
@@ -54,7 +55,7 @@ export class DesktopPush {
     this.prune();
     if(next.update) {
       this.updates();
-      if(UPDATE_NOTICE_KEY) {
+      if(UPDATE_NOTICE_KEYS.length) {
         this.poll=setInterval(()=>this.updates(),3600_000);
         this.poll.unref();
       }
@@ -70,8 +71,8 @@ export class DesktopPush {
   }
   clear(){this.flush();}
   get availableVersion():string|undefined {
-    if (!this.enabled || !this.settings.update || !UPDATE_NOTICE_KEY) return;
-    const result=inspectLocalUpdate({dataRoot:this.dataRoot,currentVersion:this.version,pinnedPublicKeyPem:UPDATE_NOTICE_KEY});
+    if (!this.enabled || !this.settings.update || !UPDATE_NOTICE_KEYS.length) return;
+    const result=inspectLocalUpdate({dataRoot:this.dataRoot,currentVersion:this.version,pinnedPublicKeys:UPDATE_NOTICE_KEYS});
     if(result.status==='available') return result.version;
   }
   private updates() {

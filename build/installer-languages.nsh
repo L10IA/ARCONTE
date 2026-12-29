@@ -8,13 +8,21 @@
 
 ; Show the selector only for an interactive wizard. In particular, the
 ; recovery agent, uninstaller extraction and silent upgrades must not prompt.
+; ARCONTE passes its own language when it opens the installer to update itself.
 !macro ArconteLanguageDialog
   !ifdef MUI_INCLUDED
     ${IfNot} ${Silent}
       !define MUI_LANGDLL_WINDOWTITLE "ARCONTE · Idioma / Language"
       !define MUI_LANGDLL_INFO "Elige un idioma / Select a language"
       !define MUI_LANGDLL_ALLLANGUAGES
-      !insertmacro MUI_LANGDLL_DISPLAY
+      ${StdUtils.GetParameter} $R8 "arconte-language" ""
+      ${If} $R8 == "es"
+        StrCpy $LANGUAGE 3082
+      ${ElseIf} $R8 == "en"
+        StrCpy $LANGUAGE 1033
+      ${Else}
+        !insertmacro MUI_LANGDLL_DISPLAY
+      ${EndIf}
     ${EndIf}
   !endif
 !macroend

@@ -55,7 +55,7 @@ Empieza con un proyecto guardado en Git o con una copia. La guía completa está
 - ARCONTE es gratis. Cada agente consume la cuota o el saldo de tu propia cuenta con su proveedor.
 - Las órdenes que autorizas se ejecutan con tu usuario de Windows y pueden llegar a otras carpetas. Codex puede leer archivos fuera del proyecto.
 - La unión es tan segura como tus pruebas. Si el proyecto no las tiene, revisa los cambios.
-- ARCONTE no avisa todavía de versiones nuevas. Sigue el repositorio con **Watch → Custom → Releases**.
+- Desde la 1.0.1, ARCONTE puede buscar versiones nuevas y actualizarse con un clic. Te pregunta antes de conectarse. Si tienes la 1.0.0, [instala la 1.0.1 encima](docs/releases/1.0.1.md#pasar-de-la-100-a-la-101).
 
 Los [límites conocidos de la 1.0](docs/releases/1.0.0.md#límites-conocidos) están en las notas de la versión.
 

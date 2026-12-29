@@ -1,6 +1,6 @@
 # Privacidad de ARCONTE
 
-[English](PRIVACY.en.md) · Vigente desde la versión 1.0.0
+[English](PRIVACY.en.md) · Vigente desde la versión 1.0.1
 
 **ARCONTE no transfiere información a otros sistemas conectados a la red salvo que lo pida la persona que lo instala o lo usa.** No incluye telemetría, analíticas ni informes automáticos de errores. Tampoco necesita una cuenta de ARCONTE.
 
@@ -19,10 +19,15 @@ Al desinstalar ARCONTE, tus datos se conservan. Para borrarlos, elimina esa carp
 | Servidores MCP que conectes | Cuando los usas o un agente los usa con tu permiso | Los datos de esa petición |
 | Conectores de LIENZO (Figma, Canva, Higgsfield y ElevenLabs) | Cuando los conectas e importas o generas algo | Tu autorización y los datos de esa petición |
 | Barra ARCONTE, componente opcional | Si activas esa función | La consulta de tu uso a Anthropic con tu sesión de Claude Code, la lectura de tu calendario de Google con el enlace privado que pegues y la descarga de una imagen cuando pegas su enlace |
+| GitHub, para buscar versiones nuevas | Si aceptas la búsqueda diaria, pulsas **Buscar ahora** o pulsas **Actualizar** | La petición del aviso de versión y, al actualizar, la del instalador. GitHub ve tu dirección IP. No se envían cookies, identificadores ni datos de tus proyectos |
 
 Cada cliente es un programa independiente y aplica las condiciones, la conservación de datos y la telemetría de su proveedor. ARCONTE no puede cambiar eso. Consulta sus políticas antes de usar información sensible.
 
 Un agente puede ejecutar órdenes que se conecten a internet si se lo permites. Codex puede leer archivos de tu equipo fuera de la carpeta del proyecto.
+
+## Al buscar versiones nuevas
+
+ARCONTE te pregunta una vez y no busca nada hasta que respondas. Puedes cambiar tu respuesta en **Configuración → Actualizaciones**. Nada se descarga ni se instala sin que lo pulses.
 
 ## Al descargar
 

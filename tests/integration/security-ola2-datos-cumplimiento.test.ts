@@ -452,15 +452,15 @@ test('Q-1: ContinuityBackupService cubre stores/árboles nuevos, trusted_schema=
 
 test('S-8: hardening nativo, SBOM enriquecido, licencias MPL-2.0/MIT y ADR 0012', t => {
   const cmake = readFileSync(join(REPO_ROOT, 'packages', 'arconte-bar', 'CMakeLists.txt'), 'utf8');
-  assert.match(cmake, /VERSION 1\.0\.0/);
+  assert.match(cmake, /VERSION 1\.0\.1/);
   assert.match(cmake, /\/guard:cf/);
   assert.match(cmake, /\/HIGHENTROPYVA/);
   assert.match(cmake, /\/GUARD:CF/);
   assert.match(cmake, /\/CETCOMPAT/);
 
   const rc = readFileSync(join(REPO_ROOT, 'packages', 'arconte-bar', 'app.rc'), 'utf8');
-  assert.match(rc, /FILEVERSION 1,0,0,0/);
-  assert.match(rc, /"1\.0\.0"/);
+  assert.match(rc, /FILEVERSION 1,0,1,0/);
+  assert.match(rc, /"1\.0\.1"/);
 
   const nativeBuild = readFileSync(join(REPO_ROOT, 'build', 'native-progress', 'build.ps1'), 'utf8');
   assert.match(nativeBuild, /\/guard:cf/);
@@ -486,9 +486,9 @@ test('S-8: hardening nativo, SBOM enriquecido, licencias MPL-2.0/MIT y ADR 0012'
   const sbomPath = join(dir, 'arconte.cdx.json');
   const bom = generateSbom(sbomPath);
   for (const [name, version] of [
-    ['ArconteBar', '1.0.0'],
-    ['ArconteMcp', '1.0.0'],
-    ['ArconteProgress', '1.0.0'],
+    ['ArconteBar', '1.0.1'],
+    ['ArconteMcp', '1.0.1'],
+    ['ArconteProgress', '1.0.1'],
     ['nlohmann/json', '3.12.0'],
     ['zxing-cpp', '2.3.0'],
     ['libzueci', 'embedded'],

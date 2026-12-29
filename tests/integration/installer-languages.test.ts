@@ -21,6 +21,12 @@ test('Los dos asistentes ofrecen español e inglés y no piden idioma al recuper
   assert.equal(setup.match(/!insertmacro ArconteLanguageDialog/g)?.length, 2);
 });
 
+test('Al actualizar desde ARCONTE el asistente sigue el idioma de la aplicación y no lo pregunta', () => {
+  assert.match(catalog, /\$\{StdUtils\.GetParameter\} \$R8 "arconte-language" ""\n\s+\$\{If\} \$R8 == "es"\n\s+StrCpy \$LANGUAGE 3082\n\s+\$\{ElseIf\} \$R8 == "en"\n\s+StrCpy \$LANGUAGE 1033\n\s+\$\{Else\}\n[^]*?MUI_LANGDLL_DISPLAY\s+\$\{EndIf\}/);
+  assert.match(readFileSync(new URL('../../apps/desktop/src/main/desktop-updater.ts', import.meta.url), 'utf8'),
+    /\['--updated', '--arconte-language=' \+ language\]/);
+});
+
 test('Cada mensaje traducido mantiene los parámetros de la operación y todos tienen un uso', () => {
   const entries = new Map<string, [string, string]>();
   const fields = (s: string) => (s.match(/\$(?:\{\w+\}|\w+)/g) ?? []).sort();

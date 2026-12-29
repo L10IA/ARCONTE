@@ -6,7 +6,7 @@ import { projectRecordsApi, diagnosticsApi } from './preload/project-records.ts'
 import { workbenchApi } from './preload/workbench.ts';
 import { governanceApi } from './preload/governance.ts';
 import { executionApi, workflowApi } from './preload/execution.ts';
-import { systemBarApi, workSignalApi, shortcutApi, desktopActionsApi } from './preload/desktop-shell.ts';
+import { systemBarApi, workSignalApi, desktopUpdateApi, shortcutApi, desktopActionsApi } from './preload/desktop-shell.ts';
 
 const api: DesktopApi = {
   ...agentWorkspaceApi,
@@ -15,6 +15,7 @@ const api: DesktopApi = {
   ...governanceApi,
   ...systemBarApi,
   ...workSignalApi,
+  ...desktopUpdateApi,
   ...executionApi,
   ...diagnosticsApi,
   ...workflowApi,

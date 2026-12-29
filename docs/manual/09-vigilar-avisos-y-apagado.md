@@ -39,7 +39,7 @@ Los avisos aparecen mientras ARCONTE esté abierto, incluso con la ventana ocult
 - **Fin de una tarea** distingue un resultado listo, un fallo y una cancelación. Abre la actividad para comprobar lo ocurrido.
 - **Solicitudes de permiso** indica quién lo pide y para qué. Pulsa **Revisar y decidir** para ver el detalle en el mismo aviso. Comprueba el destino y el contenido. Puedes permitir una vez o denegar. **Permitir siempre** aparece solo para permisos reutilizables y se limita al alcance indicado. Cada escritura o ejecución se decide por separado. Activar avisos nunca concede permisos de trabajo.
 - **Preguntas del agente** abre la pregunta original. Si hay respuesta rápida, escribe en el panel. En los demás casos abre la tarea o el chat de origen.
-- **Actualización disponible** requiere un aviso local de una versión estable más reciente con firma válida. Si el canal sigue sin configurar, tu selección queda guardada. ARCONTE no descarga ni instala nada al recibir el aviso.
+- **Actualización disponible** te avisa cuando ARCONTE encuentra una versión estable más reciente con firma válida. La búsqueda se activa en **Configuración → Actualizaciones**. El aviso no descarga ni instala nada.
 
 ## Barra superior de Windows
 

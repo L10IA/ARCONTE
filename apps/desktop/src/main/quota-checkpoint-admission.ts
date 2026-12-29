@@ -22,6 +22,7 @@ export class DesktopCheckpointAdmission {
         channel === desktopChannels.continuity && (firstArg === 'getSnapshot' || firstArg === 'verifyBackup') ||
         // Lo que se escribe no inicia trabajo. Cerrarlo aquí haría que se perdiera durante la pausa.
         channel === desktopChannels.drafts ||
+        channel === desktopChannels.desktopUpdate && firstArg === 'get' ||
         channel === desktopChannels.globalShortcutStatus;
       if (!allowedWhilePaused) throw new Error(pausedMessage);
       return await operation();

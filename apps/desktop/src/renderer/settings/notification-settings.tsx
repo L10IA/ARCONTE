@@ -60,7 +60,7 @@ export function NotificationSettings({value=notificationDefaults,busy,save}:Opti
       </fieldset>
       {settings.update && <p className="meta" role="status">{!channel?.configured?
         'El canal de versiones todavía no está configurado. Tu elección queda guardada.':
-        channel.version?'Versión disponible'+' · '+channel.version:'Se comprueba el aviso local firmado. Nada se descarga ni se instala automáticamente.'}</p>}
+        channel.version?'Versión disponible'+' · '+channel.version:'Te avisa cuando ARCONTE encuentra una versión nueva. La búsqueda se activa en Actualizaciones.'}</p>}
       {!selected && <p className="meta" role="status">Selecciona al menos un tipo de aviso para recibir notificaciones.</p>}
     </>}
     <div className="acp-actions">

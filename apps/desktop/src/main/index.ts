@@ -53,6 +53,7 @@ import { closePrototypePreview } from './governance/lienzo-prototype-preview.ts'
 import { activeWorkNames, closeWithDeadline, describeShutdownProblems } from './app-shutdown.ts';
 import { registerScreenControl } from './screen-control.ts';
 import { registerSystemBar } from './system-bar.ts';
+import { registerDesktopUpdater } from './desktop-updater.ts';
 import { installWebSecurityPolicy } from './web-security-policy.ts';
 import {
   createDesktopShutdownAdapter, createDesktopWorkInventory, isAutomatedLaunch, shutdownConfirmationDialog, type ActiveDesktopWorkEntry,
@@ -97,6 +98,7 @@ let forge: ReturnType<typeof registerForge> | undefined;
 let governance: ReturnType<typeof registerGovernance> | undefined;
 let organization: ReturnType<typeof registerOrganization> | undefined;
 let screenControl: ReturnType<typeof registerScreenControl> | undefined;
+let updater: ReturnType<typeof registerDesktopUpdater> | undefined;
 let systemBar: ReturnType<typeof registerSystemBar> | undefined;
 let durable: DurableProjectDispatch | undefined;
 let drafts: ReturnType<typeof registerDrafts> | undefined;
@@ -311,13 +313,18 @@ function confirmQuitWithActiveWork(parent: BrowserWindow | null): boolean {
 // Antes de que se retire la sesión de LIENZO, pedir la última copia a la ventana
 // propietaria. La ventana sigue viva durante la escritura, también al salir por la bandeja.
 let waitingForStudio = false;
+/** La persona vuelve al trabajo: un cierre posterior no reinicia ARCONTE ni abre el instalador. */
+function stayOpen(): void {
+  quitConfirmed = false;
+  relaunchAfterClose = false;
+  updater?.disarm();
+}
 let studioReadyToClose = false;
 function waitForStudio(parent: BrowserWindow | null): boolean {
   if (waitingForStudio) return true;
   if (studioReadyToClose || !governance?.lienzo11.isOpen || !parent || parent.isDestroyed() || parent.webContents.isDestroyed()) return false;
   if (!governance.lienzo11.prepareExit()) {
-    quitConfirmed = false;
-    relaunchAfterClose = false;
+    stayOpen();
     if (restore?.pending) restore.service.cancelDesktopRestore('La persona canceló el cierre.');
     dialog.showMessageBoxSync(parent, {
       type: 'info', title: 'LIENZO',
@@ -346,8 +353,7 @@ function waitForStudio(parent: BrowserWindow | null): boolean {
       if (decision !== 1) {
         governance?.lienzo11.cancelExit();
         if (!parent.isDestroyed() && enabled) parent.setEnabled(true);
-        quitConfirmed = false;
-        relaunchAfterClose = false;
+        stayOpen();
         if (restore?.pending) restore.service.cancelDesktopRestore('La persona canceló el cierre.');
         return;
       }
@@ -378,6 +384,21 @@ function requestRestart(): boolean {
   if (!quitConfirmed) return false;
   relaunchAfterClose = true;
   return true;
+}
+
+/** Trabajo que se perdería al cerrar para actualizar. Aquí no se ofrece cerrar de todos modos. */
+function updateBlockers(): string[] {
+  const names = activeWork();
+  if (restore?.pending) names.push('restauración');
+  if (quotaCheckpoint?.coordinator.snapshot.phase === 'saving') names.push('checkpoint de cuota');
+  return names;
+}
+
+function quitToUpdate(): boolean {
+  // La persona ya estaba saliendo: ese cierre no pidió instalar nada.
+  if (quitConfirmed || waitingForStudio || quittingAgents || finishedQuittingAgents) return false;
+  requestQuit();
+  return quitConfirmed;
 }
 
 async function openWindow(): Promise<void> {
@@ -705,6 +726,10 @@ void app.whenReady().then(async () => {
     },
     work: projectWork,
   });
+  updater = registerDesktopUpdater({
+    dataRoot, preferences: governance.preferences, backups: continuity, assertSender: assertLocalSender,
+    getWindow: () => window, busy: updateBlockers, quit: quitToUpdate,
+  });
   await openWindow();
   systemBar.startNotifications();
   offerBar();
@@ -789,20 +814,24 @@ app.on('before-quit', event => {
     flushKept();
     // Si algo no terminó dentro del plazo, se sale de todos modos: quedarse vivo sin ventana
     // retendría el candado de instancia única e impediría volver a abrir ARCONTE.
-    if (outcomes.some(outcome => outcome.status === 'timed-out')) app.exit(0);
-    else app.quit();
+    if (outcomes.some(outcome => outcome.status === 'timed-out')) {
+      // Esta salida no pasa por `will-quit`, y el instalador no continúa con la Barra abierta.
+      try { systemBar?.close(); } catch { /* Se sale de todos modos. */ }
+      updater?.launchOnExit();
+      app.exit(0);
+    } else app.quit();
   });
 });
 app.on('will-quit', () => {
-  // La ventana ya se cerró: aquí está lo último que se escribió, también lo de mientras se detenían los agentes.
-  flushKept();
-  quotaCheckpoint?.close();
   try {
     globalShortcut.unregisterAll();
   } catch {
     /* Ignorar errores al liberar el atajo global en cierre */
   }
   try {
+    // La ventana ya se cerró: aquí está lo último que se escribió, también lo de mientras se detenían los agentes.
+    flushKept();
+    quotaCheckpoint?.close();
     try { detachGlobalErrorHooks?.(); } catch { /* ignore */ }
     try {
       unsubscribeDrainTray?.();
@@ -822,5 +851,8 @@ app.on('will-quit', () => {
     const detail = 'Se canceló la restauración durante el cierre: ' + String(error);
     restore.service.cancelDesktopRestore(detail);
     dialog.showErrorBox('Restauración de continuidad', detail);
+  } finally {
+    // Un error al cerrar otro servicio no deja sin abrir el instalador que la persona pidió.
+    if (!relaunchAfterClose) updater?.launchOnExit();
   }
 });

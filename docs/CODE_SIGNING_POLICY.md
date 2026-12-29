@@ -1,8 +1,8 @@
 # Política de firma de código
 
-[English](CODE_SIGNING_POLICY.en.md) · 28 de diciembre de 2026
+[English](CODE_SIGNING_POLICY.en.md) · 29 de diciembre de 2026
 
-**ARCONTE 1.0.0 no lleva firma digital.** El proyecto solicitará el programa gratuito de SignPath Foundation, que exige una versión ya publicada. Mientras no haya un certificado, Windows mostrará un aviso al abrir el instalador y la huella SHA-256 permite comprobar que el archivo es el que publicamos.
+**ARCONTE 1.0 no lleva firma digital de Windows.** El proyecto solicitará el programa gratuito de SignPath Foundation, que exige una versión ya publicada. Mientras no haya un certificado, Windows mostrará un aviso al abrir el instalador y la huella SHA-256 permite comprobar que el archivo es el que publicamos.
 
 Si la solicitud se aprueba, las versiones siguientes llevarán este crédito:
 
@@ -20,6 +20,12 @@ Si la solicitud se aprueba, las versiones siguientes llevarán este crédito:
 3. Compara el resultado con la huella escrita en la página de esa versión. Si difiere un solo carácter, borra el archivo y [avísanos](../SECURITY.md).
 
 La huella demuestra que tu copia es idéntica a la publicada. No sustituye a una firma, que además identifica a quien la emite.
+
+## Actualizaciones desde la aplicación
+
+Desde la 1.0.1, ARCONTE descarga un aviso de versión firmado con una clave Ed25519 propia del proyecto. Las claves públicas van dentro de la aplicación. ARCONTE comprueba la firma, la fecha de caducidad, el tamaño y la huella SHA-256 del instalador al descargarlo y otra vez justo antes de abrirlo. Si algo no coincide, no lo abre.
+
+Esa firma es distinta de la de Windows: protege la actualización, pero Windows no la reconoce y puede mostrar su aviso o bloquear el instalador. La clave privada está cifrada y fuera del repositorio y de GitHub. Hay otra de reserva por si la principal se pierde ([ADR 0016](adr/0016-actualizacion-desde-la-aplicacion.md)).
 
 ## Qué se firmará
 
