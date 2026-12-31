@@ -54,7 +54,8 @@
  * Same rules as Attach: the window's own thread only, and nothing is taken if it cannot stay loaded.
  *
  * CheckApplications is independent of the UI. It takes a process snapshot, requests only
- * limited query rights for names shipped with ARCONTE and never closes an application.
+ * limited query rights for names shipped with ARCONTE and never closes an application. It waits
+ * up to three seconds for ARCONTE to finish closing before it answers busy or unknown.
  *
  * Build: build.ps1 next to this file (MSVC, x86, Unicode; the kind of plug-in NSIS 3 Unicode loads).
  */
@@ -495,6 +496,9 @@ static const WCHAR *const Images[] = {
 };
 
 enum Inspection { NotRunning, Running, Indeterminate };
+/* An update starts Setup while ARCONTE is still closing its processes. */
+#define CLOSING_WAIT_MS 3000
+#define CLOSING_POLL_MS 100
 #define IMAGE_CAPACITY 32768
 typedef struct {
     WCHAR destination[IMAGE_CAPACITY], previous[IMAGE_CAPACITY], image[IMAGE_CAPACITY];
@@ -519,6 +523,13 @@ static BOOL ImageMatches(const WCHAR *directory, const WCHAR *relative, const WC
         CompareStringOrdinal(image + n, -1, relative, -1, TRUE) == CSTR_EQUAL;
 }
 
+/* A process that ended after the snapshot is not running. Any other refusal stays unknown. */
+static BOOL HasEnded(HANDLE process)
+{
+    DWORD code;
+    return GetExitCodeProcess(process, &code) && code != STILL_ACTIVE;
+}
+
 static enum Inspection InspectEntry(const PROCESSENTRY32W *entry, InspectionPaths *paths)
 {
     size_t i;
@@ -526,12 +537,14 @@ static enum Inspection InspectEntry(const PROCESSENTRY32W *entry, InspectionPath
         const WCHAR *name = wcsrchr(Images[i], L'\\') + 1;
         DWORD length = IMAGE_CAPACITY;
         HANDLE process;
-        BOOL queried;
+        BOOL queried, ended;
         if (CompareStringOrdinal(name, -1, entry->szExeFile, -1, TRUE) != CSTR_EQUAL) continue;
         process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, entry->th32ProcessID);
-        if (!process) return Indeterminate;
+        if (!process) return GetLastError() == ERROR_INVALID_PARAMETER ? NotRunning : Indeterminate;
         queried = QueryFullProcessImageNameW(process, 0, paths->image, &length);
+        ended = !queried && HasEnded(process);
         CloseHandle(process);
+        if (ended) return NotRunning;
         if (!queried || !length || length >= IMAGE_CAPACITY) return Indeterminate;
         if (ImageMatches(paths->destination, Images[i], paths->image) ||
             ImageMatches(paths->previous, Images[i], paths->image)) return Running;
@@ -557,6 +570,18 @@ static enum Inspection InspectApplications(InspectionPaths *paths)
     return result;
 }
 
+static enum Inspection InspectUntilClosed(InspectionPaths *paths)
+{
+    DWORD waited = 0;
+    enum Inspection result = InspectApplications(paths);
+    while (result != NotRunning && waited < CLOSING_WAIT_MS) {
+        Sleep(CLOSING_POLL_MS);
+        waited += CLOSING_POLL_MS;
+        result = InspectApplications(paths);
+    }
+    return result;
+}
+
 /* Reuse the first input slot as the reply. A failure to allocate storage for
    the inspection must never pop a caller's register as a successful result. */
 __declspec(dllexport) void __cdecl CheckApplications(HWND parent, int size, WCHAR *variables, stack_t **top, extra_parameters *extra)
@@ -573,7 +598,7 @@ __declspec(dllexport) void __cdecl CheckApplications(HWND parent, int size, WCHA
         if (paths) {
             if (PrepareDirectory(destination->text, paths->destination) &&
                 (!previous->text[0] || PrepareDirectory(previous->text, paths->previous)))
-                result = InspectApplications(paths);
+                result = InspectUntilClosed(paths);
             HeapFree(GetProcessHeap(), 0, paths);
         }
         destination->next = previous->next;

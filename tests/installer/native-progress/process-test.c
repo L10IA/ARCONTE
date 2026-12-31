@@ -9,7 +9,9 @@
 
 static const WCHAR *testImage;
 static unsigned int opens, checks, failures;
-static BOOL snapshotError, firstError, nextError, openError, imageError;
+static unsigned int slept, closesAfter;
+static DWORD openCode = ERROR_ACCESS_DENIED;
+static BOOL snapshotError, firstError, nextError, openError, imageError, exited;
 
 static HANDLE Snapshot(DWORD flags, DWORD id)
 {
@@ -19,6 +21,7 @@ static HANDLE Snapshot(DWORD flags, DWORD id)
 
 static BOOL First(HANDLE snapshot, PROCESSENTRY32W *entry)
 {
+    if (closesAfter && slept >= closesAfter) { SetLastError(ERROR_NO_MORE_FILES); lstrcpynW(entry->szExeFile, L"otro.exe", MAX_PATH); return TRUE; }
     if (!snapshot || firstError || entry->dwSize != sizeof(*entry)) return FALSE;
     entry->th32ProcessID = GetCurrentProcessId();
     lstrcpynW(entry->szExeFile, wcsrchr(testImage, L'\\') + 1, MAX_PATH);
@@ -36,7 +39,8 @@ static BOOL Next(HANDLE snapshot, PROCESSENTRY32W *entry)
 static HANDLE Open(DWORD rights, BOOL inherit, DWORD id)
 {
     ++opens;
-    if (openError || rights != PROCESS_QUERY_LIMITED_INFORMATION || inherit || id != GetCurrentProcessId()) return NULL;
+    if (openError) { SetLastError(openCode); return NULL; }
+    if (rights != PROCESS_QUERY_LIMITED_INFORMATION || inherit || id != GetCurrentProcessId()) return NULL;
     return OpenProcess(rights, inherit, id);
 }
 
@@ -49,7 +53,18 @@ static BOOL Query(HANDLE process, DWORD flags, WCHAR *path, DWORD *length)
     return TRUE;
 }
 
+static BOOL ExitCode(HANDLE process, DWORD *code)
+{
+    if (!process) return FALSE;
+    *code = exited ? 0 : STILL_ACTIVE;
+    return TRUE;
+}
+
+static void Wait(DWORD milliseconds) { slept += milliseconds; }
+
 #define CreateToolhelp32Snapshot Snapshot
+#define GetExitCodeProcess ExitCode
+#define Sleep Wait
 #define Process32FirstW First
 #define Process32NextW Next
 #define OpenProcess Open
@@ -62,6 +77,7 @@ static void Check(const WCHAR *directory, const WCHAR *previous, const WCHAR *ru
     WCHAR reply[64], sentinel[64];
     testImage = running;
     opens = 0;
+    slept = 0;
     Push(&stack, L"sentinel", 1024);
     Push(&stack, previous, 1024);
     Push(&stack, directory, 1024);
@@ -104,9 +120,28 @@ int main(void)
     nextError = FALSE;
     openError = TRUE;
     Check(dir, L"", exe, L"unknown");
+    if (slept != 3000) ++failures;
+    /* The process ended between the snapshot and the query. */
+    openCode = ERROR_INVALID_PARAMETER;
+    Check(dir, L"", exe, L"clear");
+    if (slept) ++failures;
     openError = FALSE;
     imageError = TRUE;
     Check(dir, L"", exe, L"unknown");
+    exited = TRUE;
+    Check(dir, L"", exe, L"clear");
+    if (slept) ++failures;
+    exited = FALSE;
+    /* ARCONTE finishes closing while Setup waits. */
+    closesAfter = 400;
+    Check(dir, L"", exe, L"clear");
+    if (slept != 400) ++failures;
+    imageError = FALSE;
+    Check(dir, L"", exe, L"clear");
+    if (slept != 400) ++failures;
+    closesAfter = 0;
+    Check(dir, L"", exe, L"busy");
+    if (slept != 3000) ++failures;
     if (!GetProcessHandleCount(GetCurrentProcess(), &after) || after != before) ++failures;
     printf("{\"syntheticInventory\":true,\"checks\":%u,\"failures\":%u}\n", checks, failures);
     return failures ? 1 : 0;
