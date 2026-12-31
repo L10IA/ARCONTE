@@ -2274,7 +2274,6 @@
   "light dark": null,
   "  <link rel=\"stylesheet\" href=\"./styles.css\">": null,
   " no tiene cuota para esta consulta. No se cambió de cliente.": " has no quota for this request. The client wasn't changed.",
-  "Codex cargó instrucciones externas. No se envió tu encargo. Abre «Emparejar Codex» en la cabecera del chat para elegir cuáles usar.": "Codex loaded external instructions. Your brief wasn't sent. Open “Pair Codex” at the top of the chat to choose which ones to use.",
   "Comprueba la sesión y la cuenta activa en ": "Check the session and the active account in ",
   "El modelo elegido no está confirmado. Revisa los modelos disponibles en ": "The chosen model isn't confirmed. Check the available models in ",
   "Se bloqueó el envío porque no se pudo aislar el perfil de ": "Sending was blocked because the profile couldn't be isolated for ",

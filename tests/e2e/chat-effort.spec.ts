@@ -1,3 +1,4 @@
+import { expectProject, expectProjects, pickMode, pickProject } from './helpers/chat-shell.ts';
 import { _electron, expect, test, type ElectronApplication, type Page } from '@playwright/test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -65,7 +66,7 @@ async function scenario(run: (page: Page, state: () => Promise<State>) => Promis
     await page.getByTestId('nav-direct-chat').waitFor();
     await app.evaluate(install);
     await page.getByTestId('nav-direct-chat').click();
-    await expect(page.getByTestId('chat-project').locator('option')).toHaveCount(3);
+    await expectProjects(page, 2);
     await run(page, () => app!.evaluate(() => (globalThis as Fixture).effortTest));
   } finally {
     await app?.close();
@@ -151,16 +152,17 @@ test('Esfuerzo · catálogo de la sesión, persistencia por modelo, cliente y pr
     await expect.poll(async () => (await state()).turns.length).toBe(2);
     expect((await state()).turns[1]).not.toHaveProperty('effort');
     await page.getByTestId('new-free-chat').click();
-    await page.getByTestId('chat-project').selectOption('Atlas');
-    await provider.selectOption('claude');
-    await expect(effort).toHaveValue('');
+    await pickProject(page, 'Atlas', 'direct');
+    await page.getByTestId('chat-provider').selectOption('claude');
+    await expect(page.getByTestId('chat-effort')).toBeEnabled();
+    await expect(page.getByTestId('chat-effort')).toHaveValue('');
   });
 });
 
 test('Esfuerzo · reintento nativo, separación entre proyectos y reparto por agente', async () => {
   await scenario(async (page, state) => {
     const id = (key: string) => page.getByTestId(key);
-    await id('chat-project').selectOption('Atlas');
+    await pickProject(page, 'Atlas', 'direct');
     await id('chat-effort').selectOption('high');
     await id('chat-prompt').fill('Explica el objetivo');
     for (const level of ['high', 'high', 'low']) {
@@ -174,14 +176,14 @@ test('Esfuerzo · reintento nativo, separación entre proyectos y reparto por ag
     expect(native[0]!.dispatchId).toBeTruthy();
     expect(native[0]!.dispatchId).toBe(native[1]!.dispatchId);
     expect(native[1]!.dispatchId).not.toBe(native[2]!.dispatchId);
-    await id('chat-project').selectOption('Oeste');
+    await pickProject(page, 'Oeste', 'direct');
     await expect(id('chat-effort')).toHaveValue('');
-    await id('chat-project').selectOption('Atlas');
+    await pickProject(page, 'Atlas', 'direct');
     await expect(id('chat-effort')).toHaveValue('low');
     await expect(id('chat-prompt')).toHaveValue('Explica el objetivo');
     await id('chat-provider').selectOption('opencode');
     await expect(id('chat-effort')).toHaveCount(0);
-    await id('chat-mode-mentions').click();
+    await pickMode(page, 'mentions');
     await page.locator('.cw-sources summary').filter({ hasText: 'Modelos' }).click();
     await expect(id('work-effort-codex')).toHaveValue('low');
     await id('work-effort-claude').selectOption('high');
@@ -190,14 +192,14 @@ test('Esfuerzo · reintento nativo, separación entre proyectos y reparto por ag
     await expect.poll(async () => (await state()).work.length).toBe(1);
     expect((await state()).work[0]).toMatchObject({ mode: 'mentions', projectId: 'Atlas',
       efforts: { codex: 'low', 'claude-code': 'high' } });
-    await id('chat-mode-auto').click();
+    await pickMode(page, 'auto');
     await page.getByLabel('Coordinador', { exact: true }).selectOption('claude-code');
     await id('work-prompt').fill('Organiza dos tareas');
     await id('work-prepare').click();
     await expect.poll(async () => (await state()).work.length).toBe(2);
     expect((await state()).work[1]).toMatchObject({ mode: 'auto', agent: 'claude-code',
       efforts: { codex: 'low', 'claude-code': 'high' } });
-    await id('chat-mode-individual').click();
+    await pickMode(page, 'individual');
     await page.getByRole('combobox', { name: 'Agente', exact: true }).selectOption('codex');
     await id('work-prompt').fill('Prepara una propuesta');
     await id('work-prepare').click();
@@ -243,7 +245,7 @@ test('Chat · @all identifica a cada participante y mantiene disponible la respu
 
 test('Chat de proyecto · menú, ayuda y paso a grupo sin entregar datos al cliente',async()=>{
   await scenario(async(page,state)=>{
-    await page.getByTestId('chat-project').selectOption('Atlas');
+    await pickProject(page, 'Atlas', 'direct');
     const field=page.getByTestId('chat-prompt');
     await field.fill('/ayuda');
     await expect(page.getByTestId('chat-command-ayuda')).toBeVisible();
@@ -252,7 +254,7 @@ test('Chat de proyecto · menú, ayuda y paso a grupo sin entregar datos al clie
     await field.fill('@all Revisad esta idea.');
     await page.getByRole('button',{name:'Preparar grupo'}).click();
     await expect(page.getByTestId('inbox-prompt')).toHaveValue('@all Revisad esta idea.');
-    await expect(page.getByTestId('chat-project')).toHaveValue('Atlas');
+    await expectProject(page, 'Atlas');
     await expect(page.getByTestId('inbox-send')).toBeDisabled();
     expect((await state()).native).toEqual([]);
     expect((await state()).turns).toEqual([]);

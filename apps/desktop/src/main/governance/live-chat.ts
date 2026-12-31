@@ -1,11 +1,13 @@
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { app, ipcMain, powerSaveBlocker } from 'electron';
+import { signInClient } from '../../../../../packages/agents/src/client-sign-in.ts';
 import { inspectLiveAcp, openLiveAcp } from '../../../../../packages/agents/src/live-acp.ts';
+import { connectCodex } from '../../../../../packages/agents/src/codex-app-server.ts';
 import { LiveAgentError } from '../../../../../packages/agents/src/live-agent.ts';
 import { inspectLiveClaude, openLiveClaude } from '../../../../../packages/agents/src/live-claude.ts';
 import { inspectLiveCodex, openLiveCodex } from '../../../../../packages/agents/src/live-codex.ts';
-import { maxAgents, type LiveChatApi, type LiveSessionChange } from '../../../../../packages/contracts/src/live-chat.ts';
+import { maxAgents, type LiveChatApi, type LiveProvider, type LiveSessionChange } from '../../../../../packages/contracts/src/live-chat.ts';
 import { LiveChatService, type LiveChatServiceOptions, type LiveConsent, type LiveDesignAccess, type LiveProject } from '../../../../../packages/core/src/live-chat-service.ts';
 import { LiveCopiesError } from '../../../../../packages/core/src/live-copies.ts';
 import { LiveSessionError } from '../../../../../packages/core/src/live-session.ts';
@@ -15,6 +17,7 @@ import { resolveActiveExtensionSet } from '../../../../../packages/core/src/loca
 import { resolveAgyExecutable, resolveCodexExecutable, validateNativeExecutable } from '../../../../../packages/core/src/security-primitives.ts';
 import { desktopChannels } from '../../desktop-api.ts';
 import { resolveCliExecutable } from '../cli-agent-project.ts';
+import { faultMessage } from '../../../../../packages/contracts/src/fault.ts';
 import { DesignError } from '../lienzo-11/live.ts';
 import { handleDesktopIpc } from '../quota-checkpoint-admission.ts';
 import { electronSecretCipher } from './api-workers.ts';
@@ -30,6 +33,7 @@ function describe({ kind, project, agents, check }: LiveConsent) {
   if (kind === 'check') {
     return {
       modelRows, rows: [...rows, ['Orden', check!] as [string, string]], title: '¿Ejecutar esta comprobación en cada unión?', action: 'Usar esta comprobación',
+      remember: 'Siempre: no se volverá a preguntar por esta orden en este proyecto. Puedes retirarlo en los permisos del chat.',
       note: 'Se ejecutará sola en la copia de cada agente antes de unir su trabajo a tu carpeta.',
       content: 'La orden corre con tu usuario de Windows y puede ejecutar lo que los agentes hayan escrito en su copia. Si falla por un cambio suyo, ese trabajo no se une hasta que el agente lo corrija.',
     };
@@ -50,6 +54,8 @@ function describe({ kind, project, agents, check }: LiveConsent) {
   ];
   return {
     modelRows, rows, title: kind === 'start' ? '¿Empezar a trabajar con estos agentes?' : '¿Añadir este agente a la conversación?', action: kind === 'start' ? 'Empezar' : 'Añadir',
+    remember: 'Siempre: no se volverá a preguntar en este proyecto con estas cuentas y esta comprobación. Puedes retirarlo en los permisos del chat.' +
+      [...new Set(agents.filter(({ account }) => !account).map(({ client }) => client))].map(client => ` Con ${client} vale para la sesión que tengas iniciada en cada momento.`).join(''),
     note: 'Cada agente trabaja en su propia copia del proyecto, con la sesión de su cliente, y consume tu cuota.',
     content: [
       'Sin volver a preguntarte, cada agente podrá:', ...alone.map(line => '• ' + line), '',
@@ -70,14 +76,27 @@ function clients(host: ChatHost): LiveChatServiceOptions['clients'] {
     try { return host.pairing?.bind(); }
     catch { throw new LiveAgentError('account', 'Abre «Emparejar Codex» y revisa la selección y la conexión.'); }
   };
+  /** Con ARCONTE emparejado, se conecta su sesión y no la que la persona usa fuera. */
+  const pairedLogin = () => {
+    try { if (!host.pairing?.bind()) return undefined; } catch { /* Emparejado, pero sin cuenta o con la selección por revisar. */ }
+    try { return host.pairing!.prepareLogin(); }
+    catch { throw new LiveAgentError('account', 'Abre «Emparejar Codex» y revisa la selección y la conexión.'); }
+  };
+  const signIn = (provider: LiveProvider) => (executable: string, cwd: string, signal: AbortSignal) => signInClient({ provider, executable, cwd, signal });
   return {
     'claude-code': {
       name: 'Claude Code', executable: () => resolveCliExecutable('claude'),
       inspect: executable => inspectLiveClaude({ executable, clientVersion }), open: options => openLiveClaude({ ...options, clientVersion }),
+      signIn: signIn('claude-code'),
     },
     codex: {
       name: 'Codex', executable: () => resolveCodexExecutable({ homeDir: app.getPath('home'), requireExisting: true, ...fallback() }),
       inspect: executable => { const pairing = paired(); return inspectLiveCodex({ executable, clientVersion, ...(pairing && { home: pairing.home }) }); },
+      signIn: async (executable, cwd, signal) => {
+        const login = pairedLogin();
+        if (!login) return signInClient({ provider: 'codex', executable, cwd, signal });
+        login.complete(await connectCodex(executable, login.home, clientVersion, signal, login.verify));
+      },
       open: options => {
         const pairing = paired();
         return openLiveCodex({ ...options, clientVersion, ...(pairing && { home: pairing.home, instructions: [options.instructions, pairing.text].filter(Boolean).join('\n\n') }) });
@@ -86,12 +105,14 @@ function clients(host: ChatHost): LiveChatServiceOptions['clients'] {
     antigravity: {
       name: 'Antigravity', executable: () => resolveAgyExecutable(fallback()),
       inspect: executable => inspectLiveAcp('antigravity', { executable, clientVersion }), open: options => openLiveAcp('antigravity', { ...options, clientVersion }),
+      signIn: signIn('antigravity'),
     },
     opencode: {
       // Quien solo tiene la aplicación de escritorio también tiene su cliente, fuera del PATH.
       name: 'OpenCode', executable: () => resolveCliExecutable('opencode') ??
         validateNativeExecutable(join(process.env.LOCALAPPDATA ?? '', 'Programs', 'ai.opencode.desktop', 'opencode-cli.exe'), 'opencode-cli.exe'),
       inspect: executable => inspectLiveAcp('opencode', { executable, clientVersion }), open: options => openLiveAcp('opencode', { ...options, clientVersion }),
+      signIn: signIn('opencode'),
     },
   };
 }
@@ -120,9 +141,9 @@ const agent: Test = value => { const { provider, model, effort, ...rest } = Obje
 
 /** Lo que admite cada operación, en el orden en que lo pide la página. */
 const shapes: Record<Exclude<keyof LiveChatApi, 'onChange'>, Test[]> = {
-  setup: [id], client: [id], skills: [id], list: [id],
+  setup: [id], client: [id], signIn: [id], cancelSignIn: [], recent: [], remembered: [id], forget: [id], skills: [id], list: [id],
   start: [value => { const { projectId, agents, check, ...rest } = checkedIpcRecord(value, ['projectId', 'agents', 'check']); return id(projectId) && list(agent, maxAgents)(agents) && or(words(1000), null)(check) && !Object.keys(rest).length; }],
-  open: [id], remove: [id], send: [id, words(200_000), list(id, maxAgents), or(flag, undefined)], stop: [id, id], answer: [id, Number.isSafeInteger, oneOf('once', 'session', 'deny')],
+  open: [id], remove: [id], send: [id, words(200_000), list(id, maxAgents), or(flag, undefined)], stop: [id, id], answer: [id, Number.isSafeInteger, oneOf('once', 'session', 'always', 'deny')],
   addAgent: [id, agent], configure: [id, id, words(200), or(id, undefined)], removeAgent: [id, id], setCheck: [id, or(words(1000), null)],
   join: [id, id, flag], retry: [id, id], discard: [id, id], clash: [id, id], settle: [id, id, words(1000), oneOf('folder', 'agent')],
   undo: [id, list(id, 2000)], undoDesign: [id, Number.isSafeInteger], joinPatch: [id, id, words(1000)], pendingPatch: [id, id, words(1000)],
@@ -133,6 +154,11 @@ function operations(service: LiveChatService): Omit<LiveChatApi, 'onChange'> {
   return {
     setup: project => service.setup(project),
     client: provider => service.client(provider),
+    signIn: provider => service.signIn(provider),
+    cancelSignIn: async () => service.cancelSignIn(),
+    recent: () => service.recent(),
+    remembered: async project => service.remembered(project),
+    forget: async permit => service.forget(permit),
     skills: project => service.skills(project),
     list: project => service.list(project),
     start: input => service.start(input),
@@ -177,6 +203,8 @@ function keepAwake(advancing: () => boolean) {
 
 export function registerLiveChat(host: ChatHost, changed: (change: LiveSessionChange) => void, design: LiveDesignAccess) {
   const awake = keepAwake(() => service.advancing);
+  const record = ({ agents }: LiveConsent, view: ReturnType<typeof describe>, allowed: boolean) => host.policy.recordChatAction(agents.map(item => item.provider).join('+') || 'arconte', 'chat en vivo',
+    createHash('sha256').update(JSON.stringify([view.rows, view.content])).digest('hex'), allowed);
   const service = new LiveChatService({
     root: join(host.dataRoot, 'vivo'), cipher: electronSecretCipher, clients: clients(host), design, skills: skillsOf(host.dataRoot),
     changed(change) { awake(); changed(change); },
@@ -184,12 +212,15 @@ export function registerLiveChat(host: ChatHost, changed: (change: LiveSessionCh
       try { return host.project(projectId); }
       catch { throw new LiveSessionError('No se encontró la carpeta de este proyecto. Vuelve a añadirlo en Proyectos.'); }
     },
+    repeated(request) {
+      chatAdmission(host)();
+      record(request, describe(request), true);
+    },
     async consent(request) {
       const admitted = chatAdmission(host), parent = host.parent()!, view = describe(request);
       const approved = await reviewLiveChat(parent, request.agents[0]?.provider ?? 'arconte', view, new AbortController().signal);
       admitted();
-      host.policy.recordChatAction(request.agents.map(item => item.provider).join('+') || 'arconte', 'chat en vivo',
-        createHash('sha256').update(JSON.stringify([view.rows, view.content])).digest('hex'), approved);
+      record(request, view, approved !== false);
       return approved;
     },
   });
@@ -201,7 +232,7 @@ export function registerLiveChat(host: ChatHost, changed: (change: LiveSessionCh
       if (!shape || args.length > shape.length || !shape.every((test, i) => test(args[i]))) throw new LiveSessionError('Operación no válida en el chat en vivo.');
       return await calls[method as string]!(...args);
     } catch (error) {
-      throw sanitizeIpcError(error, 'No se pudo completar la operación del chat en vivo.', { preserveErrorClasses: [LiveSessionError, LiveCopiesError, LiveAgentError, DesignError] });
+      throw sanitizeIpcError(error, faultMessage(error, 'No se pudo completar la operación del chat en vivo.'), { preserveErrorClasses: [LiveSessionError, LiveCopiesError, LiveAgentError, DesignError] });
     }
   });
   return service;

@@ -57,6 +57,8 @@ test('bienvenida y Organización comparten la revisión y la biblioteca conserva
     await welcomeSkills.click();
     const review = page.getByRole('dialog', { name: 'Importar skills', exact: true });
     await expect(review.getByRole('checkbox', { name: 'Importar ' + skillName })).toBeChecked();
+    // Si Codex está instalado, al arrancar deja las suyas en esa carpeta. No se marcan solas.
+    await expect(review.getByRole('checkbox', { name: /^Importar /, checked: true })).toHaveCount(1);
     await review.getByRole('button', { name: 'Ver instrucciones de ' + skillName }).click();
     const preview = page.getByRole('dialog', { name: 'Instrucciones', exact: true });
     await expect(preview.getByLabel('Contenido de las instrucciones')).toContainText('Resume los acuerdos');

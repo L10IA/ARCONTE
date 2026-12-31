@@ -88,6 +88,14 @@ export function registerAcpWorkspace(dataRoot: string, assertSender: (event: Ipc
         archiveInOrganization(projectId, true, 'El proyecto se quitó de Proyectos, pero sigue en Organización. Puedes archivarlo desde ahí.');
         return;
       }
+      case 'records': return current().records();
+      case 'restoreProject': {
+        const projectId = string(args[0]);
+        current().restoreProject(projectId);
+        archiveInOrganization(projectId, false, 'El proyecto volvió a Proyectos, pero sigue archivado en Organización. Restáuralo desde ahí.');
+        return;
+      }
+      case 'renameProject': return current().renameProject(string(args[0]), string(args[1], 100));
       case 'connect': return current().connect(string(args[0]));
       case 'configure': return current().configure(string(args[0]), string(args[1]), string(args[2]));
       case 'createTask': return current().createTask(string(args[0]), string(args[1], 180));

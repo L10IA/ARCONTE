@@ -1,6 +1,17 @@
 # 7. Adaptar herramientas externas en FORJA
 
-Abre **FORJA** y elige **Adaptar una herramienta**. Puedes empezar con la idea de cualquier herramienta que quieras usar en local. La ruta depende de lo que ya tengas.
+## Crear una herramienta para el chat
+
+1. Abre **FORJA** y escribe en **¿Qué herramienta necesitas?** lo que quieres conseguir. Si ya tienes algo parecido, aparece debajo.
+2. Elige el proyecto y pulsa **Crearla con un agente**. Revisa lo que se enviará, pide el borrador y aplica los cambios que te sirvan. Con **Escribirla yo** la redactas a mano, sin agente.
+3. Corrige el nombre, para qué sirve y las instrucciones. Pulsa **Revisar e instalar**: un agente revisa el texto con tu permiso y tú confirmas la instalación.
+4. Pulsa **Usar en el chat**. El comando queda escrito en el chat del proyecto y tú decides cuándo enviarlo.
+
+También puedes escribir `/forja` en el chat. Todo lo que sigue en esta guía está en **Avanzado**, en la misma pantalla.
+
+## Adaptar una herramienta externa
+
+En **Avanzado**, elige **Adaptar una herramienta**. Puedes empezar con la idea de cualquier herramienta que quieras usar en local. La ruta depende de lo que ya tengas.
 
 | ¿Qué tienes? | ¿Por dónde empiezas? | ¿Qué obtienes? |
 | --- | --- | --- |
@@ -11,16 +22,16 @@ Abre **FORJA** y elige **Adaptar una herramienta**. Puedes empezar con la idea d
 
 ## Encontrar, incorporar y probar herramientas en el taller
 
-FORJA se abre en el **Taller de capacidades**. En **Qué necesitas**, describe una tarea o pega la dirección pública de un servidor MCP. Debajo tienes cuatro espacios.
+En **¿Qué herramienta necesitas?**, describe una tarea o pega la dirección pública de un servidor MCP. En **Avanzado** tienes cuatro espacios.
 
 | Espacio | Para qué sirve |
 | --- | --- |
 | **Para ti** | Atajos para **Incorporar una herramienta**, **Trabajar con PDF** y **Optimizar una imagen**. |
-| **Captar** | Busca en tu biblioteca lo que describiste. Si nada coincide, elige un origen: **Importar skills**, **Importar plugins** o **Conectar servidor HTTPS**. |
+| **Captar** | Trae una herramienta de fuera. Elige un origen: **Importar skills**, **Importar plugins** o **Conectar servidor HTTPS**. |
 | **Biblioteca** | Reúne las herramientas incluidas en FORJA, los MCP locales y remotos, los plugins y las skills. Busca por nombre o función, filtra por tipo y usa **Abrir herramienta**, **Administrar** o **Gestionar servidor**. |
 | **Consolas** | Prueba una herramienta con **Abrir consola**. El resultado se queda en esa vista y no pasa al chat. |
 
-La búsqueda de **Captar** solo consulta tu biblioteca. Para conectar un servidor, pega una dirección MCP pública con HTTPS, sin claves ni parámetros, revisa el destino y elige **Preparar conexión MCP**. Antes de ese paso no se envía nada.
+El cuadro de arriba solo busca en tu biblioteca. Para conectar un servidor, pega una dirección MCP pública con HTTPS, sin claves ni parámetros, revisa el destino y elige **Preparar conexión MCP**. Antes de ese paso no se envía nada.
 
 Un agente puede revisar el contenido de terceros con tu permiso. La revisión puede consumir cuota. En un catálogo remoto no comprueba el código del servidor. Solo tú confirmas la instalación en ARCONTE.
 

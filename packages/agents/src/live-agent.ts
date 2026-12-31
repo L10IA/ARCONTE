@@ -15,7 +15,7 @@ export type LiveAgentEvent =
   /** Mensaje terminado. Sustituye a los trozos anteriores. */
   | { type: 'message'; text: string }
   | { type: 'activity'; id: string; action: LiveAction; title: string; state: 'running' | 'done' | 'failed' }
-  | { type: 'permission'; id: string; action: LiveAction; title: string; detail: string }
+  | { type: 'permission'; id: string; action: LiveAction; title: string; detail: string; /** Una orden que pide la red. */ network?: true }
   /** El cliente retiró la pregunta, por ejemplo al interrumpir. */
   | { type: 'permission-closed'; id: string }
   /** Lo gastado desde el aviso anterior. */

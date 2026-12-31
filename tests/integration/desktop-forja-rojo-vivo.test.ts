@@ -37,7 +37,8 @@ test('navegación FORJA anuncia el conteo, adapta badge móvil y respeta movimie
 
   const ws = read('forge-workspace.tsx');
   assert.match(ws, /<ForgeSuggestionsSection/);
-  assert.match(ws, /setIsolatedProjectId\(projectId\);\s*setWorkbenchTab\('external'\);/);
+  // «Crear en FORJA» elige el proyecto y lleva la propuesta al cuadro de arriba.
+  assert.match(ws, /onCreate=\{\(projectId, need\) => \{[\s\S]*?setIsolatedProjectId\(projectId\);\s*setAsk\(\{ seq: Date\.now\(\), text: need \}\);/);
 });
 
 test('servicio, handler, alcance multiproyecto y tarjetas SSR con reglas silenciadas y reintento', async () => {

@@ -28,6 +28,8 @@ interface ReviewPage {
   bar?: boolean;
   theme?: 'light'|'dark';
   remember?: string;
+  /** Sin el botón de «esta sesión»: aprobar una vez ya vale para la conversación entera. */
+  onceOrAlways?: boolean;
   kind: ChatReview['kind'] | 'delegation';
   title: string;
   action: string;
@@ -229,7 +231,7 @@ function interact(info: ReturnType<typeof displayData>): Promise<Selection> {
     deny.addEventListener('click', () => resolve(false));
     document.addEventListener('keydown', event => { if (event.key === 'Escape') resolve(false); });
     if ((info.kind === 'send' || info.kind === 'delegation') && info.remember) {
-      if (info.kind === 'delegation') {
+      if (info.kind === 'delegation' && !info.onceOrAlways) {
         const session = el('session') as HTMLButtonElement;
         session.addEventListener('click', event => {
           if (event.isTrusted && document.hasFocus() && !document.hidden && !session.disabled) resolve('session');
@@ -400,10 +402,11 @@ export async function reviewBarDelegation(parent: electron.BrowserWindow, agent:
 }
 
 /** El chat en vivo se aprueba entero antes de que un agente vea el proyecto. */
-export async function reviewLiveChat(parent: electron.BrowserWindow, agent: string, view: Pick<ReviewPage, 'title' | 'action' | 'note' | 'rows' | 'content' | 'modelRows'>,
-  signal: AbortSignal): Promise<boolean> {
+export async function reviewLiveChat(parent: electron.BrowserWindow, agent: string, view: Pick<ReviewPage, 'title' | 'action' | 'note' | 'rows' | 'content' | 'modelRows' | 'remember'>,
+  signal: AbortSignal): Promise<boolean | 'always'> {
   if (!readable(view.rows) || !view.content.isWellFormed()) return false;
-  return await queueReview(parent, agent, { ...view, kind: 'delegation', label: 'Qué apruebas' }, signal) === true && !signal.aborted;
+  const answer = await queueReview(parent, agent, { ...view, kind: 'delegation', label: 'Qué apruebas', onceOrAlways: true }, signal);
+  return !signal.aborted && answer !== 'session' && answer;
 }
 
 async function queueReview(parent: electron.BrowserWindow, agent: string, info: ReviewPage, signal: AbortSignal): Promise<Selection> {

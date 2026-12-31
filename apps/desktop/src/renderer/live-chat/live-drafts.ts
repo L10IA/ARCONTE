@@ -26,5 +26,11 @@ export const liveTeams = keptRecord<LiveNewAgent[]>('live-team', {
 export type LiveLayout = 'columns' | 'thread';
 export const liveLayout = keptRecord<LiveLayout>('live-layout', { read: oneOf<LiveLayout>(['columns', 'thread']), keep: value => value });
 
+/** Añade un texto a lo que haya escrito en el chat de ese proyecto, sin enviarlo. */
+export function writeLive(projectId: string, text: string) {
+  const key = liveOpen.get()[projectId] || newDraft(projectId);
+  if (text) liveDrafts.set(all => ({ ...all, [key]: [all[key], text].filter(Boolean).join('\n\n') }));
+}
+
 /** Hay algo escrito sin enviar en el chat en vivo de este proyecto. */
 export const unsentLive = (projectId: string) => !!liveDrafts.get()[liveOpen.get()[projectId] || newDraft(projectId)]?.trim();

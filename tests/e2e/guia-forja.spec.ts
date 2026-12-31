@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { _electron, expect, test, type ElectronApplication } from '@playwright/test';
+import { openForge } from './helpers/routes.ts';
 
 test('Guía de FORJA separa el ejemplo de la ficha, valida el avance y conserva las otras pestañas', async ({}, info) => {
   test.setTimeout(90_000);
@@ -27,7 +28,7 @@ test('Guía de FORJA separa el ejemplo de la ficha, valida el avance y conserva 
       audit: (await window.arconte.forge.getSnapshot()).auditLog,
     }));
     const initial = await state();
-    await nav.click();
+    await openForge(page);
     const guide = page.getByTestId('guide-forge');
     const action = guide.getByTestId('guide-action');
     const next = guide.getByTestId('guide-next');
@@ -117,7 +118,7 @@ test('Guía de FORJA separa el ejemplo de la ficha, valida el avance y conserva 
 
     // Se persiste únicamente el avance. Al reiniciar falta la ficha temporal.
     await page.reload();
-    await nav.click();
+    await openForge(page);
     await guide.getByTestId('guide-resume').click();
     await expect(guide.getByRole('heading')).toHaveText('Elige una ficha de adaptación');
     await expect(next).toBeDisabled();

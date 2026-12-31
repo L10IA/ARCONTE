@@ -1,0 +1,8 @@
+.first-steps { border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; background: var(--surface); }
+.first-steps h2 { font-size: 1.05rem; margin: 0; }
+.first-steps ol { display: grid; gap: 16px; margin: 14px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.first-steps li:not(.first-steps ul li) { counter-increment: step; position: relative; padding-inline-start: 36px; }
+.first-steps ol > li::before { content: counter(step); position: absolute; inset-inline-start: 0; display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--border); border-radius: 50%; font-size: .82rem; }
+.first-steps ol > li[data-done]::before { content: "✓"; border-color: var(--accent); color: var(--accent); }
+.first-steps h3 { font-size: .95rem; margin: 0 0 2px; }
+.first-steps p { margin: 0 0 8px; color: var(--muted); }

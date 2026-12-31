@@ -1,6 +1,6 @@
 # 2. Crear y organizar un proyecto
 
-Para empezar a trabajar con una carpeta basta con abrir **Chat directo**, pedir «Crea un proyecto llamado Tienda» y confirmar la carpeta y el nombre. Puedes dejar la organización para más adelante.
+Para empezar a trabajar con una carpeta basta con abrir el **chat**, pulsar **Añadir un proyecto** en el selector de proyecto y confirmar la carpeta y el nombre. En **Ordenar proyectos** puedes ocultar varios a la vez, recuperarlos, renombrarlos y fijar los que más usas. Ocultar no borra nada. Puedes dejar la organización para más adelante.
 
 ## Encontrar tu proyecto
 

@@ -14,7 +14,7 @@ import {
   type ContextMemorySourceInput, type ReassignContextConversation, type ContextMemoryDecisionHistory,
 } from '../../contracts/src/context-memory.ts';
 import { assertPlainDirectory, assertPlainFile, maxProjectStateBytes, readAcpWorkspaceSources, readRemovedProjectRoots } from '../../storage/src/acp-workspace-store.ts';
-import { isAutomaticProjectFolder, systemFolders } from './automatic-project-folders.ts';
+import { isAutomaticProjectFolder, isPersonalFolder, projectFolderOf, systemFolders } from './automatic-project-folders.ts';
 import {
   StoreCorruptQuarantinedError,
   StoreDecryptionError,
@@ -1341,15 +1341,19 @@ export class ContextMemoryService {
         : conversation.projectSlug ? [projectHints.get(conversation.projectSlug.toLowerCase())] : [];
       return locations.filter(isLocalAbsolutePath).map(path => [normalizeMemoryPath(path), path] as const);
     }));
+    const registered = new Set(this.knownProjects().map(project => normalizeMemoryPath(project.root)));
     const excluded = [...this.options.excludedProjectFolders ?? systemFolders(),
       ...readRemovedProjectRoots(this.dataRoot, { cipher: this.options.cipher })];
-    const discoveredProjectRoots: string[] = [];
+    const discovered = new Map<string, string>();
     let omittedProjectFolders = 0;
     for (const path of found.values()) {
-      if (isAutomaticProjectFolder(path, excluded)) discoveredProjectRoots.push(path);
-      else if (existsSync(path)) omittedProjectFolders++;
+      // Una carpeta que ya no existe no se puede añadir: proponerla solo llevaba a un error.
+      if (!existsSync(path)) continue;
+      const folder = isAutomaticProjectFolder(path, excluded) && !isPersonalFolder(path) ? projectFolderOf(path) : undefined;
+      if (!folder) omittedProjectFolders++;
+      else if (!registered.has(normalizeMemoryPath(folder))) discovered.set(normalizeMemoryPath(folder), folder);
     }
-    return { discoveredProjectRoots, omittedProjectFolders };
+    return { discoveredProjectRoots: [...discovered.values()], omittedProjectFolders };
   }
   /** Contract name for `importSources`. */
   importIncremental(input?: ContextMemoryImportInput): ContextMemoryImportResult { return this.importSources(input); }

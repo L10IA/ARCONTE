@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { _electron, expect, test } from '@playwright/test';
 import { signedForgeFixture } from '../fixtures/forge-signature.ts';
 import { isolatedPackageEvidence } from '../../packages/core/src/forge-independent-verifier.ts';
+import { openForge } from './helpers/routes.ts';
 
 test('el proyecto permite revisar el origen de la capacidad externa y bloquea la activación sin QA', async () => {
   const root = await mkdtemp(join(tmpdir(), 'arconte-forja-externa-'));
@@ -22,7 +23,7 @@ test('el proyecto permite revisar el origen de la capacidad externa y bloquea la
     await page.getByLabel('Nombre del proyecto').fill('Proyecto de capacidad externa');
     await page.getByLabel('Carpeta del proyecto', { exact: true }).fill(project);
     await page.getByRole('button', { name: 'Guardar proyecto' }).click();
-    await page.getByTestId('nav-forge').click();
+    await openForge(page);
     await page.getByLabel('Proyecto de FORJA').selectOption({ label: 'Proyecto de capacidad externa' });
     // Ola UI-4: la capacidad externa es una herramienta propia de FORJA.
     await page.getByTestId('tab-forge-external').click();

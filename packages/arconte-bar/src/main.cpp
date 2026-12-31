@@ -454,7 +454,7 @@ void App::layout() {
     slot(OpenArconte, brand ? 122 : 42, brand ? L"ARCONTE" : L"", L"Abrir ARCONTE");
     x += 10;
     if (desktopOnline) {
-        slot(DesktopChat, labels ? 88 : 40, labels ? L"Chat" : L"", L"Chat directo");
+        slot(DesktopChat, labels ? 88 : 40, labels ? L"Chat" : L"", L"Chat");
         slot(DesktopLienzo, labels ? 98 : 40, labels ? L"LIENZO" : L"", L"Abrir LIENZO");
         slot(DesktopForge, labels ? 90 : 40, labels ? L"FORJA" : L"", L"Abrir FORJA");
         x += 10;

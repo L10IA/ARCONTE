@@ -27,6 +27,7 @@ import { TaskService } from '../../../../packages/core/src/task-service.ts';
 import { DurableProjectDispatch } from '../../../../packages/core/src/durable-project-dispatch.ts';
 import { PolicyBrokerService } from '../../../../packages/core/src/policy-broker-service.ts';
 import { markDefaultDataRoot } from '../../../../packages/storage/src/data-ownership.ts';
+import type { LiveProvider } from '../../../../packages/contracts/src/live-chat.ts';
 import type { CapabilityInspection } from '../../../../packages/contracts/src/capability.ts';
 import type { GlobalShortcutStatus } from '../../../../packages/contracts/src/diagnostics-portable.ts';
 import type { UpdateTaskInput } from '../../../../packages/contracts/src/task.ts';
@@ -87,6 +88,8 @@ let tasks: TaskService | undefined;
 // Set when the application could not start: from then on it ends with 1,
 // and closing the window that says why must not end it with 0 first.
 let startupFailed = false;
+/** La persona cerró la ventana: si aún cargaba, no es un arranque fallido. */
+let windowClosing = false;
 let acp: ReturnType<typeof registerAcpWorkspace> | undefined;
 let codex: ReturnType<typeof registerCodexProjects> | undefined;
 let cliAgent: ReturnType<typeof registerCliAgentProjects> | undefined;
@@ -159,102 +162,30 @@ function assertLocalSender(event: IpcMainInvokeEvent): void {
   restore?.assertAccepting();
 }
 
-function hasAnyExistingFile(paths: string[]): boolean {
-  return paths.some(candidate => {
-    try {
-      return isLocalAbsolutePath(candidate) && existsSync(candidate);
-    } catch {
-      return false;
-    }
-  });
-}
-
-function inspectTools(probeAuth = false): CapabilityInspection[] {
+/** Los clientes de este equipo. Con `probe`, cada uno dice si puede contestar: encontrar sus archivos no lo demuestra. */
+async function inspectTools(probe = false): Promise<CapabilityInspection[]> {
   const pathDirs = executablePathDirectories(process.env.PATH ?? '');
   const user = app.getPath('home');
   const appData = process.env.APPDATA ?? app.getPath('appData');
-  const localAppData = process.env.LOCALAPPDATA ?? '';
-  const claudeConfigDir = process.env.CLAUDE_CONFIG_DIR?.trim();
-  const codexHome = process.env.CODEX_HOME?.trim();
-  return [
+  const tools: { id: string; provider?: LiveProvider; names?: string[]; dirs?: string[]; detected?: boolean }[] = [
+    { id: 'Codex', provider: 'codex', detected: !!resolveCodexExecutable({ homeDir: user, requireExisting: true }) },
+    { id: 'Claude Code', provider: 'claude-code', names: ['claude.exe'], dirs: [join(user, '.local', 'bin')] },
     {
-      id: 'Codex',
-      names: [],
-      dirs: [],
-      detected: !!resolveCodexExecutable({ homeDir: user, requireExisting: true }),
-      authHints: [
-        ...(codexHome ? [join(codexHome, 'auth.json'), join(codexHome, 'config.toml')] : []),
-        join(user, '.codex', 'auth.json'),
-        join(user, '.codex', 'config.toml'),
-      ],
-    },
-    {
-      id: 'Claude Code',
-      names: ['claude.exe'],
-      dirs: [join(user, '.local', 'bin')],
-      authHints: [
-        ...(claudeConfigDir ? [join(claudeConfigDir, '.credentials.json'), join(claudeConfigDir, 'settings.json')] : []),
-        join(user, '.claude', '.credentials.json'),
-        join(user, '.claude.json'),
-      ],
-    },
-    {
-      id: 'OpenCode (Kimi / DeepSeek)',
-      names: ['opencode.exe', 'opencode.cmd'],
+      id: 'OpenCode (Kimi / DeepSeek)', provider: 'opencode', names: ['opencode.exe', 'opencode.cmd'],
       dirs: isLocalAbsolutePath(appData) ? [join(appData, 'npm', 'node_modules', '@opencode', 'cli', 'bin'), join(appData, 'npm')] : [],
-      authHints: [
-        join(user, '.local', 'share', 'opencode', 'auth.json'),
-        join(user, '.config', 'opencode', 'config.json'),
-        ...(isLocalAbsolutePath(appData) ? [join(appData, 'opencode', 'auth.json')] : []),
-      ],
     },
-    {
-      id: 'Gemini CLI',
-      names: ['gemini.cmd', 'gemini.exe'],
-      dirs: [],
-      authHints: [
-        join(user, '.gemini', 'oauth_creds.json'),
-        join(user, '.gemini', 'settings.json'),
-      ],
-    },
-    {
-      id: 'Antigravity CLI',
-      names: [],
-      dirs: [],
-      detected: !!resolveAgyExecutable({ appDataFallback: app.getPath('appData') }),
-      authHints: [
-        join(user, '.gemini', 'antigravity'),
-        ...(isLocalAbsolutePath(localAppData) ? [join(localAppData, 'agy')] : []),
-      ],
-    },
-  ].map(({ id, names, dirs, detected, authHints }) => {
-    const found = detected ?? [...dirs, ...pathDirs].some((dir) => names.some((name) => existsSync(join(dir, name))));
-    if (!found) {
-      return {
-        schemaVersion: 1,
-        id,
-        availability: 'unavailable' as const,
-        detail: 'Ejecutable sin localizar',
-      };
-    }
-    if (probeAuth) {
-      const hasSession = hasAnyExistingFile(authHints);
-      return {
-        schemaVersion: 1,
-        id,
-        availability: hasSession ? ('verified' as const) : ('needs-user-login' as const),
-        detail: hasSession
-          ? 'Binario y perfil de sesión local detectados'
-          : 'Binario detectado; inicia sesión desde este cliente CLI',
-      };
-    }
-    return {
-      schemaVersion: 1,
-      id,
-      availability: 'available-unverified' as const,
-      detail: 'Binario detectado · comprobar sesión',
-    };
-  });
+    { id: 'Gemini CLI', names: ['gemini.cmd', 'gemini.exe'] },
+    { id: 'Antigravity CLI', provider: 'antigravity', detected: !!resolveAgyExecutable({ appDataFallback: app.getPath('appData') }) },
+  ];
+  return Promise.all(tools.map(async ({ id, provider, names = [], dirs = [], detected }): Promise<CapabilityInspection> => {
+    const asked = probe && provider && liveChat ? await liveChat.client(provider, true) : undefined;
+    const found = asked ? asked.needs !== 'install' : detected ?? [...dirs, ...pathDirs].some(dir => names.some(name => existsSync(join(dir, name))));
+    const state = (availability: CapabilityInspection['availability'], detail: string) => ({ schemaVersion: 1 as const, id, availability, detail });
+    if (!found) return state('unavailable', 'Ejecutable sin localizar');
+    if (!asked) return state('available-unverified', 'Binario detectado · comprobar sesión');
+    if (asked.problem) return state(asked.needs === 'sign-in' ? 'needs-user-login' : 'unsupported', asked.problem);
+    return state('verified', asked.account ? `Conectado con ${asked.account}` : 'Listo para usarse');
+  }));
 }
 
 /** Avisos en vivo: solo a la ventana principal con la página propia cargada. */
@@ -444,6 +375,7 @@ async function openWindow(): Promise<void> {
   next.on('close', event => {
     if (restore?.pending || quittingAgents || finishedQuittingAgents || quitConfirmed) return;
     if (waitingForStudio || !confirmQuitWithActiveWork(next) || waitForStudio(next)) event.preventDefault();
+    else windowClosing = true;
   });
   next.once('closed', () => {
     if (window !== next) return;
@@ -474,7 +406,7 @@ void app.whenReady().then(async () => {
   const service = new TaskService(join(app.getPath('userData'), 'arconte.sqlite'));
   tasks = service;
   if (dataOverride === undefined) markDefaultDataRoot(dataRoot, createdRoot ? 'created' : 'database');
-  handleDesktopIpc(ipcMain, desktopChannels.inspect, assertLocalSender, (event, options?: unknown): DesktopSnapshot => {
+  handleDesktopIpc(ipcMain, desktopChannels.inspect, assertLocalSender, async (event, options?: unknown): Promise<DesktopSnapshot> => {
     const probeAuth = Boolean(
       options && typeof options === 'object' && !Array.isArray(options) && (options as { probeAuth?: unknown }).probeAuth === true,
     );
@@ -483,7 +415,7 @@ void app.whenReady().then(async () => {
       platform: `${platform()} ${release()} · ${arch()}`,
       dataRoot,
       labSimulatorsEnabled: isLabSimulatorsEnabled(app.isPackaged),
-      tools: inspectTools(probeAuth),
+      tools: await inspectTools(probeAuth),
       tasks: service.listTasks(workspaceId),
     };
   });
@@ -758,7 +690,7 @@ void app.whenReady().then(async () => {
   }
 }).catch(async (error: unknown) => {
   // Cerrar la ventana interrumpe su carga: es una salida, no un arranque fallido.
-  if (quittingAgents || finishedQuittingAgents) return;
+  if (quittingAgents || finishedQuittingAgents || windowClosing) return;
   startupFailed = true;
   await reportStartupError(error, {
     window: (copyPath) => showCopyPendingWindow(copyPath, { icon: join(__dirname, 'arconte.ico') }),

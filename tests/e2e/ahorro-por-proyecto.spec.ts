@@ -1,3 +1,4 @@
+import { expectProjects, openMore, pickMode, pickMore, pickProject, startText, stubLiveStart } from './helpers/chat-shell.ts';
 import { test, expect, _electron, type ElectronApplication } from '@playwright/test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -72,9 +73,10 @@ async function scenario(run: (app:ElectronApplication, page:import('@playwright/
     await page.getByTestId('nav-direct-chat').waitFor();
     page.setDefaultTimeout(5000);
     await app.evaluate(install);
+    await stubLiveStart(app);
     await page.getByTestId('nav-direct-chat').click();
     await expect(page.getByTestId('inbox-prompt')).toBeEditable();
-    await expect(page.getByTestId('chat-project').locator('option')).toHaveCount(3);
+    await expectProjects(page, 2);
     await run(app,page);
     const state=await app.evaluate(()=>(globalThis as Fixture).savingsFixture);
     expect(state.unexpected).toEqual([]);
@@ -91,15 +93,16 @@ test('Ahorro · los permisos de Chat se conceden por proyecto, sin envío ni pé
     const dialog=page.getByRole('dialog',{name:'Memoria y ahorro'});
     const state=()=>app.evaluate(()=>(globalThis as Fixture).savingsFixture);
     await id('inbox-prompt').fill('Mi borrador');
-    await id('chat-savings').press('Enter');
+    await (await openMore(page)).getByTestId('chat-savings').press('Enter');
     await expect(dialog).toContainText('Sin proyecto');
     await expect(dialog.getByRole('button',{name:/Autorizar/})).toHaveCount(0);
     expect((await state()).reads).toHaveLength(0);
     await page.keyboard.press('Escape');
-    await expect(id('chat-savings')).toBeFocused();
+    await expect(id('chat-more')).toBeFocused();
     await expect(id('inbox-prompt')).toHaveValue('Mi borrador');
-    await id('chat-project').selectOption('norte');
-    await id('chat-savings').click();
+    await pickProject(page, 'norte');
+    await expect(startText(page)).toHaveValue('Mi borrador');
+    await pickMore(page, 'chat-savings');
     await expect(dialog).toContainText('C:/Ejemplo/norte');
     await expect(dialog).toContainText('0 de 3 permisos');
     expect((await state()).writes).toHaveLength(0);
@@ -123,14 +126,14 @@ test('Ahorro · los permisos de Chat se conceden por proyecto, sin envío ni pé
     await dialog.getByRole('button',{name:'Retirar permiso para Recordar hechos del proyecto'}).click();
     await expect(dialog).toContainText('Permiso retirado');
     await page.keyboard.press('Escape');
-    await expect(id('inbox-prompt')).toHaveValue('Mi borrador');
+    await expect(startText(page)).toHaveValue('Mi borrador');
     expect((await state()).writes).toEqual([
       {projectId:'norte',techniqueId:'prompt-deduplication'},
       {projectId:'norte',techniqueId:'context-window-trim',maxContextTrimRatio:0.125},
       {projectId:'norte',techniqueId:'verified-resume-summary'},
       {projectId:'norte',techniqueId:'verified-resume-summary'},
     ]);
-    await id('chat-savings').click();
+    await pickMore(page, 'chat-savings');
     await expect(dialog).toContainText('2 de 3 permisos');
     await page.setViewportSize({width:390,height:750});
     await page.emulateMedia({forcedColors:'active'});
@@ -179,7 +182,7 @@ test('Ahorro · el buscador no abre clientes y un acuse perdido exige volver a l
 
 test('Consumo por respuesta y encargo · más bytes, caché incluida y totales desconocidos',async({},info)=>{
   await scenario(async(app,page)=>{
-    await page.getByRole('button',{name:/Revisar el plano/}).click();
+    await page.getByTestId('chat-inbox').getByRole('button',{name:/Revisar el plano/}).click();
     const usage=page.getByTestId('chat-usage').filter({visible:true});
     await expect(usage.locator('summary')).toContainText('51 tokens');
     await usage.locator('summary').click();
@@ -192,7 +195,7 @@ test('Consumo por respuesta y encargo · más bytes, caché incluida y totales d
     await expect(usage).toContainText('Guardados en caché4');
     await expect(usage).toBeInViewport({ratio:0.95});
     await page.screenshot({path:info.outputPath('consumo-respuesta.png')});
-    await page.getByTestId('chat-mode-auto').click();
+    await pickMode(page, 'auto');
     const plan=page.getByTestId('plan-usage');
     await expect(plan).toContainText('23 tokens');
     await plan.locator('summary').click();

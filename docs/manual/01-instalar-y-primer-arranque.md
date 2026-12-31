@@ -22,15 +22,17 @@ La primera vez, ARCONTE pregunta si quieres que busque versiones nuevas. Si acep
 
 Windows puede avisar del instalador o bloquearlo, porque todavía no lleva firma digital. Si lo bloquea, sigues con tu versión.
 
-## Primer arranque en Chat directo
+## Primer arranque en el chat
 
-ARCONTE abre **Chat directo** con **Sin proyecto** seleccionado. Escribe una pregunta para empezar. Si quieres trabajar con archivos, elige una carpeta registrada o escribe «Crea un proyecto llamado Atlas». Antes de guardar el proyecto podrás revisar el nombre y la carpeta. Para volver a una conversación, pulsa **Historial**.
+ARCONTE abre el **chat** con **Primeros pasos**: conecta un agente con su botón, elige una carpeta y escribe lo que necesitas. Con un agente basta. Al elegir la carpeta se abre su chat, donde el agente puede leer, escribir y ejecutar en su propia copia. Con **Sin proyecto** solo conversas. Para volver a una conversación, púlsala en la barra lateral o abre **Historial**.
+
+Para añadir otra carpeta, abre el selector de proyecto y pulsa **Añadir un proyecto**. Con **Ordenar proyectos** puedes ocultar, renombrar o fijar los que ya tienes.
 
 En una ventana estrecha, pulsa **Menú** para ver las secciones. En **Inicio** encontrarás **Tu espacio de trabajo** y la guía de bienvenida.
 
 1. **Recorrido de seis pasos (`Cómo funciona ARCONTE`).** La guía se muestra la primera vez que entras en Inicio. Puedes abrir un módulo y volver al mismo paso. En una ventana estrecha, el selector **Elegir paso del recorrido** permite saltar a cualquier paso. Usa **Cerrar guía** para salir antes o **Finalizar recorrido** al terminar. Puedes abrirla de nuevo desde Inicio con **Ver recorrido de bienvenida**.
-   - **Bienvenida** ofrece tres caminos. **Preguntar a un modelo** abre Chat directo. **Abrir proyectos con agente** permite delegar un encargo y revisar permisos. **Anotar una tarea** guarda un pendiente en tu equipo. Al volver a Inicio puedes retomar el mismo paso.
-   - **Primer encargo** te propone una consulta sobre tus archivos y permite abrir Proyectos, Conexiones o Equipo. **Comprobar sesiones ahora** busca perfiles en tu equipo. El cliente confirma el acceso al conectar.
+   - **Bienvenida** ofrece tres caminos. **Preguntar a un modelo** y **Delegar a un agente** abren el chat. **Anotar una tarea** guarda un pendiente en tu equipo. Al volver a Inicio puedes retomar el mismo paso.
+   - **Primer encargo** muestra el estado de cada agente y te deja conectar su cuenta ahí mismo. Desde ahí puedes abrir el chat, Conexiones o Equipo.
    - En **Trae tu trabajo**, pulsa **Migrar conversaciones y proyectos** y confirma con **Importar historiales**. ARCONTE crea un índice local de las conversaciones de Codex, Claude Code, Antigravity, OpenCode y Gemini CLI que reconoce. Si encuentra carpetas, revisa las sugerencias y marca las que quieras registrar. Pulsa **Guardar selección** o **Solo conservar historiales**. Si moviste archivos, usa **Elegir ubicación manual**. Puedes revisar los vínculos en **Organización → Memoria de contexto**.
    - En **Trae tu trabajo**, **Migrar skills** y **Migrar plugins** abren la revisión de extensiones. Puedes elegir qué importar y dónde usarlo, cerrar con **Listo** e importar la otra categoría antes de continuar. [Uso de la biblioteca](03-memoria-e-historiales.md#skills-y-plugins)
    - **LIENZO y FORJA** te lleva al estudio creativo o al taller de capacidades. Revisa qué datos reciben los conectores y si generan cargos antes de usarlos.

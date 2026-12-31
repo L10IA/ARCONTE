@@ -1049,14 +1049,8 @@ export const AcpWorkspace = memo(function AcpWorkspace({
           {onDirectChat && agent !== 'gemini' && !(agent === 'antigravity' && missingTask) &&
             <button type="button" className="ph-intent" aria-labelledby="ph-chat" aria-describedby="project-chat-switch-note"
               onClick={() => onDirectChat(project.id, agent, agent === 'antigravity' ? task?.id : undefined)}>
-              <ActionIcon name="chat" size={20}/><span><strong id="ph-chat">Abrir en Chat directo</strong>
-                <span id="project-chat-switch-note">Haz una pregunta con este proyecto. El borrador se queda aquí.</span></span><span aria-hidden="true">→</span>
-            </button>}
-          {onDirectChat &&
-            <button type="button" className="ph-intent" data-testid="project-delegate" aria-labelledby="ph-delegate" aria-describedby="project-delegate-note"
-              onClick={() => onDirectChat(project.id, agent === 'gemini' ? 'antigravity' : agent, undefined, 'individual')}>
-              <ActionIcon name="team" size={20}/><span><strong id="ph-delegate">Delegar en el chat</strong>
-                <span id="project-delegate-note">Elige un agente, reparte con @menciones o pide un plan. Tú autorizas cada acción.</span></span><span aria-hidden="true">→</span>
+              <ActionIcon name="chat" size={20}/><span><strong id="ph-chat">Abrir en el chat</strong>
+                <span id="project-chat-switch-note">Trabaja con agentes en esta carpeta. El borrador se queda aquí.</span></span><span aria-hidden="true">→</span>
             </button>}
           <ProjectActivity key={JSON.stringify([project.id, project.root])} projectId={project.id} active={active && surface === 'project'}
             task={lastTask} detail={activity} openWork={onDirectChat && ((client, mode, id) => onDirectChat(project.id, client, undefined, mode, id))} selected={agent} view={next => {

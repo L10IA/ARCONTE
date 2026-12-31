@@ -5,7 +5,7 @@ import { homedir } from 'node:os';
 import { isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
 import type { AcpPermissionDecision } from '../../agents/src/acp-client.ts';
 import type { DispatchPermit } from '../../agents/src/provider-account.ts';
-import { isAcpDispatchId, type AcpApproval, type AcpHistoryEntry, type AcpProject, type AcpTask, type AcpWorkspaceSnapshot, type AgentConfig } from '../../contracts/src/acp-workspace.ts';
+import { isAcpDispatchId, type AcpApproval, type AcpHistoryEntry, type AcpProject, type AcpProjectRecord, type AcpTask, type AcpWorkspaceSnapshot, type AgentConfig } from '../../contracts/src/acp-workspace.ts';
 import type { AuthorizeProjectDispatch, ProjectDispatchRequest } from './project-dispatch-broker.ts';
 import { resolveTextOutput } from '../../storage/src/acp-outputs.ts';
 import { AcpWorkspaceStore, activeWorkspace, assertLocalProjectPath, assertPlainDirectory, type StoredAcpProject } from '../../storage/src/acp-workspace-store.ts';
@@ -262,6 +262,26 @@ export class AcpWorkspaceService {
       project.removedAt = now();
       try { await this.store.saveAsync(); } catch (error) { delete project.removedAt; throw error; }
     } finally { this.connecting = false; }
+  }
+  /** Todos los proyectos, con los ocultos. Una carpeta que ya no está se señala, no se quita. */
+  records(): AcpProjectRecord[] {
+    return this.store.state.projects.map(({ id, name, root, createdAt, removedAt }) => ({
+      id, name, root, createdAt, conversations: this.store.state.tasks.filter(task => task.projectId === id).length,
+      missing: !lstatSync(root, { throwIfNoEntry: false })?.isDirectory(), hidden: removedAt !== undefined,
+    }));
+  }
+  /** Vuelve a mostrar un proyecto oculto, con las mismas comprobaciones que al añadirlo. */
+  restoreProject(projectId: string): AcpProject {
+    const project = this.store.state.projects.find(item => item.id === projectId && item.removedAt !== undefined);
+    if (!project) throw new Error('Proyecto desconocido.');
+    if (!lstatSync(project.root, { throwIfNoEntry: false })) throw new Error('Su carpeta ya no está en este equipo. Si la moviste, añádela desde su nueva ubicación.');
+    return this.createProject(project.name, project.root);
+  }
+  renameProject(projectId: string, name: string): void {
+    const project = this.project(projectId), previous = project.name;
+    if (typeof name !== 'string' || !name.trim() || name.length > 100) throw new Error('Escribe un nombre de hasta 100 caracteres.');
+    project.name = name.trim();
+    try { this.store.save(); } catch (error) { project.name = previous; throw error; }
   }
   private assertRemovable(projectId: string): void {
     const launching = new Set([...this.pendingIntents.values()].map(intent => intent.taskId));

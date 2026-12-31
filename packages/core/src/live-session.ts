@@ -3,10 +3,11 @@ import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { LiveAgentError, oneLine, type LiveAgent, type LiveAgentEvent } from '../../agents/src/live-agent.ts';
 import {
-  maxAgents, type LiveAction, type LiveAgentSpec, type LiveAgentStatus, type LiveAgentView, type LiveCheckState, type LiveClashSides, type LiveFileChange, type LiveItem, type LiveJoin,
+  maxAgents, type LiveAction, type LiveAnswer, type LiveAgentSpec, type LiveAgentStatus, type LiveAgentView, type LiveCheckState, type LiveClashSides, type LiveFileChange, type LiveItem, type LiveJoin,
   type LiveKept, type LiveLeftOut, type LivePause, type LiveProvider, type LiveSessionChange, type LiveSessionView, type LiveUsage,
 } from '../../contracts/src/live-chat.ts';
 import type { ModelEffort } from '../../contracts/src/model-effort.ts';
+import { faultMessage } from '../../contracts/src/fault.ts';
 import { invert11, tally11, type Change11 } from './lienzo-11-live.ts';
 import { LiveCopiesError, type LiveCopies, type LiveReady, type LiveTouch, type LiveUndo } from './live-copies.ts';
 import { projectText } from './live-paths.ts';
@@ -55,6 +56,10 @@ export interface LiveSessionOptions {
   design?(changes: Change11[]): Promise<{ applied: Change11[]; skipped: number }>;
   /** Las skills activas de la persona. `null` si ese agente no las puede leer o ahora no se sabe cuáles son. */
   skills?(agent: string): readonly ActiveSkill[] | null;
+  /** Lo permitido siempre en el proyecto, y cómo se añade. */
+  remembered?(key: string): boolean;
+  /** `false` si no se pudo guardar. */
+  remember?(keys: readonly string[]): boolean;
   saved?: LiveSessionState;
   changed(change: LiveSessionChange): void;
   save(state: LiveSessionState): void;
@@ -486,7 +491,7 @@ export class LiveSession {
     void member.loop?.finally(() => clearTimeout(forced));
   }
 
-  answer(item: number, answer: 'once' | 'session' | 'deny'): void {
+  answer(item: number, answer: LiveAnswer): void {
     const member = this.members.find(entry => entry.asks.has(item));
     const asked = this.find(item, 'permission');
     if (!member || !asked) return;
@@ -495,21 +500,25 @@ export class LiveSession {
     asked.state = answer === 'deny' ? 'denied' : answer;
     this.touch(item);
     member.client?.answer(permission, answer !== 'deny');
-    if (answer !== 'session') return;
-    for (const key of this.keysOf(member, asked)) this.allowed.add(key);
+    if (answer !== 'session' && answer !== 'always') return;
+    const keys = this.keysOf(member, asked);
+    // Una petición suelta, sin herramienta conocida, o la red de una orden nunca se guarda para otras conversaciones.
+    // Lo guardado no se apunta también aquí: al retirarlo, esta conversación vuelve a preguntar.
+    const kept = answer === 'always' && !!asked.covers?.length && !asked.network && !!this.options.remember?.(keys);
+    if (!kept) for (const key of keys) this.allowed.add(key);
     // Las mismas preguntas de otros agentes ya tienen respuesta.
     for (const other of this.members) {
       for (const [waiting] of other.asks) {
         const same = this.find(waiting, 'permission');
-        if (same && this.permits(this.keysOf(other, same))) this.answer(waiting, 'once');
+        if (same && this.permits(this.keysOf(other, same), same.network)) this.answer(waiting, 'once');
       }
     }
   }
 
   /** Quien aprueba la comprobación permite ejecutarla sobre lo que escriban los agentes, mientras siga puesta. */
-  private permits(keys: readonly string[]) {
+  private permits(keys: readonly string[], network = false) {
     const check = this.check ? permissionKeys('command', this.check.command) : [];
-    return keys.every(key => this.allowed.has(key) || check.includes(key));
+    return keys.every(key => this.allowed.has(key) || check.includes(key) || !network && !!this.options.remembered?.(key));
   }
   private keysOf(member: Member, { action, title }: { action: LiveAction; title: string }) { return permissionKeys(action, title, this.copies.folderOf(member.id)); }
 
@@ -933,7 +942,7 @@ export class LiveSession {
       if (this.ending.signal.aborted || member.status === 'removed') return;
       if (error instanceof LiveAgentError) this.pause(member, { reason: error.reason, message: error.message });
       else if (error instanceof LiveCopiesError) this.pause(member, { reason: 'folder', message: error.message });
-      else this.pause(member, { reason: 'client', message: 'Ocurrió un error al trabajar con este agente. Vuelve a intentarlo.' });
+      else this.pause(member, { reason: 'client', message: faultMessage(error, 'Ocurrió un error al trabajar con este agente. Vuelve a intentarlo.') });
     }
   }
 
@@ -1199,9 +1208,9 @@ export class LiveSession {
       }
     } else {
       const { action, title, detail } = event, keys = this.keysOf(member, event);
-      if (this.permits(keys)) { member.client?.answer(event.id, true); return; }
+      if (this.permits(keys, event.network)) { member.client?.answer(event.id, true); return; }
       const covers = keys.filter(key => key.startsWith('tool ')).map(key => key.slice(5));
-      member.asks.set(this.add({ kind: 'permission', agent: member.id, action, title, detail, state: 'waiting', ...(covers.length && { covers }) }).id, event.id);
+      member.asks.set(this.add({ kind: 'permission', agent: member.id, action, title, detail, state: 'waiting', ...(covers.length && { covers }), ...(event.network && { network: true as const }) }).id, event.id);
     }
   }
 

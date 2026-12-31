@@ -1,3 +1,4 @@
+import { expectProject, pickMode, pickProject } from './helpers/chat-shell.ts';
 import { once } from 'node:events';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -60,7 +61,7 @@ test('El mensaje a medias acompaña al cambiar de cliente y sigue ahí al reabri
     await start(async page => {
       id = await project(page, folder);
       await page.getByTestId('nav-direct-chat').click();
-      await page.getByTestId('chat-project').selectOption(id);
+      await pickProject(page, id, 'direct');
       const prompt = page.getByTestId('chat-prompt'), provider = page.getByTestId('chat-provider');
       await prompt.fill('Compara las dos rutas');
       for (const client of ['claude', 'gemini', 'codex', 'claude']) {
@@ -69,7 +70,7 @@ test('El mensaje a medias acompaña al cambiar de cliente y sigue ahí al reabri
       }
     });
     await start(async page => {
-      await expect(page.getByTestId('chat-project')).toHaveValue(id);
+      await expectProject(page, id);
       await expect(page.getByTestId('chat-provider')).toHaveValue('claude');
       const prompt = page.getByTestId('chat-prompt');
       await expect(prompt).toHaveValue('Compara las dos rutas');
@@ -78,7 +79,7 @@ test('El mensaje a medias acompaña al cambiar de cliente y sigue ahí al reabri
     });
     await start(async page => {
       await expect(page.getByTestId('inbox-prompt')).toBeEditable();
-      await expect(page.getByTestId('chat-project')).toHaveValue('');
+      await expectProject(page, '');
     });
   });
 });
@@ -114,12 +115,12 @@ test('Encargos, Proyectos, chat lateral y tareas conservan su texto al cerrar', 
         await page.locator(field).fill('Pendiente para ' + agent);
       }
       await page.getByTestId('nav-direct-chat').click();
-      await page.getByTestId('chat-project').selectOption(id);
-      await page.getByTestId('chat-mode-auto').click();
+      await pickProject(page, id, 'direct');
+      await pickMode(page, 'auto');
       await page.getByTestId('work-prompt').fill('Reparte la revisión del catálogo');
     });
     await start(async page => {
-      await expect(page.getByTestId('chat-project')).toHaveValue(id);
+      await expectProject(page, id);
       await expect(page.getByTestId('work-prompt')).toHaveValue('Reparte la revisión del catálogo');
       await expect(await sideChat(page)).toHaveValue('¿Qué hace esta línea?');
       await expect(page.locator('#task-title')).toHaveValue('Llamar al taller');
@@ -139,8 +140,8 @@ test('Un reparto preparado sigue ahí al reabrir ARCONTE, con sus cambios y sin 
     await start(async page => {
       id = await project(page, folder);
       await page.getByTestId('nav-direct-chat').click();
-      await page.getByTestId('chat-project').selectOption(id);
-      await page.getByTestId('chat-mode-mentions').click();
+      await pickProject(page, id, 'direct');
+      await pickMode(page, 'mentions');
       await page.getByTestId('work-prompt').fill('@Codex Revisa el título @Claude Propón otro');
       await page.locator('.cw-sources summary').first().click();
       await page.getByTestId('work-files').fill('nota.md');
@@ -151,7 +152,7 @@ test('Un reparto preparado sigue ahí al reabrir ARCONTE, con sus cambios y sin 
       await page.getByRole('button', { name: 'Guardar reparto' }).click();
     });
     await start(async page => {
-      await expect(page.getByTestId('chat-project')).toHaveValue(id);
+      await expectProject(page, id);
       await expect(page.getByTestId('work-job')).toHaveCount(2);
       await expect(page.getByTestId('work-job').nth(1)).toContainText('Propón tres títulos');
       await expect(page.getByTestId('work-launch')).toBeEnabled();

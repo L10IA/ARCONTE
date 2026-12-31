@@ -74,7 +74,7 @@ test('Chat en vivo · Main comprueba quién llama y qué pide, y nada empieza si
     ['start', { ...start, root }], ['start', { ...start, agents: [{ ...start.agents[0], executable: 'C:/otro.exe' }] }], ['start', { ...start, agents: Array(9).fill(start.agents[0]) }],
     ['start', { ...start, check: 'x'.repeat(1001) }], ['start', { ...start, constructor: 1 }],
     ['send', 'c', 'hola', 'claude'], ['send', 'c', 'x'.repeat(200_001), []], ['send', 'c', 'hola', [], 'sí'],
-    ['answer', 'c', 1, 'always'], ['answer', 'c', '1', 'once'], ['settle', 'c', 'claude', 'a.txt', 'both'], ['join', 'c', 'claude', 'sí'], ['undo', 'c', Array(2001).fill('j')],
+    ['answer', 'c', 1, 'todo'], ['forget'], ['signIn'], ['answer', 'c', '1', 'once'], ['settle', 'c', 'claude', 'a.txt', 'both'], ['join', 'c', 'claude', 'sí'], ['undo', 'c', Array(2001).fill('j')],
   ]) await assert.rejects(call(...args), /Operación no válida en el chat en vivo|No se pudo completar la operación del chat en vivo/, JSON.stringify(args).slice(0, 120));
   assert.deepEqual([reviews, opened, existsSync(join(dataRoot, 'vivo')) ? readdirSync(join(dataRoot, 'vivo')) : []], [[], [], []]);
 
@@ -119,4 +119,17 @@ test('Chat en vivo · Main comprueba quién llama y qué pide, y nada empieza si
   assert.equal((await call('open', id)).check, null);
   await call('remove', id);
   assert.deepEqual(await call('list', 'p'), []);
+
+  // «Siempre» no vuelve a preguntar en este proyecto, y al retirarlo sí.
+  fixture.review = (_parent, _agent, next) => { reviews.push(next); return 'always'; };
+  const before = reviews.length, plain = async () => call('remove', (await call('start', start)).id);
+  await plain();
+  await plain();
+  assert.equal(reviews.length, before + 1);
+  assert.match(reviews.at(-1).remember, /no se volverá a preguntar en este proyecto/);
+  const [permit, ...rest] = await call('remembered', 'p');
+  assert.deepEqual([permit.kind, permit.label, rest], ['agent', 'Claude Code · persona@example.invalid', []]);
+  await call('forget', permit.id);
+  await plain();
+  assert.equal(reviews.length, before + 2);
 });

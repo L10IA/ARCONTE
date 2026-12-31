@@ -13,7 +13,7 @@ export const practiceTopics = [
 export const products = [
   { id:'lienzo', label:'LIENZO', subtitle:'Estudio creativo', mark:'module-lienzo', guideVersion:1,
     lessons:[
-      {title:'Diseñar junto a tus agentes', body:'Pulsa «Trabajar en equipo» y elige quién participa. Pide un cambio y sigue moviendo piezas: todos trabajan en el mismo diseño y verás el nombre de cada agente donde toca. Si coinciden contigo en un dato, se conserva el tuyo.'},
+      {title:'Diseñar junto a tus agentes', body:'Pulsa «Trabajar con agentes» y elige quién participa. Pide un cambio y sigue moviendo piezas: todos trabajan en el mismo diseño y verás el nombre de cada agente donde toca. Si coinciden contigo en un dato, se conserva el tuyo.'},
       {title:'Quitar lo que hizo un agente', body:'En la conversación, busca «Hecho en LIENZO» y pulsa «Deshacer». Se retira solo ese trabajo y puedes volver a ponerlo. El botón Deshacer del estudio recorre únicamente tus cambios.'},
       {title:'Conectar dos pantallas', body:'Añade una pantalla. Selecciona un botón y elige su destino en Interacción. Pulsa «Probar» para recorrer la ida y la vuelta.'},
       {title:'Convertir un boceto en pantalla', body:'Abre «Boceto» y dibuja la estructura con formas sencillas. Revisa las capas que propone y aplícalas al documento.'},

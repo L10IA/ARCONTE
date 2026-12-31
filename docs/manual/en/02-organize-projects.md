@@ -1,6 +1,6 @@
 # 2. Create and organize a project
 
-To start working with a folder, just open **Direct Chat**, ask “Create a project called Store” and confirm the folder and name. You can leave the organizing for later.
+To start working with a folder, just open the **chat**, click **Add a project** in the project menu and confirm the folder and name. In **Organize projects** you can hide several at once, bring them back, rename them and pin the ones you use most. Hiding deletes nothing. You can leave the organizing for later.
 
 ## Find your project
 

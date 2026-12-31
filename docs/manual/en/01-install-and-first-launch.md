@@ -22,15 +22,17 @@ The first time, ARCONTE asks whether you want it to check for new versions. If y
 
 Windows may warn about the installer or block it, because it isn't digitally signed yet. If it's blocked, you keep your current version.
 
-## First launch in Direct Chat
+## First launch in the chat
 
-ARCONTE opens **Direct Chat** with **No project** selected. Type a question to get started. If you want to work with files, choose a registered folder or type “Create a project called Atlas”. You can review the name and folder before the project is saved. To return to a conversation, click **History**.
+ARCONTE opens the **chat** with **Getting started**: connect an agent with its button, choose a folder and write what you need. One agent is enough. Choosing a folder opens its chat, where the agent can read, write and run things in its own copy. With **No project** you only chat. To return to a conversation, click it in the sidebar or open **History**.
+
+To add another folder, open the project menu and click **Add a project**. With **Organize projects** you can hide, rename or pin the ones you have.
 
 In a narrow window, click **Menu** to see the sections. In **Home** you'll find **Your workspace** and the welcome guide.
 
 1. **Six-step tour (`How ARCONTE works`).** The guide appears the first time you open Home. You can open a module and come back to the same step. In a narrow window, the **Choose tour step** selector lets you jump to any step. Use **Close guide** to leave early or **Finish tour** when you're done. You can open it again from Home with **View welcome tour**.
-   - **Welcome** offers three paths. **Ask a model** opens Direct Chat. **Open projects with an agent** lets you delegate an assignment and review permissions. **Note a task** saves a to-do on your computer. When you return to Home, you can pick up at the same step.
-   - **First assignment** suggests a request about your files and lets you open Projects, Connections or Team. **Check sessions now** looks for profiles on your computer. The client confirms access when it connects.
+   - **Welcome** offers three paths. **Ask a model** and **Delegate to an agent** open the chat. **Note a task** saves a to-do on your computer. When you return to Home, you can pick up at the same step.
+   - **First assignment** shows each agent's status and lets you connect its account right there. From there you can open the chat, Connections or Team.
    - In **Bring your work**, click **Migrate conversations and projects** and confirm with **Import histories**. ARCONTE builds a local index of the Codex, Claude Code, Antigravity, OpenCode and Gemini CLI conversations it recognizes. If it finds folders, review the suggestions and check the ones you want to register. Click **Save selection** or **Only keep histories**. If you moved files, use **Choose location manually**. You can review the links in **Organization → Context memory**.
    - In **Bring your work**, **Migrate skills** and **Migrate plugins** open the extension review. You can choose what to import and where to use it, close it with **Done** and import the other category before you continue. [Using the library](03-memory-and-histories.md#skills-and-plugins)
    - **LIENZO and FORJA** takes you to the creative studio or the capability workshop. Before you use them, check what data the connectors receive and whether they incur charges.

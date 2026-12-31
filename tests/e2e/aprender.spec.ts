@@ -118,8 +118,8 @@ test('La práctica de delegación y el mapa enseñan pasos sin enviar datos ni i
     await drawer.getByText('Mapa de funciones', { exact: true }).click();
     await drawer.getByRole('searchbox').fill('Gemini');
     await drawer.getByText('Elegir Gemini con Antigravity').click();
-    await drawer.getByRole('button', { name: 'Ver ayuda de Chat directo' }).click();
-    await expect(drawer.getByRole('heading', { name: 'Chat directo · Conversar con un modelo' })).toBeFocused();
+    await drawer.getByRole('button', { name: 'Ver ayuda de Chat' }).click();
+    await expect(drawer.getByRole('heading', { name: 'Chat · Trabajar con agentes' })).toBeFocused();
     await expect(drawer.getByRole('listitem').filter({ hasText: 'selecciona «Gemini · Antigravity»' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(help).toBeFocused();

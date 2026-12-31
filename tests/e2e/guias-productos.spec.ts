@@ -2,6 +2,7 @@ import { mkdtemp,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { _electron,expect,test,type ElectronApplication } from '@playwright/test';
+import { openForgeAdvanced } from './helpers/routes.ts';
 
 test('Inicio conserva el paso y Ayuda abre solo la guía del producto activo',async ({},info)=>{
   const root = await mkdtemp(join(tmpdir(),'arconte-guias-'));
@@ -31,6 +32,7 @@ test('Inicio conserva el paso y Ayuda abre solo la guía del producto activo',as
       await by('nav-'+product).click();
       // La guía por pasos de LIENZO es la de 1.0. En 1.1, Ayuda abre la de su estudio.
       if(product==='lienzo')await by('lienzo-version').click();
+      else await openForgeAdvanced(page);
       const guide=by('guide-'+product);
       await guide.getByTestId('guide-skip').click();
       await expect(guide).toBeHidden();

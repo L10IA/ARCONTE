@@ -6,7 +6,8 @@ type Props = {
   active: boolean;
   projects: AcpProject[];
   onPendingCountChange?: (count: number) => void;
-  onOpenExternal?: (projectId: string) => void;
+  /** Lleva la propuesta al cuadro de FORJA. */
+  onCreate?: (projectId: string, need: string) => void;
 };
 
 type ViewProps = {
@@ -25,7 +26,7 @@ type ViewProps = {
   error: string;
   reload: () => void;
   evaluate: () => void;
-  decide: (input: DecideForgeSuggestionInput, projectId: string) => void;
+  decide: (input: DecideForgeSuggestionInput, projectId: string, need?: string) => void;
   unsilence: (ruleId: string) => void;
 };
 
@@ -65,7 +66,7 @@ export function ForgeSuggestionsView(props: ViewProps) {
           <p><strong>Beneficio:</strong> {benefit.summary} · {benefit.stepsSaved} pasos y {benefit.tokensSaved} tokens ahorrados{benefit.determinismGain ? ' · determinismo' : ''}{benefit.reproducibilityGain ? ' · reproducibilidad' : ''}{benefit.blockingResolved ? ' · resuelve bloqueo' : ''}</p>
           <p><strong>Permisos mínimos:</strong> archivos: {permissions.files.join(', ') || 'ninguno'}; procesos: {permissions.processes.join(', ') || 'ninguno'}; red: {permissions.network.join(', ') || 'ninguno'}; cuentas: {permissions.accounts.join(', ') || 'ninguna'}. Elevación de privilegios: {String(permissions.allowPrivilegeEscalation)}; control de energía: {String(permissions.allowPowerControl)}; inyección en renderer privilegiado: {String(permissions.injectsIntoPrivilegedRenderer)}.</p>
           <div className="forge-suggestions-actions">
-            <button type="button" className="button" disabled={busy} onClick={() => props.decide({ suggestionId: item.suggestionId, action: 'create-in-forge' }, item.projectId)}>Crear en FORJA</button>
+            <button type="button" className="button" disabled={busy} onClick={() => props.decide({ suggestionId: item.suggestionId, action: 'create-in-forge' }, item.projectId, capability.name + '. ' + item.card.summary)}>Crear en FORJA</button>
             <button type="button" className="button" disabled={busy} onClick={() => props.decide({ suggestionId: item.suggestionId, action: 'postpone', postponeHours: 24 }, item.projectId)}>Posponer</button>
             <button type="button" className="button" disabled={busy} onClick={() => props.decide({ suggestionId: item.suggestionId, action: 'dismiss-here', silenceScope: 'project' }, item.projectId)}>No sugerir esto aquí</button>
           </div>
@@ -81,7 +82,7 @@ export function ForgeSuggestionsView(props: ViewProps) {
   );
 }
 
-export function ForgeSuggestionsSection({ active, projects, onPendingCountChange, onOpenExternal }: Props) {
+export function ForgeSuggestionsSection({ active, projects, onPendingCountChange, onCreate }: Props) {
   const [snapshot, setSnapshot] = useState<ForgeSuggestionsSnapshot | null>(null);
   const [authorized, setAuthorized] = useState<string[]>([]);
   const [allowQaFailures, setAllowQaFailures] = useState(false);
@@ -144,11 +145,11 @@ export function ForgeSuggestionsSection({ active, projects, onPendingCountChange
         return api.getSnapshot();
       });
     }}
-    decide={(input, projectId) => {
+    decide={(input, projectId, need) => {
       if (!api) return;
       void run(
         async () => (await api.decide(input)).snapshot,
-        input.action === 'create-in-forge' && onOpenExternal ? () => onOpenExternal(projectId) : undefined,
+        need && onCreate ? () => onCreate(projectId, need) : undefined,
       );
     }}
     unsilence={ruleId => { if (api) void run(() => api.unsilence(ruleId)); }} />;

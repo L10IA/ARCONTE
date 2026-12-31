@@ -2,6 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { _electron, expect, test } from '@playwright/test';
+import { openForge } from './helpers/routes.ts';
 
 test('FORJA abre la adaptación sin proyecto, comprueba la ficha en local y separa la activación', async ({}, info) => {
   const root = await mkdtemp(join(tmpdir(), 'arconte-forja-ficha-'));
@@ -14,7 +15,7 @@ test('FORJA abre la adaptación sin proyecto, comprueba la ficha en local y sepa
   try {
     const page = await desktop.firstWindow();
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.getByTestId('nav-forge').click();
+    await openForge(page);
     await expect(page.getByTestId('tab-forge-external')).toHaveAttribute('aria-selected', 'true');
     const panel = page.getByTestId('forge-acquisition-section');
     const button = (name: string) => panel.getByRole('button', { name, exact: true });

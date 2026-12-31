@@ -1,20 +1,23 @@
 import { randomBytes } from 'node:crypto';
-import { mkdir, readdir, rm } from 'node:fs/promises';
-import { freemem } from 'node:os';
+import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
+import { freemem, tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { LiveAgentError, oneLine, type LiveAgent, type LiveAgentOptions, type LiveClientInfo } from '../../agents/src/live-agent.ts';
 import type { McpRelayLaunch } from '../../agents/src/forge-agent-launch.ts';
 import type { LiveServedTool } from '../../agents/src/live-tools.ts';
 import {
-  maxAgents, type LiveAgentSpec, type LiveClientView, type LiveNewAgent, type LiveProvider, type LiveSessionChange, type LiveSessionView, type LiveSetup, type LiveSkill, type LiveSummary,
+  maxAgents, type LiveAgentSpec, type LiveRemembered, type LiveClientView, type LiveNewAgent, type LiveProvider, type LiveSessionChange, type LiveSessionView, type LiveSetup, type LiveSkill, type LiveSummary,
 } from '../../contracts/src/live-chat.ts';
 import { isModelEffort } from '../../contracts/src/model-effort.ts';
 import { readPossiblyEncryptedJsonFile, writePossiblyEncryptedJsonFile, type StoreSecretCipher } from '../../storage/src/store-security.ts';
+import { signInMessage } from '../../contracts/src/client-problem.ts';
 import { projectCheck, proposeCheck } from './live-check.ts';
 import { LiveCopies, removeTree } from './live-copies.ts';
 import { provideDependencies, releaseDependencies } from './live-dependencies.ts';
 import type { Change11 } from './lienzo-11-live.ts';
+import { coverName } from './live-permissions.ts';
 import { designInstructions } from './live-prompts.ts';
+import { LiveRememberedStore } from './live-remembered.ts';
 import { LiveSession, LiveSessionError, type LiveCheck, type LiveDesignEdit, type LiveSessionState } from './live-session.ts';
 import { activeSkills, readSkill, skillTool, type ActiveSkill, type SkillEdition } from './live-skills.ts';
 import { quotaProvider, stopWorkItem, workItem, type QuotaProvider, type QuotaWorkItem, type QuotaWorkParticipant } from './quota-work.ts';
@@ -32,6 +35,8 @@ export interface LiveClientSource {
   executable(): string | null;
   inspect(executable: string): Promise<LiveClientInfo>;
   open(options: Omit<LiveAgentOptions, 'clientVersion'>): Promise<LiveAgent>;
+  /** Inicio de sesión oficial. Termina cuando la persona acaba, con o sin cuenta. */
+  signIn?(executable: string, cwd: string, signal: AbortSignal): Promise<void>;
 }
 
 export interface LiveProject { id: string; name: string; root: string }
@@ -40,7 +45,8 @@ export interface LiveProject { id: string; name: string; root: string }
 export interface LiveConsent {
   kind: 'start' | 'agent' | 'check';
   project: LiveProject;
-  agents: { provider: LiveProvider; client: string; model: string; account: string | null }[];
+  /** `route`: el proveedor del modelo elegido, si su identificador lo dice. */
+  agents: { provider: LiveProvider; client: string; model: string; account: string | null; route?: string }[];
   check: string | null;
 }
 
@@ -69,7 +75,10 @@ export interface LiveChatServiceOptions {
   /** Falla si el proyecto ya no existe. */
   project(id: string): LiveProject;
   clients: Record<LiveProvider, LiveClientSource>;
-  consent(request: LiveConsent): Promise<boolean>;
+  /** `always`: vale también para las próximas conversaciones de ese proyecto. */
+  consent(request: LiveConsent): Promise<boolean | 'always'>;
+  /** Se empieza sin preguntar porque la persona ya lo permitió siempre: queda en el registro. Falla si ahora no se admite. */
+  repeated?(request: LiveConsent): void;
   changed(change: LiveSessionChange): void;
   design?: LiveDesignAccess;
   /** Las skills y los plugins de instrucciones que la persona tiene activos para un proyecto. */
@@ -142,9 +151,12 @@ export class LiveChatService implements QuotaWorkParticipant {
   /** Lo que se está soltando ahora. */
   private lightening?: Promise<void>;
   private closed = false;
+  private readonly permits: LiveRememberedStore;
+  private signing?: AbortController;
 
   constructor(options: LiveChatServiceOptions) {
     this.options = options;
+    this.permits = new LiveRememberedStore(options.root, options.cipher);
     // Más tarde, para no competir con el arranque ni con la conversación que la persona vaya a abrir.
     this.trimming = setTimeout(() => void this.trim(), options.trimAfter ?? 60_000).unref();
   }
@@ -156,9 +168,10 @@ export class LiveChatService implements QuotaWorkParticipant {
     return { installed: providers.filter(provider => this.options.clients[provider].executable()), check: await proposeCheck(root), freeMemory: freemem() };
   }
 
-  client(provider: LiveProvider): Promise<LiveClientView> {
+  /** `fresh` vuelve a preguntar aunque se acabe de saber: la persona pulsó «Comprobar». */
+  client(provider: LiveProvider, fresh = false): Promise<LiveClientView> {
     const known = this.known.get(provider);
-    if (known && Date.now() - known.at < freshFor) return known.view;
+    if (!fresh && known && Date.now() - known.at < freshFor) return known.view;
     const view = this.inspect(provider);
     this.known.set(provider, { at: Date.now(), view });
     // Un problema puede arreglarse en cualquier momento: se vuelve a preguntar.
@@ -168,18 +181,43 @@ export class LiveChatService implements QuotaWorkParticipant {
 
   private async inspect(provider: LiveProvider): Promise<LiveClientView> {
     const source = this.options.clients[provider], executable = source.executable();
-    if (!executable) return { problem: `${source.name} no está instalado en este equipo.`, models: [] };
+    if (!executable) return { problem: `${source.name} no está instalado en este equipo.`, needs: 'install', models: [] };
     const ask = () => source.inspect(executable);
     try {
       // Los clientes tardan un segundo en contestar, pero alguna vez no llegan a arrancar bien.
       const { account, models } = await ask().catch(error => { if (error instanceof LiveAgentError) throw error; return ask(); });
       // Los dos clientes que dicen su cuenta callan cuando no hay ninguna.
-      if (!account && (provider === 'claude-code' || provider === 'codex')) return { problem: `Inicia sesión en ${source.name} y vuelve a intentarlo.`, models: [] };
+      if (!account && (provider === 'claude-code' || provider === 'codex')) return { problem: signInMessage(provider), needs: 'sign-in', models: [] };
       return { ...(account && { account }), models: [...models] };
     } catch (error) {
-      return { problem: error instanceof LiveAgentError ? error.message : `${source.name} no respondió. Ábrelo una vez y vuelve a intentarlo.`, models: [] };
+      const known = error instanceof LiveAgentError;
+      return { problem: known ? error.message : `${source.name} no respondió. Ábrelo una vez y vuelve a intentarlo.`, ...(known && error.reason === 'account' && { needs: 'sign-in' as const }), models: [] };
     }
   }
+
+  /** Un solo inicio de sesión a la vez: pedir otro cancela el anterior. */
+  async signIn(provider: LiveProvider): Promise<LiveClientView> {
+    if (!providers.includes(provider)) throw new LiveSessionError('Ese cliente no puede participar en el chat en vivo.');
+    const source = this.options.clients[provider], executable = source.executable();
+    if (!executable || !source.signIn) return this.client(provider);
+    this.signing?.abort();
+    const mine = this.signing = new AbortController(), cwd = await mkdtemp(join(tmpdir(), 'arconte-acceso-'));
+    try { await source.signIn(executable, cwd, mine.signal); }
+    catch (error) {
+      if (mine.signal.aborted) throw new LiveSessionError('Se canceló el inicio de sesión.');
+      if (!(error instanceof LiveAgentError)) throw new LiveSessionError(`No se pudo abrir el inicio de sesión de ${source.name}. Ábrelo desde su programa y vuelve a comprobarlo.`);
+      throw error;
+    } finally {
+      if (this.signing === mine) this.signing = undefined;
+      await rm(cwd, { recursive: true, force: true }).catch(() => {});
+    }
+    this.known.delete(provider);
+    return this.client(provider);
+  }
+  cancelSignIn(): void { this.signing?.abort(); }
+
+  remembered(projectId: string): LiveRemembered[] { return this.permits.list(projectId); }
+  forget(id: string): void { this.permits.forget(id); }
 
   async skills(projectId: string): Promise<LiveSkill[]> {
     return this.activeSkills(this.options.project(projectId)).map(({ command, name, about }) => ({ command, name, about }));
@@ -194,7 +232,8 @@ export class LiveChatService implements QuotaWorkParticipant {
       const { problem, account, models } = views.get(provider)!;
       if (problem) throw new LiveSessionError(problem);
       const chosen = models.find(item => model ? item.id === model : item.isDefault);
-      return { provider, client: this.options.clients[provider].name, model: chosen?.name || model || 'Modelo predeterminado', account: account ?? null };
+      const route = /^([^/]+)\//.exec(chosen?.id ?? model)?.[1];
+      return { provider, client: this.options.clients[provider].name, model: chosen?.name || model || 'Modelo predeterminado', account: account ?? null, ...(route && { route }) };
     });
   }
 
@@ -207,11 +246,30 @@ export class LiveChatService implements QuotaWorkParticipant {
       .map(({ check: _, ...meta }) => ({ ...meta, working: this.sessions.get(meta.id)?.working ?? false }));
   }
 
+  /** Las últimas de todos los proyectos, para volver a ellas desde cualquier pantalla. */
+  async recent(limit = 40): Promise<LiveSummary[]> {
+    await this.scan();
+    return [...this.metas.values()].filter(meta => !meta.damaged && meta.title).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, limit)
+      .map(({ check: _, ...meta }) => ({ ...meta, working: this.sessions.get(meta.id)?.working ?? false }));
+  }
+
+  /** Pregunta a la persona, salvo que ya lo permitiera siempre en este proyecto y con estas cuentas. */
+  private async approved(request: LiveConsent): Promise<boolean> {
+    const { project, agents, check } = request;
+    if (agents.every(agent => this.permits.allowsAgent(project, agent)) && (!check || this.permits.allowsCheck(project, check))) {
+      this.options.repeated?.(request);
+      return true;
+    }
+    const answer = await this.options.consent(request);
+    if (answer === 'always') this.permits.allow(project, agents, check);
+    return !!answer;
+  }
+
   /** `null` si la persona no lo aprobó. */
   async start(input: { projectId: string; agents: readonly LiveNewAgent[]; check: string | null }): Promise<LiveSessionView | null> {
     const project = this.options.project(input.projectId), check = command(input.check), agents = input.agents.map(newAgent);
     if (!agents.length || agents.length > maxAgents) throw new LiveSessionError(`Elige entre uno y ${maxAgents} agentes.`);
-    if (!await this.options.consent({ kind: 'start', project, agents: await this.describe(agents), check })) return null;
+    if (!await this.approved({ kind: 'start', project, agents: await this.describe(agents), check })) return null;
     await this.scan();
     const id = randomBytes(5).toString('hex');
     this.metas.set(id, { id, projectId: project.id, check, updatedAt: new Date().toISOString(), title: '', agents: [] });
@@ -240,7 +298,7 @@ export class LiveChatService implements QuotaWorkParticipant {
   /** La persona aprueba al agente nuevo antes de que vea el proyecto. */
   async addAgent(id: string, input: LiveNewAgent): Promise<boolean> {
     const session = await this.session(id), agent = newAgent(input), project = this.options.project(this.metas.get(id)!.projectId);
-    if (!await this.options.consent({ kind: 'agent', project, agents: await this.describe([agent]), check: null })) return false;
+    if (!await this.approved({ kind: 'agent', project, agents: await this.describe([agent]), check: null })) return false;
     session.addAgent(agent.provider, agent.model, agent.effort);
     return true;
   }
@@ -253,7 +311,7 @@ export class LiveChatService implements QuotaWorkParticipant {
   async setCheck(id: string, value: string | null): Promise<boolean> {
     const session = await this.session(id), meta = this.metas.get(id)!, check = command(value);
     if (check === meta.check) return true;
-    if (check && !await this.options.consent({ kind: 'check', project: this.options.project(meta.projectId), agents: [], check })) return false;
+    if (check && !await this.approved({ kind: 'check', project: this.options.project(meta.projectId), agents: [], check })) return false;
     meta.check = check;
     session.setCheck(this.checkFor(id, check));
     return true;
@@ -300,6 +358,7 @@ export class LiveChatService implements QuotaWorkParticipant {
   async close(): Promise<void> {
     this.closed = true;
     clearTimeout(this.trimming);
+    this.signing?.abort();
     const suspended = this.suspend();
     // Soltar dependencias son cientos de megas y puede quedar a medias: se termina la próxima vez.
     await Promise.all([suspended, ...[...this.ending.values()].filter(end => end !== this.lightening)]);
@@ -356,6 +415,11 @@ export class LiveChatService implements QuotaWorkParticipant {
       skills: agent => {
         if (!equipped.has(agent)) return null;
         try { return this.activeSkills(project); } catch { return null; }
+      },
+      remembered: key => this.permits.allowsAction(project, key),
+      remember: keys => {
+        try { this.permits.allowActions(project, keys, key => coverName(key.replace(/^tool /, ''))); return true; }
+        catch { session.warn('No se pudo guardar ese permiso. Vale solo para esta conversación.'); return false; }
       },
       open: async (spec, { folder: cwd, ...connection }) => {
         const source = this.options.clients[spec.provider], executable = source.executable();

@@ -31,6 +31,14 @@ function fixture(t: TestContext) {
   return { home, data, library, organization, locations, skill, write };
 }
 
+test('las skills que trae un cliente se ofrecen, pero se distinguen de las de la persona', async t => {
+  const f = fixture(t);
+  f.skill('resumen', 'Prepara el resumen.');
+  f.skill('.system/crear', 'Crea otra skill.');
+  const { candidates } = await f.library.scan('skill');
+  assert.deepEqual(candidates.map(({ name, bundled }) => [name, bundled]).sort(), [['.system/crear', true], ['resumen', undefined]]);
+});
+
 test('descubre copias locales, versiones de caché y plugins nativos sin ejecutar componentes ni copiar llaves', async t => {
   const f = fixture(t);
   const text = 'Prepara el resumen.';

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { LiveAction, LiveAgentView, LiveClashSides, LiveSessionView } from '../../../../../packages/contracts/src/live-chat.ts';
+import type { LiveAction, LiveAgentView, LiveAnswer, LiveClashSides, LiveSessionView } from '../../../../../packages/contracts/src/live-chat.ts';
 import { stripIpcErrorPrefix } from '../acp-feedback.ts';
+import { ConnectButton } from '../agent-accounts.tsx';
 import { LocalDialog } from '../chat-requests.tsx';
 import { compareLines } from '../ui/code-review.tsx';
 import { designStep, doing, isOf, renewal, type ItemOf } from './live-model.ts';
@@ -18,7 +19,7 @@ const visible = (order: string) => order.replaceAll('\r\n', '\n').replace(/(?![\
 
 function Ask({ item, agent, answered }: { item: ItemOf<'permission'>; agent: LiveAgentView; answered: () => void }) {
   const { id, act } = useLiveTools();
-  const answer = (value: 'once' | 'session' | 'deny') => ({
+  const answer = (value: LiveAnswer) => ({
     'data-live-answer': [id, item.id, value].join(':'), act, run: () => live().answer(id, item.id, value).then(answered),
   });
   const covers = item.covers?.join(', '), order = visible(item.title);
@@ -28,6 +29,9 @@ function Ask({ item, agent, answered }: { item: ItemOf<'permission'>; agent: Liv
     <div className="lc-row">
       <Do {...answer('once')} className="button lc-allow">Permitir una vez</Do>
       <Do {...answer('session')} title={covers ? 'Con cualquier opción que no salga de la copia, la pida quien la pida' : 'Vale para esta misma petición, la haga quien la haga'}>{covers ? `Permitir ${covers} en esta conversación` : 'Permitir en esta conversación'}</Do>
+      {covers && !item.network && <Do {...answer('always')} title={item.action === 'command'
+        ? 'También en las próximas conversaciones de este proyecto, aunque los agentes cambien lo que esa orden ejecuta. Puedes retirarlo en los permisos del chat'
+        : 'También en las próximas conversaciones de este proyecto. Puedes retirarlo en los permisos del chat'}>Siempre en este proyecto</Do>}
       <Do {...answer('deny')} className="button lc-danger">No permitir</Do>
       <small>{item.action !== 'command' ? '' : agent.provider === 'codex' ? 'Se ejecuta fuera de su espacio protegido, con tu usuario de Windows' : 'Se ejecuta con tu usuario de Windows: puede salir de su copia'}</small>
     </div>
@@ -82,6 +86,7 @@ function Paused({ agent }: { agent: LiveAgentView }) {
         <Do act={act} className="button primary" run={() => live().configure(id, agent.id, choice.model, choice.effort).then(close)}>Usar este modelo</Do>
       </>}</Menu>}
       {reason === 'check' && <Do act={act} run={() => live().join(id, agent.id, true)}>Unir de todos modos</Do>}
+      {reason === 'account' && <ConnectButton provider={agent.provider} done={info => { if (!info.problem) void act(() => live().retry(id, agent.id)); }} />}
       {again(reason === 'clash' || reason === 'check' ? 'Que lo intente otra vez' : 'Reintentar')}
       {(reason === 'clash' || reason === 'check') && <button type="button" className="button lc-danger" onClick={() => confirm({
         title: `¿Descartar el trabajo de ${agent.name}?`, text: 'Se borra lo que no ha unido. Lo que ya está en tu carpeta no cambia.', action: 'Descartar', run: () => live().discard(id, agent.id),

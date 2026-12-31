@@ -146,7 +146,7 @@ export async function openLiveCodex(options: LiveCodexOptions): Promise<LiveAgen
       onEvent({
         type: 'permission', id: key, action: host ? 'web' : command ? 'command' : 'edit',
         // Sin nombres, lo que se conteste no debe valer para otro cambio.
-        title: host || command || (root ? shownPath(cwd, root) + (files ? ` (${files})` : '') : files || `Archivos fuera de su copia (${item})`), detail: oneLine(text(params.reason)),
+        title: host || command || (root ? shownPath(cwd, root) + (files ? ` (${files})` : '') : files || `Archivos fuera de su copia (${item})`), detail: oneLine([text(params.reason), host && command].filter(Boolean).join(' · ')), ...(host && { network: true as const }),
       });
     } else if (method === 'item/permissions/requestApproval') server.send({ id, result: { permissions: {}, scope: 'turn' } });
     else if (method === 'mcpServer/elicitation/request') server.send({ id, result: { action: 'decline', content: null } });

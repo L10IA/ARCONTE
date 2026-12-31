@@ -1,3 +1,4 @@
+import { pickProject } from './chat-shell.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -104,8 +105,7 @@ export async function withLive(files: Record<string, string>, use: (world: LiveW
 export async function openTeam({ page, project }: LiveWorld, clients: readonly string[]) {
   await page.reload();
   await page.getByTestId('nav-direct-chat').click();
-  await page.getByTestId('chat-project').selectOption(project.id);
-  await page.getByTestId('chat-mode-live').click();
+  await pickProject(page, project.id);
   await chooseTeam(page, clients);
 }
 

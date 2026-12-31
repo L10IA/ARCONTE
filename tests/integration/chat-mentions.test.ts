@@ -42,7 +42,7 @@ test('Chat · falla el reparto entero ante destinatarios incompatibles, ambiguos
     '@codex \u200b', '@codex hola\u202e', '@codex a\ud800', '@codex hola @constructor prueba',
   ]) assert.throws(() => parseMentions(text));
   for (const alias of ['@Gemini', '@antigravity', '@agy']) {
-    assert.throws(() => parseMentions('@codex hola\n' + alias + ' coordina'), /supervisión.*Chat directo/);
+    assert.throws(() => parseMentions('@codex hola\n' + alias + ' coordina'), /supervisión.*el chat/);
   }
 });
 

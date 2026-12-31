@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { SlashEntry } from '../../../../../../packages/contracts/src/extension-review.ts';
 import type { ForgeTab } from '../../forge-workspace.tsx';
 import { ChatInvocation } from '../../chat-invocation.tsx';
@@ -7,6 +7,8 @@ import { plausibleAddress } from '../../remote-mcp-panel.tsx';
 import { ActionIcon, ForjaWordmark } from '../../ui/icons.tsx';
 import { openLocalExtensionImporter } from '../../ui/local-extension-entry.ts';
 import type { ExtensionLibraryTarget } from '../../ui/local-extension-importer.tsx';
+import type { ForgeChatRenderer } from './ForgeAcquisitionSection.tsx';
+import { ForgeMaker } from './ForgeMaker.tsx';
 import { useForgeProjectState } from './use-forge-project-state.ts';
 import { searchTools, useForgeInventory, type ForgeTool } from './use-forge-inventory.ts';
 import './forge-studio.css';
@@ -23,7 +25,16 @@ interface Props {
   area: ForgeArea;
   select: (area: ForgeArea) => void;
   projectId: string;
+  projectName: string;
   selector: ReactNode;
+  /** Lo que llega escrito desde el chat o desde una sugerencia. */
+  ask: { seq: number; text: string } | null;
+  advanced: boolean;
+  setAdvanced: (open: boolean) => void;
+  notices: ReactNode;
+  children: ReactNode;
+  renderChat?: ForgeChatRenderer;
+  onUseInChat?: (projectId: string, command: string) => void;
   heading: RefObject<HTMLHeadingElement | null>;
   pending: number;
   suggestions: ReactNode;
@@ -40,19 +51,35 @@ function SearchExamples({ choose }: { choose: (text: string) => void }) {
   </div>;
 }
 
-export function ForgeStudio({active, area, select, projectId, selector, heading, pending, suggestions, openTool, manage}: Props) {
+export function ForgeStudio({active, area, select, projectId, projectName, selector, heading, pending, suggestions, openTool, manage,
+  ask, advanced, setAdvanced, notices, children, renderChat, onUseInChat}: Props) {
   const { tools, ready, failed, refresh } = useForgeInventory(active, projectId || null);
-  const [query, setQuery] = useForgeProjectState(projectId, '');
-  const [request, setRequest] = useForgeProjectState(projectId, '');
+  // Lo escrito no cambia con el proyecto: muchas veces se elige después de contar qué hace falta.
+  const [query, setQuery] = useState('');
+  const [making, setMaking] = useForgeProjectState<'agent' | 'hand' | ''>(projectId, '');
+  const [waiting, setWaiting] = useState<'agent' | 'hand' | ''>('');
   const [search, setSearch] = useForgeProjectState(projectId, '');
   const [filter, setFilter] = useState<Filter>('all');
   const [limit, setLimit] = useState(30);
   const [modal, setModal] = useState<Modal | null>(null);
   const tabs = useRef<Partial<Record<ForgeArea, HTMLButtonElement | null>>>({});
-  const title = useRef<HTMLHeadingElement>(null);
+  const box = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLHeadingElement>(null);
   const librarySearch = useRef<HTMLInputElement>(null);
-  const [submission, setSubmission] = useState(0);
-  useLayoutEffect(() => { if (submission) title.current?.focus(); }, [submission]);
+  const answered = useRef(0);
+  useEffect(() => {
+    if (!active || !ask || answered.current === ask.seq) return;
+    answered.current = ask.seq;
+    const text = ask.text.replace(/\s+/g, ' ').trim().slice(0, 800);
+    if (text) { setQuery(text); setMaking(''); }
+    // Al cambiar de vista, la ventana enfoca el contenido en el cuadro siguiente.
+    requestAnimationFrame(() => box.current?.focus());
+  }, [active, ask, setMaking]);
+  useEffect(() => {
+    if (!projectId || !waiting) return;
+    setMaking(waiting);
+    setWaiting('');
+  }, [projectId, waiting, setMaking]);
   // The shell displays the header before it finishes activating the workspace.
   // Preserve an explicit setup click during that transition. Never carry a
   // dialog across projects or back into FORJA after leaving the workspace.
@@ -61,20 +88,23 @@ export function ForgeStudio({active, area, select, projectId, selector, heading,
   }, [active, projectId]);
   const consoles = tools.filter(item => item.command && item.kind !== 'skill');
   const counts = { home: pending, capture: 0, library: tools.length, consoles: consoles.length };
+  const request = query.trim();
   const address = /^[a-z][a-z0-9+.-]*:\/\//i.test(request);
   const compatible = address && plausibleAddress(request);
-  const matches = area === 'capture' && !address && request ? searchTools(tools, request) : [];
+  const matches = !address && request ? searchTools(tools, request) : [];
   const library = area === 'consoles' ? consoles : tools;
   const visible = searchTools(library.filter(tool => area === 'consoles' || filter === 'all' || tool.kind === filter), search);
   function activate(next: ForgeArea) {
     select(next);
     setLimit(30);
-    tabs.current[next]?.focus();
+    if (advanced) { tabs.current[next]?.focus(); return; }
+    setAdvanced(true);
+    requestAnimationFrame(() => tabs.current[next]?.focus());
   }
-  function capture(task = query) {
-    setRequest(task.trim());
-    activate('capture');
-    setSubmission(value => value + 1);
+  function create(how: 'agent' | 'hand') {
+    if (projectId) { setMaking(how); return; }
+    setWaiting(how);
+    document.getElementById('forge-isolated-project')?.focus();
   }
   function searchLibrary(text: string) {
     setSearch(text);
@@ -86,13 +116,14 @@ export function ForgeStudio({active, area, select, projectId, selector, heading,
     setModal(null);
     refresh();
     // Updating the list can remove the control that opened the console.
-    requestAnimationFrame(() => tabs.current[area]?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => (advanced ? tabs.current[area] : box.current)?.focus({ preventScroll: true }));
   }
   function setup(serverId?: string, url?: string) {
     setModal({projectId, serverId, address: url});
   }
   function row(item: ForgeTool) {
     const { command, extension, target } = item;
+    const usable = item.kind === 'skill' && command && projectId && onUseInChat;
     return <article key={item.id} className="fs-tool" data-kind={item.kind}>
       <div><h4><bdi>{item.name}</bdi></h4>{command && <code translate="no">/{command.command}</code>}
         {command?.endpoint && <div><bdi translate="no">{command.endpoint}</bdi></div>}</div>
@@ -102,7 +133,8 @@ export function ForgeStudio({active, area, select, projectId, selector, heading,
         : command?.program !== undefined ? 'Código de texto v1' : item.state}</span>
       <div className="fs-actions">
         {target && <button type="button" className="button" onClick={() => openTool(target)}>Abrir herramienta</button>}
-        {command && <button type="button" className="button primary" onClick={() => setModal({ projectId, command })}>
+        {usable && <button type="button" className="button primary" onClick={() => onUseInChat(projectId, command.command)}>Usar en el chat</button>}
+        {command && <button type="button" className={usable ? 'button' : 'button primary'} onClick={() => setModal({ projectId, command })}>
           {item.kind === 'skill' || (item.kind === 'plugin' && command.program === undefined)
             ? 'Ver instrucciones' : 'Abrir consola'}</button>}
         {extension && manage && <button type="button" className="button" onClick={() => manage(extension)}>Administrar</button>}
@@ -112,9 +144,8 @@ export function ForgeStudio({active, area, select, projectId, selector, heading,
     </article>;
   }
   const catalog = area === 'library' || area === 'consoles';
-  const noMatches = area === 'capture' && ready && !!request && !address && !matches.length;
-  const examples = <SearchExamples choose={text => { setQuery(text); capture(text); }}/>;
-  return <div className="forge-studio" data-testid="forge-studio">
+  return <>
+  <div className="forge-studio" data-testid="forge-studio">
     <header className="forge-studio-band">
       <div className="fs-top">
         <h1 id="forge-title" ref={heading} tabIndex={-1}>
@@ -127,13 +158,51 @@ export function ForgeStudio({active, area, select, projectId, selector, heading,
         </h1>
         {selector}
       </div>
-      <form className="fs-ask" onSubmit={event => { event.preventDefault(); capture(); }}>
-        <input type="search" autoComplete="off" spellCheck={false} maxLength={512} value={query}
-          aria-label="Qué necesitas" onChange={event => setQuery(event.target.value)}
-          placeholder="Describe una tarea o pega la dirección pública de un servidor MCP"/>
-        <button className="button primary" type="submit"><ActionIcon name="search"/>{areas.capture}</button>
+      <form className="fs-ask" onSubmit={event => { event.preventDefault(); results.current?.focus(); }}>
+        <label htmlFor="forge-need">¿Qué herramienta necesitas?</label>
+        <input id="forge-need" ref={box} type="search" autoComplete="off" spellCheck={false} maxLength={800} value={query}
+          onChange={event => setQuery(event.target.value)} placeholder="Por ejemplo, resumir las notas de una reunión"/>
+        <button className="button" type="submit"><ActionIcon name="search"/>Buscar</button>
       </form>
-      {!query.trim() && !noMatches && !catalog && <div className="fs-ask-examples">{examples}</div>}
+      {!request && !making && <div className="fs-ask-examples"><SearchExamples choose={text => { setQuery(text); box.current?.focus(); }}/></div>}
+    </header>
+    <div className="fs-space">
+      {request && !making && <div className="fs-step">
+        {address ? compatible ? <>
+          <h2 ref={results} tabIndex={-1}>Revisa el destino antes de conectar</h2><code translate="no">{request}</code>
+          <button type="button" className="button primary" onClick={() => setup(undefined, request)}>Preparar conexión MCP</button>
+        </> : <p role="alert">Usa una dirección MCP pública con HTTPS, sin claves ni parámetros. No se ha enviado nada.</p>
+        : <>
+          <h2 ref={results} tabIndex={-1}>{matches.length ? 'Esto ya lo tienes' : ready ? 'Todavía no tienes nada así' : 'Buscando en tu biblioteca…'}</h2>
+          {matches.slice(0, 4).map(row)}
+          {matches.length > 4 && <button type="button" className="button" onClick={() => {
+            setSearch(request); setFilter('all'); activate('library');
+          }}>Ver todas las coincidencias</button>}
+        </>}
+      </div>}
+      {!making && !address && <div className="fs-create">
+        <div className="fs-actions">
+          <button type="button" className="button primary" data-testid="forge-create" onClick={() => create('agent')}>Crearla con un agente</button>
+          <button type="button" className="button" data-testid="forge-create-by-hand" onClick={() => create('hand')}>Escribirla yo</button>
+        </div>
+        {waiting ? <p role="alert">Elige arriba el proyecto donde la usarás.</p>
+          : <p>La revisas, la instalas y la usas en el chat.</p>}
+      </div>}
+      <ForgeMaker active={active} open={!!making} byHand={making === 'hand'} projectId={projectId} projectName={projectName}
+        need={address ? '' : request} renderChat={renderChat} close={() => { setMaking(''); box.current?.focus(); }} onUseInChat={onUseInChat}/>
+    </div>
+    {active && modal && modal.projectId === projectId && (modal.command
+      ? <ChatInvocation entry={modal.command} projectId={projectId || null} args="" max={0} close={close}/>
+      : <LocalMcpPanel close={close} initialServer={modal.serverId} initialAddress={modal.address}/>)}
+  </div>
+  {notices}
+  <details className="forge-advanced" data-testid="forge-advanced" open={advanced}
+    onToggle={event => setAdvanced(event.currentTarget.open)}>
+    <summary><strong>Avanzado</strong><span>PDF, imágenes, plugins, servidores MCP y adaptaciones</span>
+      {pending > 0 && <span>Sugerencias pendientes · {pending}</span>}</summary>
+    <div className="forge-view">
+    <div className="forge-studio">
+    <header className="forge-studio-band">
       <div className="fs-nav" role="tablist" aria-label="Espacios de FORJA" onKeyDown={event => {
         const current = sequence.indexOf(area);
         const next = event.key === 'ArrowRight' ? (current + 1) % sequence.length :
@@ -169,25 +238,7 @@ export function ForgeStudio({active, area, select, projectId, selector, heading,
         {suggestions}
       </div>
       {area === 'capture' && <>
-        <h2 ref={title} tabIndex={-1}>Captar una herramienta</h2>
-        <p>La búsqueda se hace en tu biblioteca. Conectar un servidor o pedir una revisión requiere otro paso.</p>
-        {address ? <div className="fs-step">
-          {compatible ? <>
-            <h3>Revisa el destino antes de conectar</h3><code translate="no">{request}</code>
-            <button type="button" className="button primary" onClick={() => setup(undefined, request)}>Preparar conexión MCP</button>
-          </> : <p role="alert">Usa una dirección MCP pública con HTTPS, sin claves ni parámetros. No se ha enviado nada.</p>}
-        </div> : request && <div className="fs-step">
-          <h3>Coincidencias en tu biblioteca</h3>
-          <p><bdi>{request}</bdi></p>
-          {noMatches && <>
-            <p>Nada coincide. Prueba otra descripción o elige un origen.</p>
-            {examples}
-          </>}
-          {matches.slice(0, 4).map(row)}
-          {matches.length > 4 && <button type="button" className="button" onClick={() => {
-            setSearch(request); setFilter('all'); activate('library');
-          }}>Ver todas las coincidencias</button>}
-        </div>}
+        <h2>Captar una herramienta</h2>
         <div className="fs-step">
           <h3>Elige el origen</h3>
           <div className="fs-start">
@@ -240,8 +291,9 @@ export function ForgeStudio({active, area, select, projectId, selector, heading,
         </div>
       </>}
     </section>
-    {active && modal && modal.projectId === projectId && (modal.command
-      ? <ChatInvocation entry={modal.command} projectId={projectId || null} args="" max={0} close={close}/>
-      : <LocalMcpPanel close={close} initialServer={modal.serverId} initialAddress={modal.address}/>)}
-  </div>;
+    </div>
+    {children}
+    </div>
+  </details>
+  </>;
 }

@@ -1,3 +1,4 @@
+import { pickMode, pickProject } from './helpers/chat-shell.ts';
 import { _electron, expect, test, type ElectronApplication, type Page } from '@playwright/test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -125,10 +126,11 @@ async function withChat(check: (page: Page, app: ElectronApplication) => Promise
     await page.getByTestId('nav-direct-chat').waitFor();
     await app.evaluate(fixture);
     await page.getByTestId('nav-direct-chat').click();
-    await page.getByTestId('chat-create-project').click();
-    await page.getByRole('button', { name: 'Elegir carpeta', exact: true }).click();
+    await page.getByTestId('chat-project').click(); await page.getByTestId('chat-create-project').click();
+    await page.getByRole('dialog', { name: 'Crear proyecto' }).getByRole('button', { name: 'Elegir carpeta', exact: true }).click();
     await expect(page.getByLabel('Nombre del proyecto', { exact: true })).toHaveValue('Estudio');
     await page.getByTestId('chat-project-confirm').click();
+    await pickMode(page, 'direct');
     await page.getByTestId('chat-provider').selectOption('gemini');
     await expect(page.getByTestId('chat-provider')).toHaveAccessibleDescription(/Chat supervisado.*fuera del proyecto/);
     await expect(page.getByTestId('chat-prompt')).toHaveAccessibleDescription(/Chat supervisado.*fuera del proyecto/);
@@ -158,14 +160,14 @@ test('Chat directo · Gemini usa el catálogo ACP, continúa y cancela el hilo d
     await expect(field).toHaveValue('');
     await page.screenshot({ path: info.outputPath('gemini-turno.png') });
     await field.fill('Borrador del hilo');
-    await page.getByTestId('chat-project').selectOption('');
+    await pickProject(page, '', 'direct');
     await expect(page.getByTestId('inbox-prompt')).toHaveValue('');
-    await page.getByTestId('chat-project').selectOption('uno');
+    await pickProject(page, 'uno', 'direct');
     await expect(field).toHaveValue('Borrador del hilo');
     await page.getByRole('button', { name: 'Ver en Proyectos', exact: true }).click();
     await expect(page.locator('#acp-active-task')).toContainText('¿Qué entregas siguen pendientes?');
     await expect(page.locator('#acp-prompt')).toHaveValue('');
-    await page.getByRole('button', { name: 'Abrir en Chat directo', exact: true }).click();
+    await page.getByRole('button', { name: 'Abrir en el chat', exact: true }).click();
     await expect(transcript).toContainText('tres entregas');
     await expect(field).toHaveValue('Borrador del hilo');
     await page.getByTestId('chat-new').click();
@@ -250,7 +252,7 @@ test('Chat directo · una tarea que termina no cambia el destino del borrador', 
     });
     await page.getByRole('button', { name: 'Inicio', exact: true }).click();
     await page.getByTestId('nav-direct-chat').click();
-    await page.getByTestId('chat-project').selectOption('dos');
+    await pickProject(page, 'dos', 'direct');
     await provider.selectOption('antigravity');
     await expect(page.getByTestId('chat-transcript')).toContainText('Verifica el pedido');
     const prompt = page.getByTestId('chat-prompt');
@@ -259,9 +261,9 @@ test('Chat directo · una tarea que termina no cambia el destino del borrador', 
     await expect(page.getByTestId('chat-send')).toBeEnabled();
     await expect(prompt).toHaveValue('¿Y el envío?');
     await expect(page.getByTestId('chat-transcript')).toContainText('Verifica el pedido');
-    await page.getByTestId('chat-project').selectOption('uno');
+    await pickProject(page, 'uno', 'direct');
     await expect(prompt).toHaveValue('');
-    await page.getByTestId('chat-project').selectOption('dos');
+    await pickProject(page, 'dos', 'direct');
     await expect(prompt).toHaveValue('¿Y el envío?');
   });
 });

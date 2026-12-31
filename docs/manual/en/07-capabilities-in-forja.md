@@ -1,6 +1,17 @@
 # 7. Adapt external tools in FORJA
 
-Open **FORJA** and choose **Adapt a tool**. You can start from the idea of any tool you want to use locally. Where you begin depends on what you already have.
+## Create a tool for the chat
+
+1. Open **FORJA** and use **What tool do you need?** to say what you want to achieve. If you already have something similar, it appears below.
+2. Choose the project and click **Create it with an agent**. Check what will be sent, ask for the draft and apply the changes you want. With **I'll write it** you write it by hand, with no agent.
+3. Correct the name, what it's for and the instructions. Click **Review and install**: an agent reviews the text with your permission and you confirm the installation.
+4. Click **Use in chat**. The command is left written in the project's chat and you decide when to send it.
+
+You can also type `/forja` in the chat. Everything else in this guide is under **Advanced**, on the same screen.
+
+## Adapt an external tool
+
+Under **Advanced**, choose **Adapt a tool**. You can start from the idea of any tool you want to use locally. Where you begin depends on what you already have.
 
 | What do you have? | Where do you start? | What do you get? |
 | --- | --- | --- |
@@ -11,16 +22,16 @@ Open **FORJA** and choose **Adapt a tool**. You can start from the idea of any t
 
 ## Find, add and try tools in the workshop
 
-FORJA opens in the **Capability workshop**. In **What do you need?**, describe a task or paste a public MCP server address. Below it there are four spaces.
+In **What tool do you need?**, describe a task or paste a public MCP server address. Under **Advanced** there are four spaces.
 
 | Space | What it is for |
 | --- | --- |
 | **For you** | Shortcuts to **Add a tool**, **Work with PDFs** and **Optimize an image**. |
-| **Find tools** | Searches your library for what you described. If nothing matches, select a source: **Import skills**, **Import plugins** or **Connect HTTPS server**. |
+| **Find tools** | Brings in a tool from outside. Select a source: **Import skills**, **Import plugins** or **Connect HTTPS server**. |
 | **Library** | Brings together the tools built into FORJA, local and remote MCP servers, plugins and skills. Search by name or function, filter by type and use **Open tool**, **Manage** or **Manage server**. |
 | **Consoles** | Try a tool with **Open console**. The result stays in that view and does not go to the chat. |
 
-The search in **Find tools** only looks in your library. To connect a server, paste a public HTTPS address for MCP without keys or parameters, check the destination and choose **Set up MCP connection**. Nothing is sent before that step.
+The box at the top only searches your library. To connect a server, paste a public HTTPS address for MCP without keys or parameters, check the destination and choose **Set up MCP connection**. Nothing is sent before that step.
 
 With your permission, an agent can review third-party content. The review may use your quota. For a remote catalog it does not check the server's code. Only you confirm installation in ARCONTE.
 

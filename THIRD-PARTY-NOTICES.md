@@ -61,7 +61,7 @@ This document is deterministically generated from `package-lock.json` (lockfileV
 | `@esbuild/win32-arm64` | `0.28.2` | MIT |
 | `@esbuild/win32-ia32` | `0.28.2` | MIT |
 | `@esbuild/win32-x64` | `0.28.2` | MIT |
-| `@isaacs/nonrecursive-glob-match` | `1.1.0` | BlueOak-1.0.0 |
+| `@isaacs/nonrecursive-glob-match` | `1.1.14` | BlueOak-1.0.0 |
 | `@malept/cross-spawn-promise` | `2.0.0` | Apache-2.0 |
 | `@malept/flatpak-bundler` | `0.4.0` | MIT |
 | `@noble/hashes` | `1.8.0` | MIT |
@@ -144,7 +144,7 @@ This document is deterministically generated from `package-lock.json` (lockfileV
 | `boolean` | `3.2.0` | MIT |
 | `brace-expansion` | `1.1.22` | MIT |
 | `brace-expansion` | `2.1.8` | MIT |
-| `brace-expansion` | `5.0.13` | MIT |
+| `brace-expansion` | `5.1.6` | MIT |
 | `buffer-from` | `1.1.2` | MIT |
 | `builder-util` | `26.16.0` | MIT |
 | `builder-util-runtime` | `9.7.0` | MIT |
@@ -270,7 +270,7 @@ This document is deterministically generated from `package-lock.json` (lockfileV
 | `isexe` | `4.0.0` | BlueOak-1.0.0 |
 | `jake` | `10.9.4` | Apache-2.0 |
 | `jiti` | `2.7.0` | MIT |
-| `js-yaml` | `4.3.2` | MIT |
+| `js-yaml` | `4.3.3` | MIT |
 | `json-buffer` | `3.0.1` | MIT |
 | `json-schema-traverse` | `1.0.0` | MIT |
 | `json-stringify-safe` | `5.0.1` | ISC |
@@ -338,7 +338,7 @@ This document is deterministically generated from `package-lock.json` (lockfileV
 | `mime-types` | `2.1.35` | MIT |
 | `mimic-response` | `1.0.1` | MIT |
 | `mimic-response` | `3.1.0` | MIT |
-| `minimatch` | `11.0.10` | BlueOak-1.0.0 |
+| `minimatch` | `11.0.25` | BlueOak-1.0.0 |
 | `minimatch` | `3.1.5` | ISC |
 | `minimatch` | `5.1.9` | ISC |
 | `minimist` | `1.2.8` | MIT |
@@ -425,7 +425,7 @@ This document is deterministically generated from `package-lock.json` (lockfileV
 | `style-to-object` | `2.0.2` | MIT |
 | `sumchecker` | `3.0.1` | Apache-2.0 |
 | `supports-color` | `7.2.0` | MIT |
-| `tar` | `8.1.12` | BlueOak-1.0.0 |
+| `tar` | `8.2.2` | BlueOak-1.0.0 |
 | `temp` | `0.9.4` | MIT |
 | `temp-file` | `3.4.0` | MIT |
 | `tiny-async-pool` | `1.3.0` | MIT |

@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import type { DesktopSnapshot } from '../../desktop-api.ts';
+import { AgentAccounts } from '../agent-accounts.tsx';
 import { ActionIcon } from './icons.tsx';
-import { ModelSymbol } from './model-identity.tsx';
 import { WorkspaceScene } from './workspace-art.tsx';
 import { WorkspaceMigrationDialog } from './workspace-migration-dialog.tsx';
 import { openLocalExtensionImporter } from './local-extension-entry.ts';
@@ -9,19 +8,10 @@ import { FeatureMap, type GuideNavigation } from './feature-map.tsx';
 import { DelegationPractice } from './delegation-practice.tsx';
 import './onboarding-guide.css';
 
-type ToolAvailability = DesktopSnapshot['tools'][number]['availability'];
-
 const storageKey = 'arconte.onboarding.dismissed';
-const statusLabels: Record<ToolAvailability, string> = {
-  verified: 'Perfil local encontrado',
-  'available-unverified': 'Detectado',
-  unavailable: 'Sin detectar',
-  'needs-user-login': 'Requiere acceso',
-  unsupported: 'No compatible',
-};
 const steps = [
   { name: 'Bienvenida', title: '¿Qué quieres hacer?', scene: 'welcome', description: 'Empieza con un agente o combina varios en el mismo proyecto. Puedes practicar sin conectar una cuenta.' },
-  { name: 'Primer encargo', title: 'Prueba con tu primer encargo', scene: 'connections', description: 'Abre Proyectos para delegar una tarea. Indica el resultado que esperas, dónde buscar y qué debe quedar intacto.' },
+  { name: 'Primer encargo', title: 'Conecta un agente y pide algo', scene: 'connections', description: 'Con un agente basta para empezar. Indica el resultado que esperas, dónde buscar y qué debe quedar intacto.' },
   { name: 'Trae tu trabajo', title: 'Trae tus conversaciones y proyectos', scene: 'progress', description: 'Este paso es opcional. Importa los historiales locales y elige qué carpetas guardar como proyectos. Los originales se conservan.' },
   { name: 'LIENZO y FORJA', title: 'Conoce los productos de ARCONTE', scene: 'progress', description: 'Cada producto tiene su propia guía. Puedes pausarla y retomarla desde Ayuda en cualquier momento.' },
   { name: 'Permisos', title: 'Decide qué cambios autorizar', scene: 'review', description: 'Si aparece una solicitud, revisa la acción, la carpeta y los archivos afectados. Recházala si algo no coincide con tu encargo.' },
@@ -74,12 +64,9 @@ function LearningButton({ practice = false, onNavigate }: { practice?: boolean; 
   </>;
 }
 
-export function OnboardingGuide({ tools, onNavigate, onOpenSideChat, onProbeSessions, probingSessions = false }: {
-  tools: DesktopSnapshot['tools'];
+export function OnboardingGuide({ onNavigate, onOpenSideChat }: {
   onNavigate: GuideNavigation;
   onOpenSideChat?: () => void;
-  onProbeSessions?: () => void;
-  probingSessions?: boolean;
 }) {
   const [dismissed, setDismissed] = useState(readDismissed);
   useEffect(() => {
@@ -164,49 +151,34 @@ export function OnboardingGuide({ tools, onNavigate, onOpenSideChat, onProbeSess
           {step === 0 && <>
             <ul className="onboarding-benefits onboarding-intents">
               <li><button className="button" type="button" onClick={() => onNavigate('chat')}><ActionIcon name="chat" />Preguntar a un modelo</button>
-                <p>Abre Chat directo para hacer una consulta o explorar una idea.</p></li>
-              <li><button className="button" type="button" onClick={() => onNavigate('projects')}><ActionIcon name="folder" />Delegar a un agente</button>
-                <p>Elige una carpeta en Proyectos, escribe el encargo y sigue los avances.</p></li>
+                <p>Abre el chat para hacer una consulta o explorar una idea.</p></li>
+              <li><button className="button" type="button" onClick={() => onNavigate('chat')}><ActionIcon name="folder" />Delegar a un agente</button>
+                <p>En el chat, elige una carpeta, pide lo que necesitas y sigue los avances.</p></li>
               <li><button className="button" type="button" onClick={() => onNavigate('tasks')}><ActionIcon name="list" />Anotar una tarea</button>
                 <p>Guarda un pendiente en este equipo. No necesitas conectar un modelo.</p></li>
             </ul>
             <div className="onboarding-quick-actions">
               <LearningButton practice onNavigate={onNavigate} />
-              {!tools.some(tool=>tool.availability==='verified' || tool.availability==='available-unverified') && <button className="button" type="button" onClick={()=>go(1)}>Cómo conectar un cliente</button>}
+              <button className="button" type="button" onClick={()=>go(1)}><ActionIcon name="link" />Conectar un agente</button>
               <button type="button" className="button" onClick={() => go(2)}><ActionIcon name="history" />Ya tengo conversaciones</button>
               <button type="button" className="button" onClick={() => go(4)}><ActionIcon name="shield" />Cómo funcionan los permisos</button>
             </div>
           </>}
           {step === 1 && <>
+            <AgentAccounts />
             <ol className="onboarding-instructions">
-              <li>Abre un proyecto. Si es nuevo, elige una carpeta, ponle un nombre y pulsa <strong>Guardar proyecto</strong>.</li>
-              <li>Elige el agente y confirma el modelo. Con Antigravity, pulsa <strong>Conectar agente</strong> y revisa el permiso.</li>
-              <li>Escribe tu instrucción y comprueba el destino antes de enviarla. Sigue la respuesta en la conversación y revisa cada permiso en el diálogo de ARCONTE.</li>
+              <li>Conecta aquí al menos un agente. Usa la cuenta con la que ya entras en su programa.</li>
+              <li>Abre el chat y elige una carpeta. El agente trabaja en su propia copia y lo que termina llega solo a la tuya.</li>
+              <li>Pide lo que necesitas. Verás cada cambio, podrás deshacerlo y podrás guardar los permisos que uses a menudo.</li>
             </ol>
             <blockquote className="onboarding-example">«Busca en la carpeta del proyecto las instrucciones de instalación. Resume los pasos y cita el archivo sin modificarlo».</blockquote>
             <div className="onboarding-quick-actions">
-              <button className="button primary" type="button" onClick={() => onNavigate('projects')}>Abrir Proyectos</button>
+              <button className="button primary" type="button" onClick={() => onNavigate('chat')}>Abrir el chat</button>
               <LearningButton practice onNavigate={onNavigate} />
-            </div>
-            <div className="guide-gemini">
-              <p>Para conversar con Gemini, inicia sesión en Antigravity. En Chat directo elige <strong>Gemini · Antigravity</strong> y revisa los modelos disponibles. No necesitas instalar Gemini CLI.</p>
-              <button className="button" type="button" onClick={() => onNavigate('chat')}>Abrir Chat directo</button>
-            </div>
-            <h4>Clientes de este equipo</h4>
-            <p className="acp-note">Inicia sesión en el cliente que elijas. Comprobar sesiones busca perfiles locales. El acceso se confirma al conectar. Para usar un modelo por API, abre «Conexiones y llaves».</p>
-            <ul className="onboarding-tools" aria-label="Clientes detectados en el recorrido">
-              {tools.map(tool => <li className="onboarding-tool-card" key={tool.id}>
-                <span className="agent-name"><ModelSymbol model={{ id: tool.id, name: tool.id }} /><strong translate="no">{tool.id}</strong></span>
-                <span className={`agent-state state-${tool.availability}`}>{statusLabels[tool.availability]}</span>
-              </li>)}
-            </ul>
-            <div className="onboarding-quick-actions">
-              {onProbeSessions && <button type="button" className="button" data-testid="onboarding-probe-auth-btn" disabled={probingSessions} onClick={onProbeSessions}>
-                {probingSessions ? 'Comprobando sesiones…' : 'Comprobar sesiones ahora'}
-              </button>}
               <button type="button" className="button" onClick={() => onNavigate('preferences', 'integrations', 'api')}>Conexiones y llaves</button>
               <button type="button" className="button" onClick={() => onNavigate('preferences', 'team')}>Configurar equipo</button>
             </div>
+            <p className="acp-note">Para conversar con Gemini, conecta Antigravity. Para usar un modelo por API, abre «Conexiones y llaves».</p>
           </>}
           {step === 2 && <>
             <p>Las sugerencias provienen de las rutas guardadas en tus conversaciones. Si aparecen muchas, revisa su origen y guarda solo las que uses. También puedes conservar únicamente los historiales.</p>

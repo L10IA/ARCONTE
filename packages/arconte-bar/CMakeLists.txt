@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(ArconteBar VERSION 1.0.1 LANGUAGES C CXX RC)
+project(ArconteBar VERSION 1.0.2 LANGUAGES C CXX RC)
 # Match MSVC's UTF-8 diagnostics so Ninja records included headers correctly.
 if(CMAKE_CXX_CL_SHOWINCLUDES_PREFIX MATCHES "^Nota:")
   set(CMAKE_CXX_CL_SHOWINCLUDES_PREFIX "Nota: inclusión del archivo: ")

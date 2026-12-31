@@ -274,10 +274,16 @@ for (const lang of ['es','en'] as const) test('Barra · pregunta, respuesta y pe
     ]);
     expect(center.isClosed()).toBe(true);
 
-    // Se guarda solo para el mismo destino y alcance. Cambiar el esfuerzo vuelve a exigir revisión.
+    // «Siempre» vale para ese agente con esa cuenta, también con otro esfuerzo. Al retirarlo se vuelve a preguntar.
     const next = await send('Conserva el color elegido para Atlas.');
     expect(next.turns.at(-1)?.status).toBe('completed');
     expect((await ledger()).sent).toHaveLength(3);
+    const harder = await send('Explica por qué encaja con Atlas.','high');
+    expect(harder.turns.at(-1)?.status).toBe('completed');
+    expect((await ledger()).sent).toHaveLength(4);
+    const grants = await desktop.evaluate(async ()=>(await window.arconte.policy.getSnapshot()).chatGrants);
+    expect(grants).toHaveLength(1);
+    await desktop.evaluate(grantId=>window.arconte.policy.revokePermission({grantId}),grants![0]!.id);
     const beforeDeny = wire(await ledger()).length;
     const deniedText = 'Dibuja otro rótulo antes de continuar.';
     const [denied] = await Promise.all([send(deniedText,'high'), (async () => {
@@ -307,7 +313,7 @@ for (const lang of ['es','en'] as const) test('Barra · pregunta, respuesta y pe
     expect((await desktop.evaluate(()=>window.arconte.systemBar.stop())).running).toBe(false);
     await expect.poll(async ()=>(await ledger()).closed).toBe(true);
     const receipt = await ledger();
-    expect(receipt.sent).toHaveLength(3);
+    expect(receipt.sent).toHaveLength(4);
     expect(receipt.blocked).toBe(0);
     expect(wire(receipt)[0]).toEqual({kind:'online'});
     for (const row of wire(receipt)) {
@@ -344,7 +350,7 @@ for (const lang of ['es','en'] as const) test('Barra · pregunta, respuesta y pe
       await expect(push.locator('#deny')).toBeFocused();
       await expect(push.locator('#always')).toBeVisible();
       await screenshot(push,'push-ampliado');
-      expect((await ledger()).sent).toHaveLength(3);
+      expect((await ledger()).sent).toHaveLength(4);
       await push.locator('#confirm').click({noWaitAfter:true});
     })()]);
     expect(asked.turns[0]?.output).toBe(question);
@@ -371,7 +377,7 @@ for (const lang of ['es','en'] as const) test('Barra · pregunta, respuesta y pe
     expect(rejected.turns.at(-1)?.status).toBe('failed');
     await opt(false);
     expect(await hidden()).toBe(true);
-    expect((await ledger()).sent).toHaveLength(5);
+    expect((await ledger()).sent).toHaveLength(6);
     expect((await ledger()).blocked).toBe(0);
     await desktop.evaluate(notifications=>window.arconte.preferences.update({notifications}),
       {...alerts,permission:false,update:true});

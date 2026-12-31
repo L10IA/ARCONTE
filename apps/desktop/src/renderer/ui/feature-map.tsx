@@ -5,7 +5,7 @@ import type { ContextualHelpViewKind } from './contextual-help-content.ts';
 export type Destination = Exclude<ContextualHelpViewKind, 'task' | 'home'>;
 export type GuideNavigation = (destination: Destination, category?: 'integrations' | 'team' | 'backups-data', section?: 'api' | 'hub') => void;
 const labels: Record<Destination, string> = {
-  chat: 'Chat directo', tasks: 'Tareas', projects: 'Proyectos', organization: 'Organización',
+  chat: 'Chat', tasks: 'Tareas', projects: 'Proyectos', organization: 'Organización',
   preferences: 'Configuración', lienzo: 'LIENZO', forge: 'FORJA',
 };
 
@@ -15,7 +15,7 @@ type Topic = { route: Parameters<GuideNavigation>; title: string; body: string }
 const topics: Topic[] = [
   { route: ['projects'], title: 'Delegar una nueva tarea', body: 'Elige una carpeta y un agente. Describe el resultado y los límites. Envía la instrucción y revisa la actividad de esa conversación. Para anotar un pendiente privado, usa Tareas.' },
   { route: ['chat'], title: 'Conversar con un modelo', body: 'Empieza sin carpeta o elige un proyecto. Escribe «Crea un proyecto llamado Atlas» o usa @ para delegar. En Historial puedes buscar una conversación y volver a abrirla.' },
-  { route: ['chat'], title: 'Trabajar con varios agentes en un mismo chat', body: 'Elige un proyecto y pulsa «En equipo». Añade a quienes participan y describe el resultado. Cada agente trabaja en su propia copia y lo que termina se une solo a tu carpeta. Puedes escribir a uno, detenerlo o deshacer su trabajo mientras los demás siguen.' },
+  { route: ['chat'], title: 'Trabajar con varios agentes en un mismo chat', body: 'Elige un proyecto y añade a quienes participan y describe el resultado. Cada agente trabaja en su propia copia y lo que termina se une solo a tu carpeta. Puedes escribir a uno, detenerlo o deshacer su trabajo mientras los demás siguen.' },
   { route: ['chat'], title: 'Elegir Gemini con Antigravity', body: 'Inicia sesión en Antigravity. En el selector de cliente elige «Gemini · Antigravity» y autoriza la conexión al proyecto. Elige una variante disponible y comprueba el modelo confirmado. Gemini CLI es independiente.' },
   { route: ['chat'], title: 'Usar Codex, Claude Code o DeepSeek', body: 'Elige un cliente con sesión iniciada. La continuidad depende del cliente y del hilo. DeepSeek usa la sesión de OpenCode y recibe una consulta independiente en cada turno.' },
   { route: ['projects'], title: 'Guardar una nota en el Chat lateral', body: 'Con un proyecto registrado, abre Entorno y selecciona Chat lateral. Fija un fragmento y anota una idea sin enviarla a un agente. Puedes convertir esa nota en una tarea.' },
@@ -34,7 +34,7 @@ const topics: Topic[] = [
   { route: ['forge'], title: 'Adaptar una herramienta externa en local', body: 'Prepara la ficha con el origen y la licencia. Puedes pedir ajustes en el chat. La ejecución local está limitada a los adaptadores integrados de CSV a JSON y CRC-32 con versiones, firmas y permisos válidos.' },
   ...products.flatMap(product => product.lessons.map(({title, body}): Topic => ({route: [product.id], title, body}))),
   { route: ['preferences', 'team'], title: 'Configurar el equipo de agentes', body: 'Duplica «Equipo base» y asigna los puestos según la tarea y las capacidades de cada agente. Reserva la verificación para alguien que no haya investigado. Guardar la plantilla no inicia encargos.' },
-  { route: ['preferences', 'integrations', 'api'], title: 'Conectar modelos por API', body: 'En Integraciones, abre Conexiones por API. Usa una clave de tu proveedor compatible y revisa sus cargos. Para un cliente con sesión iniciada puedes empezar directamente en Chat directo.' },
+  { route: ['preferences', 'integrations', 'api'], title: 'Conectar modelos por API', body: 'En Integraciones, abre Conexiones por API. Usa una clave de tu proveedor compatible y revisa sus cargos. Para un cliente con sesión iniciada puedes empezar directamente en Chat.' },
   { route: ['preferences'], title: 'Elegir cliente inicial y revisar suscripciones', body: 'En Modelos y suscripciones, elige el cliente inicial. Antes de enviar una consulta, verifica qué cuenta, modelo y servicio utilizarás.' },
   { route: ['preferences'], title: 'Revisar la privacidad y los permisos', body: 'En Privacidad y seguridad, revisa los permisos recordados y el alcance de cada autorización.' },
   { route: ['preferences'], title: 'Ajustar lectura, contraste y movimiento', body: 'En Apariencia y accesibilidad, elige el tamaño de lectura y el contraste. Ajusta las animaciones y los anuncios según tus necesidades.' },

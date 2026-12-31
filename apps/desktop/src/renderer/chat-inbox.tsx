@@ -12,6 +12,9 @@ import { chatDefaultModel, effortLabel } from '../../../../packages/contracts/sr
 import { EffortPicker, useChatEffort } from './chat-effort.tsx';
 import { clients } from './chat-session-model.ts';
 import { AgentMarkdown } from './acp-markdown.tsx';
+import { clientProblem } from '../../../../packages/contracts/src/client-problem.ts';
+import { ConnectFor } from './agent-accounts.tsx';
+import { FirstSteps } from './first-steps.tsx';
 import { stripIpcErrorPrefix } from './acp-feedback.ts';
 import { ActionIcon, ArconteMark } from './ui/icons.tsx';
 import { Signal } from './ui/signal.tsx';
@@ -65,7 +68,7 @@ export function InboxConversation({id, row, active, project, draft, edit, open, 
   const setting=useChatEffort(projectId,client,model,catalog);
   const scope=JSON.stringify([id,projectId,client,draft.model,draft.file,setting.value]);
   const instruction=useProjectRequest(command||partial||all ? "" : text,project?.id ?? '',draft.file ?? '',attach,locked ? undefined : request,scope);
-  const mentions=useMentionChoice(command||partial||all ? "" : text,scope,locked ? undefined : value => request({kind:'work',mode:'mentions',text:value}));
+  const mentions=useMentionChoice(command||partial||all ? "" : text,scope,locked ? undefined : value => request({kind:'work',mode:'live',text:value}));
   const valid=!partial && (!all || (members.length>=2 && !!text.trim().slice(4).trim())) && !!text.trim() && !locked && !mentions.requiresChoice && (!instruction || !!instruction.action) && !draft.uncertain;
   const empty=!row?.turns.length;
   useEffect(() => {
@@ -87,7 +90,7 @@ export function InboxConversation({id, row, active, project, draft, edit, open, 
       case 'ayuda': editor.current?.focus(); break;
       case 'proyecto': request({kind:'create'}); break;
       case 'historial': history(); break;
-      case 'delegar': request({kind:'work',mode:'individual',text:''}); break;
+      case 'delegar': request({kind:'work',mode:'live',text:''}); break;
       default: onCommand(action);
     }
   }
@@ -129,7 +132,7 @@ export function InboxConversation({id, row, active, project, draft, edit, open, 
   async function loadModels() {
     setReading(true); setFailure('');
     try { setCatalog(await window.arconte.codex.listModels()); }
-    catch { setFailure('No se pudieron consultar los modelos de Codex.'); }
+    catch (cause) { setFailure(clientProblem('codex',stripIpcErrorPrefix(cause),true) ?? 'No se pudieron consultar los modelos de Codex.'); }
     finally { setReading(false); }
   }
   function recover(thread:InboxThread|undefined, receipt:string|undefined) {
@@ -177,14 +180,14 @@ export function InboxConversation({id, row, active, project, draft, edit, open, 
             {turn.output && <AgentMarkdown hideSource text={turn.output} outputs={[]} open={()=>{}} disabled/>}
             <ContextUsage data={turn.efficiency}/>
             {turn.status==='cancelled' && <p>Consulta cancelada.</p>}
-            {turn.error && <p className="acp-warning">{turn.error}</p>}<CodexProfileHelp message={turn.error}/>
+            {turn.error && <p className="acp-warning">{turn.error}</p>}{turn===last && <ConnectFor message={turn.error}/>}<CodexProfileHelp message={turn.error}/>
           </div>
         </article>)}
       </div>}
       {(sending||pending) && <div className="ci-line ci-progress" role="status">
         <strong>{all ? <><ActionIcon name="team" /> Grupo</> : <ModelLabel id={model}>{clients[client]}</ModelLabel>}</strong>
         <span>Consulta en curso · Esperando confirmación o respuesta</span></div>}
-      {failure && <div role="alert" className="acp-warning">{failure}<CodexProfileHelp message={failure}/></div>}
+      {failure && <div role="alert" className="acp-warning">{failure} <ConnectFor message={failure} done={()=>setFailure('')}/><CodexProfileHelp message={failure}/></div>}
       {draft.uncertain && <p role="alert">No se confirmó el envío. <button className="button" disabled={reading} onClick={check}>Consultar estado</button>
         {missingReceipt===draft.uncertain && !pending && !disabled && <button type="button" className="button" disabled={reading}
           onClick={()=>{edit({uncertain:undefined,file:undefined});setMissingReceipt(undefined);setFailure('Borrador recuperado sin reenviar.');}}>
@@ -204,11 +207,11 @@ export function InboxConversation({id, row, active, project, draft, edit, open, 
           scope={JSON.stringify([scope,project?.root,model])} max={8000} setText={example}/>}
         {all && <p className="acp-note" role="status">{members.length<2 ? 'En Grupo, elige dos o más modelos para usar @all.' :
           <>{'Recibirán el mensaje y el contexto autorizado · '}<ParticipantNames members={members} showId />{'. Una consulta por modelo, con su esfuerzo predeterminado.'}</>}</p>}
+        {!all && members.length>1 && !!text.trim() && !command && !partial && !locked && <div className="ci-tools"><button type="button" className="ci-link" data-testid="ask-group" onClick={()=>example('@all '+text.trim())}><ActionIcon name="team"/>Preguntar a todo el grupo</button></div>}
         {mentions.suggestion}
         {instruction?.hint}
         {!!text.trim() && !command && !partial && !all && !mentions.requiresChoice && !instruction && !locked && <div className="ci-tools">
-          <button type="button" className="ci-link" onClick={()=>request({kind:'work',mode:'individual',text})}>Delegar tarea</button>
-          <button type="button" className="ci-link" onClick={()=>request({kind:'work',mode:'auto',text})}>Repartir en automático</button>
+          <button type="button" className="ci-link" data-testid="work-in-folder" title="Aquí los agentes solo contestan. En una carpeta también leen, escriben y ejecutan." onClick={()=>request({kind:'work',mode:'live',text})}><ActionIcon name="folder"/>{project?'Que un agente lo haga en la carpeta':'Trabajar en una carpeta'}</button>
         </div>}
         <div className="ci-line">
           {project && <button type="button" className="button" aria-label="Adjuntar texto del proyecto" disabled={locked} onClick={chooseFile}><ActionIcon name="plus"/></button>}
@@ -233,6 +236,7 @@ export function InboxConversation({id, row, active, project, draft, edit, open, 
         </div>
         <span className="acp-note">{composerKeys}</span>
       </form>
+      {empty && active && !project && !disabled && !recentRows.length && <FirstSteps projects={projects.length} choose={()=>request({kind:'work',mode:'live',text})}/>}
       {empty && !text && <div className="ci-starters">
         <button type="button" onClick={()=>example('Ayúdame a investigar ')}><ActionIcon name="search"/>Investigar</button>
         <button type="button" onClick={()=>request({kind:'create'})}><ActionIcon name="folder"/>Crear proyecto</button>

@@ -223,10 +223,10 @@ test('E11: runSupplyChainAudit audita el checkout real de app-v8 en solo lectura
     assert.equal(realRepoAudit.dependencies.nonNpmRegistryUrls.length, 0);
     assert.equal(realRepoAudit.dependencies.missingIntegrityPackages.length, 0);
     assert.ok(realRepoAudit.dependencies.licenseCounts['MIT']! > 0);
-    assert.ok(realRepoAudit.dependencies.declaredOverrides['minimatch@>=7.0.0 <11.0.8']);
+    assert.ok(realRepoAudit.dependencies.declaredOverrides['minimatch@>=7.0.0 <11.0.25']);
     assert.ok(
       realRepoAudit.dependencies.overrideFindings.some(
-        f => f.packageName === 'minimatch' && f.version === '11.0.10' && f.outsideOverrideRange === false,
+        f => f.packageName === 'minimatch' && f.version === '11.0.25' && f.outsideOverrideRange === false,
       ),
     );
     assert.ok(

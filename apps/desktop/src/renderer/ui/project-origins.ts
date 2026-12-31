@@ -30,6 +30,11 @@ export function groupRegisteredProjects(projects: ArconteHubProjectInfo[]) {
   return [...groups.values()].sort((a, b) => byName.compare(a[0]!.name, b[0]!.name));
 }
 
+function nearest(key: string, folders: ReadonlyMap<string, unknown>): string | undefined {
+  for (let at = key; at; at = at.slice(0, Math.max(0, at.lastIndexOf('/')))) if (folders.has(at)) return at;
+  return undefined;
+}
+
 export function suggestFolders(history: ContextMemoryImportResult, manual: readonly string[]) {
   const registered = new Set(history.snapshot.projects.map(project => migrationFolderKey(project.root)));
   const explicit = new Set(manual.map(migrationFolderKey));
@@ -43,9 +48,9 @@ export function suggestFolders(history: ContextMemoryImportResult, manual: reado
   if (!folders.size) return [];
   for (const conversation of history.snapshot.conversations) {
     if (conversation.classification.projectId) continue;
-    for (const key of new Set(conversation.cwds.map(migrationFolderKey))) {
-      const item = folders.get(key);
-      if (!item) continue;
+    // Lo hecho en una subcarpeta cuenta para la carpeta más cercana que la contiene.
+    for (const key of new Set(conversation.cwds.flatMap(cwd => nearest(migrationFolderKey(cwd), folders) ?? []))) {
+      const item = folders.get(key)!;
       item.providers.add(conversation.provider);
       item.count++;
     }

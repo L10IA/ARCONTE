@@ -1,3 +1,4 @@
+import { AgentAccounts } from '../agent-accounts.tsx';
 import { ModelChoice, ModelPicker } from '../ui/model-identity.tsx';
 import { createContext, memo, startTransition, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -212,6 +213,7 @@ export const SettingsWorkspace = memo(function SettingsWorkspace({
   // Renderiza la barra y selección al instante; difiere paneles pesados y consultas IPC tras pintar.
   const [renderedCategory, setRenderedCategory] = useState<SettingsCategoryId | null>(null);
   const [search, setSearch] = useState('');
+  const [accountsAsked, setAccountsAsked] = useState(0);
   const [jump, setJump] = useState<Jump | null>(null);
   const detail = useRef<HTMLDivElement>(null);
   const navigate = (next: Jump) => {
@@ -772,7 +774,7 @@ export const SettingsWorkspace = memo(function SettingsWorkspace({
                 Estado actual: <strong>{barStatus ? (barStatus.running ? 'En ejecución' : barStatus.available ? 'Disponible' : 'No instalada') : 'Consultando…'}</strong>
                 {barStatus?.detail ? ` — ${barStatus.detail}` : ''}
               </p>
-              {barStatus?.available && <p className="meta">Abre Chat directo, LIENZO o FORJA desde la parte superior de Windows. Pulsa Actividad para responder en el mismo chat o revisar un permiso. La campana reúne los últimos avisos.</p>}
+              {barStatus?.available && <p className="meta">Abre el chat, LIENZO o FORJA desde la parte superior de Windows. Pulsa Actividad para responder en el mismo chat o revisar un permiso. La campana reúne los últimos avisos.</p>}
               {barError && (
                 <p role="alert" className="status-banner is-error" data-testid="settings-bar-error">
                   {barError}
@@ -842,25 +844,18 @@ export const SettingsWorkspace = memo(function SettingsWorkspace({
             </nav>
             <section className="settings-card">
               <div className="acp-section-heading">
-                <h2 id="settings-clients" tabIndex={-1}>Clientes CLI y sesión local</h2>
+                <h2 id="settings-clients" tabIndex={-1}>Agentes y cuentas</h2>
                 <button
                   type="button"
                   className="button"
                   disabled={probingSessions}
                   data-testid="settings-probe-auth-btn"
-                  onClick={() => void onProbeSessions()}
+                  onClick={() => { setAccountsAsked(n => n + 1); void onProbeSessions(); }}
                 >
                   <ActionIcon name="retry" /> {probingSessions ? 'Comprobando…' : 'Comprobar sesión'}
                 </button>
               </div>
-              <ul className="org-tasks">
-                {tools.map(tool => (
-                  <li key={tool.id}>
-                    <strong>{tool.id}</strong>
-                    <span>{tool.detail}</span>
-                  </li>
-                ))}
-              </ul>
+              <AgentAccounts key={accountsAsked} />
             </section>
 
             <div className="integration-section" id="integration-api" tabIndex={-1}>

@@ -45,11 +45,11 @@ Notifications work while ARCONTE is open, even when its window is hidden and the
 
 The Bar is optional. To add it later, close ARCONTE and the Bar. Run the installer again and select **Install the ARCONTE top bar for Windows** under **Shortcuts and top bar**. You can use ARCONTE without this component.
 
-1. In Desktop, click **ARCONTE Bar**. The top strip reserves its own space in Windows. The ARCONTE symbol takes you back to Home. From there, open **Direct Chat**, **LIENZO** or **FORJA**. On compact screens, hover over the icons to read their names.
+1. In Desktop, click **ARCONTE Bar**. The top strip reserves its own space in Windows. The ARCONTE symbol takes you back to Home. From there, open **Chat**, **LIENZO** or **FORJA**. On compact screens, hover over the icons to read their names.
 2. If the installed Bar is disconnected, select **Connect to ARCONTE**. The Bar will reopen linked to Desktop. You can also quit it from **Settings** and open it from Desktop. Clipboard history and the Local bridge are separate options.
 3. The bell and **Ctrl + Alt + N** show up to six recent alerts. With the Bar connected, **Notification settings** opens your preferences in Desktop. **Clear** removes alerts from the bell and keeps conversations intact. **Activity** shows recent tasks, questions and results for this session.
 4. Open a question and check the agent and project. When you see **Your reply**, type and press **Enter**. Press **Ctrl + Enter** for a new line. In a group chat, only the selected author receives your reply. Open ARCONTE for commands, attachments and sessions without quick replies. If delivery is uncertain, check your history before trying again.
-5. For a permission request, choose **Review permission**. Check the destination, account and content in the protected panel. **Allow** authorizes that request. **Always allow** is only available for reusable scopes. Revoke text permissions in **Chat → Memory and savings** and delegation permissions in **Policy**. **Deny** or **Esc** rejects the request. Each file write and execution requires its own decision. Expired requests grant nothing.
+5. For a permission request, choose **Review permission**. Check the destination, account and content in the protected panel. **Allow** authorizes that request. **Always allow** is only available for reusable scopes. Revoke text permissions in **Chat → More → Memory and savings** and delegation permissions in **Policy**. **Deny** or **Esc** rejects the request. Each file write and execution requires its own decision. Expired requests grant nothing.
 
 ## Send to ARCONTE from the Bar (Arconte Hub, `E8-4`)
 

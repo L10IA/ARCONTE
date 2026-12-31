@@ -18,6 +18,8 @@ export interface ExtensionDescriptor extends ExtensionVersion {
 }
 
 export interface ExtensionCandidate extends ExtensionDescriptor {
+  /** La trae el propio cliente (`.system`): se ofrece, pero no se elige por la persona. */
+  bundled?: true;
   status: 'new' | 'current' | 'update';
 }
 

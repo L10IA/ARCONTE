@@ -1,19 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { AcpProject } from '../../../../packages/contracts/src/acp-workspace.ts';
 import { ActionIcon } from './ui/icons.tsx';
-import { readStoredValue, writeStoredValue } from './ui/safe-storage.ts';
+import { noteProject, pinnedProjects, recentProjects, searchable as normal, togglePinned } from './project-choices.ts';
 import { useLiveAnnounce } from './ui/use-live-announce.ts';
 
 type Group = { id: string; name: string; members: Set<string> };
-const normal = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('es-MX');
-const favoriteKey = 'arconte.projectFavorites.v1';
-const recentKey = 'arconte.projectRecents.v1';
-function readIds(key: string): string[] {
-  try {
-    const ids: unknown = JSON.parse(readStoredValue(key) ?? '[]');
-    return Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : [];
-  } catch { return []; }
-}
 
 // Only remember opaque project IDs. An inaccessible preference store never blocks opening a project.
 export function ProjectDirectory({ projects, current, active, select, children }: {
@@ -21,8 +12,7 @@ export function ProjectDirectory({ projects, current, active, select, children }
   select: (id: string) => void; children: ReactNode;
 }) {
   const announce = useLiveAnnounce();
-  const [favorites, setFavorites] = useState(() => readIds(favoriteKey));
-  const [recent, setRecent] = useState(() => readIds(recentKey));
+  const favorites = pinnedProjects.use(), recent = recentProjects.use();
   const [temporary, setTemporary] = useState(false);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -35,10 +25,8 @@ export function ProjectDirectory({ projects, current, active, select, children }
   const selectedId = current?.id;
   useEffect(() => {
     if (!active || !selectedId) return;
-    setRecent(previous => previous[0] === selectedId ? previous :
-      [selectedId, ...previous.filter(id => id !== selectedId)].slice(0, 12));
+    noteProject(selectedId);
   }, [active, selectedId]);
-  useEffect(() => { if (recent.length) writeStoredValue(recentKey, JSON.stringify(recent)); }, [recent]);
   useEffect(() => {
     if (open && active) input.current?.focus();
   }, [open, active]);
@@ -82,10 +70,7 @@ export function ProjectDirectory({ projects, current, active, select, children }
         <button ref={trigger} type="button" aria-expanded={open} className="pd-link" aria-controls="pd-locator"
           onClick={() => setOpen(!open)}><ActionIcon name="search" />{open ? 'Cerrar buscador' : 'Buscar proyectos'}</button>
         {selectedId && <button className="pd-link" type="button" aria-pressed={pinned} aria-label="Proyecto favorito"
-          onClick={() => {
-            const ids = pinned ? favorites.filter(id => id !== selectedId) : [selectedId, ...favorites];
-            setFavorites(ids); setTemporary(!writeStoredValue(favoriteKey, JSON.stringify(ids)));
-          }}><span aria-hidden="true">{pinned ? '★' : '☆'}</span> Favorito</button>}
+          onClick={() => setTemporary(!togglePinned(selectedId))}><span aria-hidden="true">{pinned ? '★' : '☆'}</span> Favorito</button>}
       </div>
       {temporary && <p className="acp-note">Este cambio solo dura mientras la vista siga abierta.</p>}
       <div id="pd-locator" hidden={!open} onKeyDown={event => {

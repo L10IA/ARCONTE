@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { _electron, expect, test, type ElectronApplication } from '@playwright/test';
 import { openLienzo } from './helpers/lienzo.ts';
+import { openForge } from './helpers/routes.ts';
 
 test('FORJA y LIENZO orientan por objetivo sin enviar instrucciones ni crear al navegar', async ({}, info) => {
   test.setTimeout(90_000);
@@ -37,7 +38,7 @@ test('FORJA y LIENZO orientan por objetivo sin enviar instrucciones ni crear al 
       return toggle;
     };
     await page.setViewportSize({ width: 1340, height: 900 });
-    await page.getByTestId('nav-forge').click();
+    await openForge(page);
     const forge = await tools('forge');
     await page.getByTestId('forge-goal-pdf').press('Escape');
     await expect(forge).toBeFocused();

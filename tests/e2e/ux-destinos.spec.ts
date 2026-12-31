@@ -29,8 +29,7 @@ test('Organización abre la carpeta correcta entre homónimos y pide elegir si f
     const first = join(root, 'Norte', 'App');
     const second = join(root, 'Sur', 'app');
     await Promise.all([first, second].map(path => mkdir(path, { recursive: true })));
-    // The guide replaces the home shortcut once the initial snapshot is loaded.
-    const entry = page.locator('.onboarding-intents').getByRole('button', { name: 'Delegar a un agente' });
+    const entry = page.getByRole('button', { name: 'Proyectos', exact: true });
     await entry.waitFor({state:'visible',timeout:30_000});
     await page.evaluate(path => window.arconte.acp.createProject('App', path), first);
     await entry.click();

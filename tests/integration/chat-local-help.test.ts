@@ -17,7 +17,7 @@ test('La ayuda remite a controles reales de la interfaz y da pasos breves', () =
     ['¿Cómo creo un proyecto desde el chat?', 'How can I create a new project?', 'Elegir carpeta'],
     ['Cómo mover este chat a otro proyecto', 'How do I move this chat to a project?', 'Mover chat'],
     ['¿Dónde está el historial de conversaciones?', 'Where is my chat history?', 'Historial'],
-    ['¿Cómo funcionan las menciones?', 'How do I use mentions?', 'Preparar reparto'],
+    ['¿Cómo funcionan las menciones?', 'How do I use mentions?', '@Codex'],
     ['¿Cómo activo la memoria del proyecto?', 'How do I enable project memory?', 'Recordar hechos del proyecto'],
     ['¿Cómo ahorro tokens en ARCONTE?', 'How can I save tokens here?', 'Contexto y consumo'],
   ] as const;

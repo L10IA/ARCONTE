@@ -23,7 +23,7 @@ const { providers11 } = await import('../../apps/desktop/src/main/lienzo-11/prov
 const { runForgeAgentTurn } = await import('../../packages/agents/src/forge-agent-turn.ts');
 
 const pairedEmail = 'emparejada@arconte.invalid';
-const recheck = 'Abre «Emparejar Codex» en la cabecera del chat y revisa la selección y la conexión. No se envió nada.';
+const recheck = 'Abre «Emparejar Codex» en el menú «Más» del chat y revisa la selección y la conexión. No se envió nada.';
 const bin = mkdtempSync(join(tmpdir(), 'arconte-codex-doble-'));
 const executable = join(bin, 'codex.exe');
 copyFileSync(process.execPath, executable);
@@ -92,7 +92,7 @@ test('Con Codex emparejado, EGM, los equipos, las imágenes y LIENZO 1.1 usan es
 test('Sin emparejar usan el perfil habitual y, si trae instrucciones globales, el aviso dice dónde está «Emparejar Codex»', async t => {
   const { routes, started, sent } = setup(t);
   for (const [name, run] of Object.entries(routes)) {
-    await assert.rejects(run, /^\w*Error: Codex cargó instrucciones externas\. No se envió tu (mensaje|encargo)\. Abre «Emparejar Codex» en la cabecera del chat/, name);
+    await assert.rejects(run, /^\w*Error: Codex cargó instrucciones externas\. No se envió tu (mensaje|encargo)\. Abre «Emparejar Codex» en el menú «Más» del chat/, name);
   }
   assert.deepEqual([...new Set(started())], ['habitual']);
   assert.deepEqual(sent(), []);
@@ -126,7 +126,7 @@ test('Si la sesión emparejada se cerró, no se envía nada y el aviso dice dón
   pair();
   writeFileSync(who, '');
   for (const [name, run] of Object.entries({ ...routes, 'los modelos de LIENZO 1.1': () => lienzo.catalog() })) {
-    await assert.rejects(run, /Abre «Emparejar Codex» en la cabecera del chat/, name);
+    await assert.rejects(run, /Abre «Emparejar Codex» en el menú «Más» del chat/, name);
   }
   assert.deepEqual(sent(), []);
 });

@@ -20,7 +20,7 @@ function failure(provider:Provider11,detail:string|null){
   const name=provider==='claude'?'Claude Code':'Codex';
   if(/cuota|usage.limit|spend.limit|rate.limit|quota|límite de uso/i.test(detail??''))
     return Error(name+' no tiene cuota para esta consulta. No se cambió de cliente.');
-  if(/instrucciones externas/i.test(detail??''))return Error('Codex cargó instrucciones externas. No se envió tu encargo. Abre «Emparejar Codex» en la cabecera del chat para elegir cuáles usar.');
+  if(/instrucciones externas/i.test(detail??''))return Error('Codex cargó instrucciones externas. No se envió tu encargo. Abre «Emparejar Codex» en el menú «Más» del chat para elegir cuáles usar.');
   if(/emparejar/i.test(detail??''))return Error(recheckOutsideChat);
   if(/sesión|suscripción|cuenta|auth|login/i.test(detail??''))return Error('Comprueba la sesión y la cuenta activa en '+name+'.');
   if(/model/i.test(detail??''))return Error('El modelo elegido no está confirmado. Revisa los modelos disponibles en '+name+'.');
