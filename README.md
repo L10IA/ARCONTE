@@ -41,10 +41,10 @@ Necesitas Windows 11 de 64 bits y al menos un cliente con tu propia sesión, com
 > [!IMPORTANT]
 > **Windows mostrará un aviso.** ARCONTE 1.0 todavía no lleva firma digital y SmartScreen lo indicará con «Windows protegió su PC». Si la huella coincide, pulsa **Más información** y **Ejecutar de todas formas**. Si no coincide, borra el archivo. No hace falta desactivar ninguna protección. Con el **Control inteligente de aplicaciones** activado, Windows puede bloquear el instalador sin ofrecerte esa opción. En ese caso, espera a la versión firmada. Lee [nuestra política de firma](docs/CODE_SIGNING_POLICY.md).
 
-## Tu primer trabajo en equipo
+## Tu primer trabajo
 
-1. Abre **Chat directo**, elige una carpeta y pulsa **En equipo**.
-2. Añade a Claude Code y a Codex. El primero de la lista reparte el trabajo.
+1. En **Primeros pasos**, conecta un agente y elige una carpeta.
+2. Si quieres repartir el trabajo, pulsa **Añadir agente**. El primero de la lista lo reparte.
 3. Escribe el encargo, por ejemplo «Corrige el formulario de contacto y escribe sus pruebas», y pulsa **Empezar**.
 4. Responde a los permisos que te pidan y revisa el resultado en **Cambios**.
 
@@ -55,7 +55,7 @@ Empieza con un proyecto guardado en Git o con una copia. La guía completa está
 - ARCONTE es gratis. Cada agente consume la cuota o el saldo de tu propia cuenta con su proveedor.
 - Las órdenes que autorizas se ejecutan con tu usuario de Windows y pueden llegar a otras carpetas. Codex puede leer archivos fuera del proyecto.
 - La unión es tan segura como tus pruebas. Si el proyecto no las tiene, revisa los cambios.
-- Desde la 1.0.1, ARCONTE puede buscar versiones nuevas y actualizarse con un clic. Te pregunta antes de conectarse. Si tienes la 1.0.0, [instala la 1.0.1 encima](docs/releases/1.0.1.md#pasar-de-la-100-a-la-101).
+- Desde la 1.0.1, ARCONTE puede buscar versiones nuevas y actualizarse con un clic. Te pregunta antes de conectarse. Si tienes la 1.0.0, [instala la versión nueva encima](docs/releases/1.0.2.md#actualizar).
 
 Los [límites conocidos de la 1.0](docs/releases/1.0.0.md#límites-conocidos) están en las notas de la versión.
 

@@ -14,7 +14,7 @@ interface Choice {
 const sha = (value: string) => createHash('sha256').update(value).digest('hex');
 const hex = (s: unknown) => typeof s === 'string' && /^[0-9a-f]{64}$/.test(s);
 export const recheckPairing = 'Revisa las instrucciones en «Emparejar Codex» antes de enviar.';
-export const recheckOutsideChat = 'Abre «Emparejar Codex» en la cabecera del chat y revisa la selección y la conexión. No se envió nada.';
+export const recheckOutsideChat = 'Abre «Emparejar Codex» en el menú «Más» del chat y revisa la selección y la conexión. No se envió nada.';
 const changed = () => new Error(recheckPairing);
 const maxBytes = 64 * 1024;
 function sourceAt(root: string) {

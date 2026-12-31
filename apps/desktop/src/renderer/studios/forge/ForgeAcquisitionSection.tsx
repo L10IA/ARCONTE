@@ -15,6 +15,8 @@ export type ForgeChatRenderer = (args: {
   fields: Record<string, string>;
   apply: (changes: Record<string, string>) => void;
   busy?: boolean;
+  need?: string;
+  open?: boolean;
 }) => ReactNode;
 
 export const ForgeGuideContext = createContext<{
@@ -100,7 +102,7 @@ function errorMessage(error: unknown): string {
   return error.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '');
 }
 
-function isPublicDescription(text: string) {
+export function isPublicDescription(text: string) {
   return !/(?:[a-z]:[\\/]|\\\\|(?:^|\s)\/\S+\/|file:|:\/\/|[<>{}]+|\x60|(?:api[-_ ]?key|password|token|secret|clave|contraseña)\s*[:=]|bearer\s|(?:sk|ghp)[-_][\w-]{8,})/i.test(text);
 }
 

@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { _electron, expect, test } from '@playwright/test';
+import { openForge } from './helpers/routes.ts';
 
 // Ola 5 · FORJA a 640 px (sin desplazamiento horizontal y con pestañas manejables por teclado)
 // y denegación de permisos: sin el permiso de procesos el semáforo lo dice y lleva a Configuración.
@@ -23,7 +24,7 @@ test('FORJA a 640 px: cinco herramientas sin desbordar, teclado en las pestañas
     const page = await desktop.firstWindow();
     const project = await page.evaluate(dir => window.arconte.acp.createProject('Proyecto FORJA 640', dir), projectRoot);
     await page.setViewportSize({ width: 640, height: 800 });
-    await page.getByTestId('nav-forge').click();
+    await openForge(page);
     await expect(page.getByRole('heading', { level: 1, name: /FORJA/ })).toBeVisible();
 
     // Las cinco herramientas caben y no hay desplazamiento horizontal en ninguna.
@@ -66,7 +67,7 @@ test('FORJA a 640 px: cinco herramientas sin desbordar, teclado en las pestañas
     await page.evaluate(({ id, path }) => window.arconte.policy.grantPermission({
       projectId: id, agentId: 'forja', capability: 'child-process', pathScope: path,
     }), { id: project.id, path: projectRoot });
-    await page.getByTestId('nav-forge').click();
+    await openForge(page);
     await page.getByLabel('Proyecto de FORJA').selectOption({ label: 'Proyecto FORJA 640' });
     await page.getByTestId('tab-forge-external').click();
     await expect(page.getByTestId('forge-req-permission')).toContainText('falta autorizarlo');
@@ -77,7 +78,7 @@ test('FORJA a 640 px: cinco herramientas sin desbordar, teclado en las pestañas
     await page.evaluate(() => window.arconte.policy.grantPermission({
       projectId: 'global', agentId: 'forja', capability: 'child-process',
     }));
-    await page.getByTestId('nav-forge').click();
+    await openForge(page);
     await page.getByLabel('Proyecto de FORJA').selectOption({ label: 'Proyecto FORJA 640' });
     await page.getByTestId('tab-forge-external').click();
     await expect(page.getByTestId('forge-req-permission')).toContainText('concedido');

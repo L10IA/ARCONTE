@@ -28,13 +28,13 @@ En **LIENZO**, elige el proyecto. Se abre LIENZO 1.1 con tu último diseño o co
 
 ### Diseñar junto a tus agentes
 
-1. Pulsa **Trabajar en equipo**. La conversación se abre junto al diseño. Si ya tienes una del proyecto, continúa ahí. Si no, elige quién participa y describe la pantalla que quieres.
+1. Pulsa **Trabajar con agentes**. La conversación se abre junto al diseño. Si ya tienes una del proyecto, continúa ahí. Si no, elige quién participa y describe la pantalla que quieres.
 2. Sigue diseñando mientras trabajan. El nombre de cada agente aparece en las piezas que cambia. Si trabaja en otra pantalla, un aviso te lleva hasta ella.
-3. Pide ajustes con tus palabras. «Este botón, más grande» se entiende: el agente sabe qué pantalla miras y qué pieza tienes elegida.
+3. Pide ajustes con tus palabras. **Pedir a un agente**, sobre el diseño, deja escrito de qué pantalla y qué pieza hablas. «Este botón, más grande» se entiende: el agente sabe qué pantalla miras y qué pieza tienes elegida.
 4. Si coincides con un agente en un mismo dato, se conserva el tuyo y él se entera. Las piezas con candado solo las cambias tú.
 5. **Deshacer**, en el estudio, recorre solo tus cambios. Para retirar los de un agente, usa **Deshacer** en su mensaje. Se conserva lo que alguien haya cambiado después, y también una pantalla suya si otros ya la usan.
 
-También puedes pedir un diseño desde **Chat directo → En equipo**. LIENZO trabaja en segundo plano y **Ver** te lleva al resultado. Cada agente envía el diseño a su proveedor y usa la cuota de su cuenta. LIENZO trabaja con un proyecto a la vez: si miras otro, el agente te pedirá que cambies.
+Es la misma conversación que en el chat del proyecto: **Abrir en el chat** la lleva a toda la ventana. Desde el chat, escribe `/lienzo` y lo que quieres, o abre **Más → Diseñar en LIENZO**. Si pides un diseño sin salir del chat, LIENZO trabaja en segundo plano y **Ver** te lleva al resultado. Cada agente envía el diseño a su proveedor y usa la cuota de su cuenta. LIENZO trabaja con un proyecto a la vez: si miras otro, el agente te pedirá que cambies.
 
 ### Guardar y recuperar el diseño
 

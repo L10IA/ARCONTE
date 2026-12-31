@@ -21,6 +21,7 @@ import { StudioGoals } from './studio-goals.tsx';
 import { useForgeProjectState } from './studios/forge/use-forge-project-state.ts';
 import { ForgeSuggestionsSection } from './studios/forge/ForgeSuggestionsSection.tsx';
 import { ForgeStudio, type ForgeArea } from './studios/forge/ForgeStudio.tsx';
+import { missingStep } from './studios/forge/forge-skill.ts';
 import type { ExtensionLibraryTarget } from './ui/local-extension-importer.tsx';
 import { QaQueuePanel } from './qa-queue-panel.tsx';
 import type { SettingsCategoryId } from './settings/SettingsWorkspace.tsx';
@@ -34,8 +35,11 @@ export type ForgeTab = 'pdf' | 'image' | 'external' | 'workflows' | 'visual-stud
 
 export interface ForgeJumpRequest {
   seq: number;
-  tab: ForgeTab;
+  /** Herramienta que se abre en «Avanzado». Sin ella se va al cuadro «¿Qué herramienta necesitas?». */
+  tab?: ForgeTab;
   projectId?: string;
+  /** Lo que la persona ya había escrito en el chat. */
+  text?: string;
 }
 
 const FORGE_TABS: ReadonlyArray<{
@@ -97,6 +101,7 @@ export function ForgeWorkspace({
   onOpenSettings,
   onOpenProject,
   onPendingSuggestionsChange,
+  onUseInChat,
   renderChat,
 }: {
   active: boolean;
@@ -108,6 +113,8 @@ export function ForgeWorkspace({
   /** Vuelve a «Proyectos» con el proyecto desde el que se llegó a FORJA. */
   onOpenProject?: (project: AcpProject) => void;
   onPendingSuggestionsChange?: (count: number) => void;
+  /** Deja el comando escrito en el chat del proyecto, sin enviarlo. */
+  onUseInChat?: (projectId: string, command: string) => void;
 }) {
   const api = window.arconte.forge;
   const announce = useLiveAnnounce();
@@ -131,6 +138,8 @@ export function ForgeWorkspace({
   const projectRoot = isolatedProject?.root;
   const [workbenchTab, setWorkbenchTab] = useState<ForgeTab>('external');
   const [area, setArea] = useState<ForgeArea>('home');
+  const [advanced, setAdvanced] = useState(false);
+  const [ask, setAsk] = useState<{ seq: number; text: string } | null>(null);
   const [pending, setPending] = useState(0);
   const reportPending = useCallback((count: number) => {
     setPending(count);
@@ -140,6 +149,7 @@ export function ForgeWorkspace({
   const currentTitle = FORGE_TABS.find(item => item.id === workbenchTab)!.title;
   function chooseTool(tab: ForgeTab) {
     setArea('home');
+    setAdvanced(true);
     setWorkbenchTab(tab);
     requestAnimationFrame(() => tabRefs.current[tab]?.focus());
   }
@@ -179,6 +189,19 @@ export function ForgeWorkspace({
     else if(workbenchTab==='visual-studio') setVisited(prev=>({...prev,visual:true}));
   },[active,workbenchTab]);
   const [guideHost, setGuideHost] = useState<HTMLDivElement | null>(null);
+  const guideWaiting = useRef(false);
+  const followGuide = useCallback((opened: boolean) => {
+    setGuided(opened);
+    if (!opened) return;
+    guideWaiting.current = true;
+    setAdvanced(true);
+  }, []);
+  useEffect(() => {
+    // La guía pide el foco antes de que «Avanzado» se despliegue, y dentro de algo cerrado se pierde.
+    if (!advanced || !guided || !guideWaiting.current) return;
+    guideWaiting.current = false;
+    if (!guideHost?.contains(document.activeElement)) guideHost?.querySelector<HTMLElement>('[data-guide-title]')?.focus();
+  }, [advanced, guided, guideHost]);
   /** Proyecto desde el que se llegó a FORJA: se preselecciona en flujos y cola, sin fijarlo. */
   const [jumpProjectId, setJumpProjectId] = useState<string | undefined>(undefined);
   useEffect(() => { if (!active) setJumpProjectId(undefined); }, [active]);
@@ -202,8 +225,11 @@ export function ForgeWorkspace({
   useEffect(() => {
     if (!jumpRequest || handledJumpSeq.current === jumpRequest.seq) return;
     handledJumpSeq.current = jumpRequest.seq;
-    setArea('home');
-    setWorkbenchTab(jumpRequest.tab);
+    if (jumpRequest.tab) {
+      setArea('home');
+      setAdvanced(true);
+      setWorkbenchTab(jumpRequest.tab);
+    } else setAsk({ seq: jumpRequest.seq, text: jumpRequest.text ?? '' });
     if (jumpRequest.projectId) {
       setIsolatedProjectId(jumpRequest.projectId);
     }
@@ -538,6 +564,33 @@ export function ForgeWorkspace({
     );
   }
 
+  /** Lo que falta, junto a la acción: así se sabe antes de intentarlo. FORJA lo vuelve a comprobar al ejecutar. */
+  function renderMissing(cap?: ForgeCapabilityRecord) {
+    const step = cap && missingStep(cap);
+    if (!cap || !step) return null;
+    return (
+      <div className="acp-entry" data-testid={`forge-missing-${cap.id}`} id={`forge-missing-${cap.id}`}>
+        <strong>Antes de usarla</strong>
+        <p className="acp-note">
+          {step === 'blocked' ? 'No se sabe de dónde viene esta versión. Pulsa «Nueva revisión» más arriba para poder probarla.'
+            : step === 'approve' ? 'La prueba salió bien. Actívala para empezar.'
+            : cap.status === 'sandbox-failed' ? 'La prueba falló. Mira el detalle más arriba y repítela.'
+            : 'Falta probarla en tu equipo y activarla. Son dos pasos y no salen datos.'}
+        </p>
+        {step !== 'blocked' && (
+          <div className="acp-actions">
+            <button type="button" className="button primary" disabled={busy} data-testid={`forge-missing-btn-${cap.id}`}
+              onClick={() => (step === 'approve' ? handleApprove : handleSandbox)(cap.id)}>
+              {step === 'approve' ? 'Activar' : 'Probar ahora'}
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+  const pdfMissing = !!pdfCap && !!missingStep(pdfCap);
+  const imgMissing = !!imgCap && !!missingStep(imgCap);
+
   function applyPdf(changes: Record<string, string>) {
     const label = changes[operationField]?.trim().toLowerCase();
     if (label !== undefined && !Object.hasOwn(pdfOperations, label)) {
@@ -579,22 +632,21 @@ export function ForgeWorkspace({
 
   return (
     <section className="view forge-view" aria-labelledby="forge-title">
-      <ForgeStudio active={active} area={area} select={setArea} projectId={chatProjectId}
+      <ForgeStudio active={active} area={area} select={setArea} projectId={chatProjectId} projectName={isolatedProject?.name ?? ''}
+        ask={ask} advanced={advanced} setAdvanced={setAdvanced} renderChat={renderChat} onUseInChat={onUseInChat}
         heading={headingRef} pending={pending} openTool={chooseTool}
         manage={onOpenSettings ? target => onOpenSettings('local-extensions', target) : undefined}
         suggestions={<ForgeSuggestionsSection
           active={active}
           projects={isolatedProjects}
           onPendingCountChange={reportPending}
-          onOpenExternal={projectId => {
+          onCreate={(projectId, need) => {
             if (isolatedRunning || externalBusy || busy || packageReview.busy) {
               setError('Espera a que termine la operación antes de cambiar de proyecto.');
               return;
             }
-            setArea('home');
             setIsolatedProjectId(projectId);
-            setWorkbenchTab('external');
-            requestAnimationFrame(() => tabRefs.current.external?.focus());
+            setAsk({ seq: Date.now(), text: need });
           }}
         />}
         selector={
@@ -622,10 +674,11 @@ export function ForgeWorkspace({
             </label>
           )}
         </div>
-      }/>
-
+      }
+        notices={<>
       {error && <p className="status-banner is-error" role="alert" data-testid="forge-error">{error}</p>}
       {notice && <p className="status-banner is-notice" role="status" aria-live={announce ? 'polite' : 'off'} data-testid="forge-notice">{notice}</p>}
+        </>}>
 
       {/* La ficha aporta el avance real, pero la guía sigue visible desde todas las pestañas. */}
       <div ref={setGuideHost} style={{ display: 'contents' }} />
@@ -821,11 +874,13 @@ export function ForgeWorkspace({
             </div>
           </div>
 
+          {renderMissing(pdfCap)}
           <div className="acp-actions">
             <button
               type="button"
               className="button"
-              disabled={busy}
+              disabled={busy || pdfMissing}
+              aria-describedby={pdfMissing ? 'forge-missing-pdf-composer' : undefined}
               data-testid="forge-pdf-inspect-btn"
               onClick={handleInspectPdf}
             >
@@ -834,7 +889,8 @@ export function ForgeWorkspace({
             <button
               type="submit"
               className="button primary"
-              disabled={busy}
+              disabled={busy || pdfMissing}
+              aria-describedby={pdfMissing ? 'forge-missing-pdf-composer' : undefined}
               data-testid="forge-pdf-compose-btn"
             >
               Ejecutar composición PDF
@@ -1017,11 +1073,13 @@ export function ForgeWorkspace({
             </div>
           </div>
 
+          {renderMissing(imgCap)}
           <div className="acp-actions">
             <button
               type="button"
               className="button"
-              disabled={busy}
+              disabled={busy || imgMissing}
+              aria-describedby={imgMissing ? 'forge-missing-image-optimizer' : undefined}
               data-testid="forge-img-preview-btn"
               onClick={handlePreviewImage}
             >
@@ -1030,7 +1088,8 @@ export function ForgeWorkspace({
             <button
               type="submit"
               className="button primary"
-              disabled={busy}
+              disabled={busy || imgMissing}
+              aria-describedby={imgMissing ? 'forge-missing-image-optimizer' : undefined}
               data-testid="forge-img-optimize-btn"
             >
               Convertir imagen
@@ -1082,9 +1141,9 @@ export function ForgeWorkspace({
       <div className="forge-view" hidden={workbenchTab !== 'external'}>
           <ForgeGuideContext.Provider value={{
             visible: area === 'home' && workbenchTab === 'external',
-            open: () => { setArea('home'); setWorkbenchTab('external'); },
+            open: () => { setArea('home'); setAdvanced(true); setWorkbenchTab('external'); },
             render: steps => guideHost && createPortal(
-              <ProductGuide product="forge" active={active} context={chatProjectId || 'no-project'} steps={steps} onOpenChange={setGuided} />,
+              <ProductGuide product="forge" active={active} context={chatProjectId || 'no-project'} steps={steps} onOpenChange={followGuide} />,
               guideHost,
             ),
           }}>
@@ -1208,6 +1267,7 @@ export function ForgeWorkspace({
         </section>
       )}
       </div>
+      </ForgeStudio>
     </section>
   );
 }

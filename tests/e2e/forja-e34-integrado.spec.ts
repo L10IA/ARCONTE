@@ -10,6 +10,7 @@ import { externalRelease } from '../../packages/core/src/forge-external-catalog.
 import { localPackageEvidence } from '../../packages/core/src/forge-local-evidence.ts';
 import { forgeTestApp } from '../fixtures/forge-local-app.ts';
 import { readLiveAttestation } from '../forge/live-attestation.ts';
+import { openForge } from './helpers/routes.ts';
 
 interface DialogEvidence {
   title: string;
@@ -121,7 +122,7 @@ test('FORJA local y E3-4 ejercen permisos, rechazo y ejecución en una sola vent
     expect(e34.openCodeServes).toBe(0);
     await testInfo.attach('e34-denegacion.png', { body: await page.screenshot(), contentType: 'image/png' });
 
-    await page.getByTestId('nav-forge').click();
+    await openForge(page);
     await page.getByTestId('tab-forge-external').click();
     await page.getByLabel('Proyecto de FORJA').selectOption({ label: 'Proyecto sintético' });
     const forge = page.getByRole('region', { name: 'Prueba local de paquete' });

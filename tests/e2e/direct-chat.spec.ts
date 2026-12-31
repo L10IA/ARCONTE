@@ -1,3 +1,4 @@
+import { expectProject, pickProject, startText } from './helpers/chat-shell.ts';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -5,6 +6,7 @@ import { _electron, expect, test, type ElectronApplication, type Locator, type P
 import type { CliAgentRequest, CliAgentRun } from '../../packages/contracts/src/cli-agent-project.ts';
 import type { CodexProjectRequest, CodexProjectRun } from '../../packages/contracts/src/codex-project.ts';
 import { openLienzo } from './helpers/lienzo.ts';
+import { openForge } from './helpers/routes.ts';
 
 type Request = CliAgentRequest | CodexProjectRequest;
 type Run = CliAgentRun | CodexProjectRun;
@@ -138,8 +140,8 @@ async function withChat(names: string[], check: (page: Page, ids: string[], stat
     await page.setViewportSize({ width: 1440, height: 940 });
     await page.getByLabel('Aspecto', { exact: true }).selectOption('dark');
     await page.getByTestId('nav-direct-chat').click();
-    await expect(page.getByTestId('chat-project')).toHaveValue('');
-    if(ids.length===1) await page.getByTestId('chat-project').selectOption(ids[0]!);
+    await expectProject(page, '');
+    if(ids.length===1) await pickProject(page, ids[0]!, 'direct');
     await check(page, ids, () => desktop!.evaluate(() => (globalThis as FixtureGlobal).directChatFixture), desktop);
   } finally {
     await desktop?.close();
@@ -154,7 +156,7 @@ test('Chat directo · al volver a Proyectos mantiene el foco en el botón de ori
     const projects = page.getByRole('button', { name: 'Proyectos', exact: true });
     await projects.click();
     await page.locator('#project-agent').selectOption('codex');
-    const openChat = page.getByRole('button', { name: 'Abrir en Chat directo', exact: true });
+    const openChat = page.getByRole('button', { name: 'Abrir en el chat', exact: true });
     await openChat.click();
     await page.getByTestId('return-to-origin').click();
     await expect(openChat).toBeVisible();
@@ -172,7 +174,7 @@ test('Chat directo · Codex abre consultas independientes y solo reanuda el hilo
     const send = page.getByTestId('chat-send');
     const save = page.getByTestId('chat-save-thread');
     const transcript = page.getByTestId('chat-transcript');
-    await expect(page.getByTestId('chat-project')).toHaveValue(ids[0]!);
+    await expectProject(page, ids[0]!);
     await expect(page.getByTestId('chat-provider')).toHaveValue('codex');
     await expect(save).not.toBeChecked();
     await page.getByTestId('chat-model').selectOption('gpt-5.3-codex');
@@ -214,8 +216,8 @@ test('Chat directo · Codex abre consultas independientes y solo reanuda el hilo
     expect(saved.calls.every(call => (call as CodexProjectRequest).sandboxMode === 'read-only')).toBe(true);
     await page.screenshot({ scale: 'css', path: info.outputPath('chat-codex.png') });
     await page.getByTestId('new-free-chat').click();
-    await page.getByTestId('chat-project').selectOption(ids[0]!);
-    await expect(page.getByTestId('inbox-prompt')).toHaveValue('');
+    await expectProject(page, ids[0]!);
+    await expect(startText(page)).toHaveValue('');
     await expect(transcript).toBeHidden();
     await page.getByTestId('chat-library').click();
     const library=page.getByRole('dialog');
@@ -232,11 +234,10 @@ test('Chat directo · Codex abre consultas independientes y solo reanuda el hilo
 test('Chat directo · Claude reanuda la sesión visible y separa los proyectos y clientes', async ({}, info) => {
   await withChat(['Norte', 'Sur'], async (page, ids, state) => {
     const provider = page.getByTestId('chat-provider');
-    const project = page.getByTestId('chat-project');
     const prompt = page.getByTestId('chat-prompt');
     const transcript = page.getByTestId('chat-transcript');
     const send = page.getByTestId('chat-send');
-    await project.selectOption(ids[0]!);
+    await pickProject(page, ids[0]!, 'direct');
     await provider.selectOption('claude');
     await prompt.fill('¿Qué debería probar antes de publicar?');
     await send.click();
@@ -257,7 +258,7 @@ test('Chat directo · Claude reanuda la sesión visible y separa los proyectos y
     await provider.selectOption('codex');
     await expect(prompt).toHaveValue('Borrador de Norte');
     await expect(transcript).not.toContainText('permiso de escritura');
-    await project.selectOption(ids[1]!);
+    await pickProject(page, ids[1]!, 'direct');
     await provider.selectOption('claude');
     await expect(prompt).toHaveValue('');
     await expect(transcript).not.toContainText('permiso de escritura');
@@ -269,7 +270,7 @@ test('Chat directo · Claude reanuda la sesión visible y separa los proyectos y
     expect(results.calls[2]).toMatchObject({ provider: 'claude', projectId: ids[1], continueSession: false });
     expect((results.calls[2] as CliAgentRequest).sessionId).toBeFalsy();
     expect(results.calls.every(call => !!call.dispatchId && (call as CliAgentRequest).readOnly === true)).toBe(true);
-    await project.selectOption(ids[0]!);
+    await pickProject(page, ids[0]!, 'direct');
     await provider.selectOption('claude');
     await expect(prompt).toHaveValue('Borrador de Norte');
     await expect(transcript).toContainText('el borrador se conserva');
@@ -472,7 +473,7 @@ test('FORJA · el agente propone editar la ficha sin ejecutar ni activar la herr
   await withChat(['Procesamiento'], async (page, ids, state) => {
     await page.setViewportSize({ width: 1400, height: 940 });
     await page.getByLabel('Aspecto', { exact: true }).selectOption('dark');
-    await page.getByTestId('nav-forge').click();
+    await openForge(page);
     await page.locator('#forge-isolated-project').selectOption(ids[0]!);
     const panel = page.getByTestId('forge-acquisition-section');
     await panel.getByLabel('Nombre de la herramienta').fill('Conversor local');

@@ -22,7 +22,7 @@ export function createDesktopTeamExecutor(dataRoot: string, appVersion: string, 
   chat?: { standalone?: boolean; usage?: (usage?: AgentTokenUsage | null) => void;
     pairing?: ReturnType<import('../../../../../packages/core/src/codex-pairing.ts').CodexPairing['bind']>;
     effort?: import('../../../../../packages/contracts/src/model-effort.ts').ModelEffort;
-    inspect: (text: string, prompt: string) => void; ready: (signal: AbortSignal) => Promise<void>; sending: () => void }, pairing?: PairedCodex): TeamExecutor {
+    inspect: (text: string, prompt: string, own: string) => void; ready: (signal: AbortSignal) => Promise<void>; sending: () => void }, pairing?: PairedCodex): TeamExecutor {
   let teamSeq = 0;
   return async input => {
     if (!chat && !app.isPackaged && process.env.ARCONTE_TEAM_TEST_EXECUTOR === '1') {
@@ -88,7 +88,7 @@ export function createDesktopTeamExecutor(dataRoot: string, appVersion: string, 
       extensions?.assertCurrent();
     };
     const delegation = workflowDelegation({ ...input, prompt, verifySource }, 'team-step', label, authorize);
-    chat?.inspect(delegation.text, prompt);
+    chat?.inspect(delegation.text, prompt, input.prompt);
     if (input.agentId === 'antigravity') {
       const executable = resolveCliExecutable('gemini');
       if (!executable || !existsSync(executable)) {

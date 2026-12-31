@@ -35,6 +35,13 @@ export function isAcpDispatchId(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(value);
 }
 export type AcpProjectEntry = Pick<AcpProject, 'id' | 'name' | 'root'>;
+/** Un proyecto en la lista para ordenarlos, también los que se ocultaron. */
+export interface AcpProjectRecord extends AcpProjectEntry {
+  createdAt: string; conversations: number;
+  /** La carpeta ya no está donde estaba. */
+  missing: boolean;
+  hidden: boolean;
+}
 export type AcpTaskEntry = Pick<AcpTask, 'id' | 'projectId' | 'title' | 'createdAt'>;
 export interface AcpWorkspaceApi {
   /** List projects and conversation titles without initializing or recovering agent sessions. */
@@ -44,6 +51,10 @@ export interface AcpWorkspaceApi {
   createProject(name: string, root: string): Promise<AcpProject>;
   /** Quita el proyecto de ARCONTE sin tocar su carpeta. Volver a añadirla recupera sus conversaciones. */
   removeProject(projectId: string): Promise<void>;
+  /** Todos los proyectos, con los ocultos, para ordenarlos. */
+  records(): Promise<AcpProjectRecord[]>;
+  restoreProject(projectId: string): Promise<void>;
+  renameProject(projectId: string, name: string): Promise<void>;
   connect(projectId: string): Promise<void>;
   configure(projectId: string, configId: string, value: string): Promise<void>;
   createTask(projectId: string, title: string): Promise<AcpTask>;

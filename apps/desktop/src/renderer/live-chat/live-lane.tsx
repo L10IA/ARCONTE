@@ -13,7 +13,7 @@ const verbs: Record<Exclude<LiveAction, 'design'>, [now: string, done: string]> 
   read: ['Lee', 'Leyó'], edit: ['Cambia', 'Cambió'], command: ['Ejecuta', 'Ejecutó'], search: ['Busca', 'Buscó'], web: ['Consulta', 'Consultó'], skill: ['Lee la skill', 'Leyó la skill'], tool: ['Usa', 'Usó'],
 };
 const answers: Record<ItemOf<'permission'>['state'], string> = {
-  waiting: 'Espera tu permiso', once: 'Lo permitiste una vez', session: 'Lo permitiste en esta conversación', denied: 'No lo permitiste', withdrawn: 'Ya no hizo falta tu permiso',
+  waiting: 'Espera tu permiso', once: 'Lo permitiste una vez', session: 'Lo permitiste en esta conversación', always: 'Lo permitiste siempre en este proyecto', denied: 'No lo permitiste', withdrawn: 'Ya no hizo falta tu permiso',
 };
 const noOutputs: [] = [];
 const nothing = () => {};

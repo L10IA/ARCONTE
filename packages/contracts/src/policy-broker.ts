@@ -155,9 +155,10 @@ export interface ChatTextGrant {
   id: string;
   projectId: string | null;
   agent: 'codex' | 'claude-code';
-  model: string;
+  /** Solo en los permisos de ARCONTE 1.0.1 y anteriores, que valían para un modelo y un modo. */
+  model?: string;
   effort?: string;
-  mode: 'direct' | 'individual' | 'mentions' | 'auto';
+  mode?: 'direct' | 'individual' | 'mentions' | 'auto';
   accountHint: string;
   grantedAt: string;
 }

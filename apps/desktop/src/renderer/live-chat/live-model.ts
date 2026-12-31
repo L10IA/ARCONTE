@@ -190,6 +190,17 @@ export const stillThere = (mention: Mention | null, text: string) =>
 /** Si hasta ahí solo se nombra a agentes o skills. En medio de una frase, «/api» puede ser una ruta. */
 export const opening = (before: string) => !/[^\s,:]/.test(before.replace(/(?<![^\s,:])[@/][\p{L}\p{N}_-]+(?: \d+)?(?![^\s,:])|(?<=\s)(?:y|and)(?=\s)/giu, ''));
 
+export type LiveTool = 'lienzo' | 'forja';
+/** Las herramientas de ARCONTE que se abren desde el chat, con lo que se escriba detrás. */
+export const toolCommands: readonly { command: LiveTool; about: string }[] = [
+  { command: 'lienzo', about: 'Diseñar en LIENZO con este proyecto' },
+  { command: 'forja', about: 'Crear una herramienta para tus agentes en FORJA' },
+];
+export function toolCommand(text: string): { tool: LiveTool; text: string } | null {
+  const found = /^\s*\/(lienzo|forja)(?:\s+([\s\S]*))?$/i.exec(text);
+  return found && { tool: found[1]!.toLowerCase() as LiveTool, text: found[2]?.trim() ?? '' };
+}
+
 const plain = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
 /** Las skills que encajan con lo escrito: las que empiezan así o, si no hay ninguna, las que lo llevan dentro. */
 export function matching(skills: readonly LiveSkill[], typed: string): LiveSkill[] {

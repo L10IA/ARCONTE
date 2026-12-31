@@ -14,13 +14,13 @@ En **Actividad de los agentes** puedes ver el último trabajo de Antigravity, Co
 
 ## Trabajar con varios agentes en un mismo chat
 
-En **Chat directo**, elige un proyecto y pulsa **En equipo**. Puedes reunir hasta ocho agentes de Claude Code, Codex, Antigravity y OpenCode en una conversación, incluso varios del mismo cliente con modelos distintos.
+En el **chat**, elige un proyecto y escribe lo que necesitas. Empieza un agente y puedes añadir más, hasta ocho entre Claude Code, Codex, Antigravity y OpenCode, incluso varios del mismo cliente con modelos distintos.
 
-1. Describe lo que quieres. En **Equipo**, elige quién participa y con qué modelo. El primero de la lista reparte el trabajo entre todos.
-2. Revisa **Orden que comprueba cada unión**. Si el proyecto tiene pruebas, ARCONTE propone la suya. Déjala vacía para unir sin comprobar.
+1. Describe lo que quieres. Debajo, elige el agente y su modelo, o pulsa **Añadir agente**. Si uno no está conectado, verás ahí el botón para iniciar sesión. Con varios, el primero de la lista reparte el trabajo entre todos.
+2. Abre **Comprobar los cambios antes de unirlos** si quieres revisar la orden que comprueba cada unión. Si el proyecto tiene pruebas, ARCONTE propone la suya. Déjala vacía para unir sin comprobar.
 3. Pulsa **Empezar** y revisa quién participa y qué podrá hacer sin volver a preguntarte. Los archivos con claves, como `.env`, y los que arrancan programas al abrir la carpeta no se copian. **Cambios** muestra cuáles quedaron fuera.
 4. Sigue el trabajo de cada agente en su columna, o elige **Hilo** para leerlo todo seguido. Para hablar con uno, escribe en su tarjeta o usa `@` con su nombre. Claude Code y Codex leen tu mensaje en su siguiente paso. Antigravity y OpenCode, al terminar lo que hacen.
-5. Decide los permisos que te pidan. **Permitir en esta conversación** vale para todo el equipo. Si el botón nombra la orden, como `npm test`, la cubre con cualquier opción que no salga de la copia. Si no, solo cubre esa petición exacta.
+5. Decide los permisos que te pidan. **Permitir en esta conversación** vale para todo el equipo. **Siempre en este proyecto** también evita la pregunta en las próximas conversaciones de esa carpeta. Puedes retirarlo en **Más → Memoria y ahorro**. Si el botón nombra la orden, como `npm test`, la cubre con cualquier opción que no salga de la copia. Si no, solo cubre esa petición exacta.
 
 **Tus skills.** Los agentes conocen las que tengas activas para ese proyecto en **Configuración → Skills y plugins** y leen la que encaje con su parte. Para pedir una en concreto, escribe `/` y elígela. Si escribes su nombre a mitad de una frase, elígela con las flechas, **Tab** o el ratón: sin elegir ninguna, **Enter** envía el mensaje. Una skill no da permisos: lo que indique ejecutar te lo preguntan igual. Solo llegan sus textos, sin los programas ni las plantillas que la acompañen. Claude Code, Codex y OpenCode no usan aquí las que tengas instaladas en ellos. Antigravity puede usar las suyas.
 
@@ -51,13 +51,13 @@ Puedes empezar con un agente. Si una tarea se presta a varias lecturas independi
 
 **Qué puede hacer cada agente.** Investigar fuentes, revisar un informe y verificar los resultados son funciones distintas. ARCONTE comprueba si el cliente admite la función asignada al preparar el plan y antes de ejecutarla. También lo hace al reintentar. Si el cliente pierde esa capacidad, revisa el aviso y prepara otro reparto. Un plan guardado no autoriza cambiar de destinatario en segundo plano.
 
-Antigravity sigue disponible bajo tu supervisión en **Proyectos** y en **Chat directo**. Puede leer archivos accesibles al proceso, incluso fuera del proyecto. En **Equipos** y en la revisión EGM recibe solo el texto que apruebas, en un perfil temporal sin la carpeta del proyecto. ARCONTE detiene el turno si Antigravity intenta usar una herramienta. Ese límite depende de la configuración del cliente oficial y no equivale a un aislamiento de Windows. **Equipo base** no usa Antigravity. Para darle un puesto, duplica la plantilla y elígelo en la copia. Usa tu sesión de Antigravity y puede consumir su cuota.
+Antigravity sigue disponible bajo tu supervisión en **Proyectos** y en el **chat**. Puede leer archivos accesibles al proceso, incluso fuera del proyecto. En **Equipos** y en la revisión EGM recibe solo el texto que apruebas, en un perfil temporal sin la carpeta del proyecto. ARCONTE detiene el turno si Antigravity intenta usar una herramienta. Ese límite depende de la configuración del cliente oficial y no equivale a un aislamiento de Windows. **Equipo base** no usa Antigravity. Para darle un puesto, duplica la plantilla y elígelo en la copia. Usa tu sesión de Antigravity y puede consumir su cuota.
 
 Si tu sesión ofrece un modelo Gemini con la etiqueta **Orchestrator**, puedes pedirle que organice el trabajo dentro de la conversación. Para repartir encargos entre agentes, configura el equipo. Otros modelos compatibles también pueden coordinar. Consulta [cómo se propone y autoriza el reparto](08-flujos-y-entregas-coordinadas.md#revisar-el-reparto-de-un-equipo).
 
 ## Revisar permisos explícitos y diferencias
 
-En **Proyectos**, cuando Claude Code puede solicitar imágenes, el diálogo lo indica y la autorización solo cubre ese turno. La generación conserva sus propios permisos y puede consumir cuota. Para limitar el encargo a texto, elige Claude Code en **Chat directo**. Un permiso anterior para conversar por texto no autoriza el uso de la herramienta de imágenes.
+En **Proyectos**, cuando Claude Code puede solicitar imágenes, el diálogo lo indica y la autorización solo cubre ese turno. La generación conserva sus propios permisos y puede consumir cuota. Para limitar el encargo a texto, elige Claude Code en **Más → Conversar sin tocar archivos**. Un permiso anterior para conversar por texto no autoriza el uso de la herramienta de imágenes.
 
 ARCONTE no aprueba en silencio las operaciones sensibles que requieren autorización:
 
@@ -68,7 +68,7 @@ ARCONTE no aprueba en silencio las operaciones sensibles que requieren autorizac
 
 ## Hablar directamente con un modelo
 
-ARCONTE abre **Chat directo**. Pulsa **Nuevo chat** para empezar desde cero en cualquier momento.
+ARCONTE abre el **chat**. Pulsa **Nuevo chat** para empezar otra conversación en el mismo proyecto. Si solo quieres preguntar, sin que nadie cambie archivos, usa **Sin proyecto** o, dentro de un proyecto, **Más → Conversar sin tocar archivos**.
 
 ### Empezar sin carpeta
 
@@ -76,25 +76,25 @@ Deja **Sin proyecto**, elige Codex o Claude Code y escribe una pregunta. Revisa 
 
 ### Trabajar con una carpeta
 
-1. Selecciona un proyecto o escribe «Crea un proyecto llamado Atlas». Elige o crea una carpeta en el selector de Windows y confirma el nombre. También puedes abrir el chat desde **Proyectos**. Si preguntas «¿De qué trata el proyecto?», puedes elegir un documento como README.md o preguntar sin archivos.
+1. Selecciona un proyecto, abre **Más → Conversar sin tocar archivos** y escribe tu pregunta. Para añadir una carpeta nueva, pulsa **Añadir un proyecto** en el selector. Elige o crea una carpeta en el selector de Windows y confirma el nombre. También puedes abrir el chat desde **Proyectos**. Si preguntas «¿De qué trata el proyecto?», puedes elegir un documento como README.md o preguntar sin archivos.
 2. Elige un cliente configurado y un modelo debajo del mensaje. Cuando aparezca el botón **+**, puedes adjuntar un archivo de texto del proyecto. Comprueba el nombre antes de enviar. El cliente puede recibir las instrucciones y extensiones autorizadas del proyecto.
 3. Pulsa **Enviar** o **Enter**. Para escribir otra línea sin enviar usa **Ctrl + Enter** o **Mayús + Enter**. Si necesitas detener la respuesta, usa **Cancelar**. Revisa el mensaje conservado antes de reintentarlo.
 4. En un chat local, ARCONTE te permite revisar los mensajes recientes antes de compartirlos. Cuando uses el cliente del proyecto y aparezca **Guardar hilo en Codex**, márcalo al empezar si quieres conservar ese hilo en Codex. Claude Code puede continuar una sesión identificada. Las consultas de DeepSeek a través de OpenCode son independientes. Comprueba el aviso sobre el campo de escritura.
-5. Para pedir cambios, escribe tu objetivo y elige **Delegar tarea** o **Repartir en automático**. Si ya sabes quién hará cada parte, escribe «@Codex revisa el formulario. @Claude prepara las pruebas» y pulsa **Pasar a @Menciones**. También puedes conservar las menciones como texto. Revisa el reparto y las fuentes. Cada escritura o ejecución requiere tu decisión.
+5. Para pedir cambios, pulsa **Volver al chat del proyecto** y escribe tu objetivo. En un chat sin proyecto, **Trabajar en una carpeta** lleva tu texto al chat de la carpeta que elijas, sin enviarlo.
 
 ### Elegir el esfuerzo
 
-Abre **Esfuerzo** junto al modelo. En **Tarea individual**, **@Menciones** y **Automático**, despliega **Modelos** y elige el nivel para cada agente. **Según el cliente** deja la decisión a la herramienta, que puede conservar el nivel anterior al reanudar una sesión. Un nivel alto puede consumir más tiempo y cuota.
+Abre **Esfuerzo** junto al modelo. En **Preparar una tarea**, **Repartir con @menciones** y **Repartir en automático**, despliega **Modelos** y elige el nivel para cada agente. **Según el cliente** deja la decisión a la herramienta, que puede conservar el nivel anterior al reanudar una sesión. Un nivel alto puede consumir más tiempo y cuota.
 
 ARCONTE recuerda tu preferencia para cada proyecto, cliente y modelo. **Sin proyecto** tiene preferencias propias. Codex comprueba el nivel con su catálogo antes del envío. Claude Code puede aplicar los límites de tu cuenta. En Antigravity y Gemini, el selector aparece si la sesión ofrece opciones de razonamiento y confirma el modelo. El ajuste se comparte con Proyectos.
 
 ### Evitar la pregunta en los envíos de texto
 
-En el diálogo de envío, revisa el destino y elige **Permitir siempre** si quieres recordar tu decisión al cerrar ARCONTE. En el chat local se aplica al texto y al contexto reciente del mismo ámbito. Se distingue entre **Sin proyecto** y cada proyecto, y entre modalidades, agentes, cuentas, modelos y niveles de esfuerzo.
+En el diálogo de envío, revisa el destino y elige **Permitir siempre** si no quieres que vuelva a preguntarte. Vale para ese agente, con esa cuenta y en ese proyecto (o en los chats sin proyecto), con cualquier modelo y con los archivos y recuerdos que añadas tú.
 
-Para volver a recibir la pregunta abre **Chat → Memoria y ahorro → Envíos sin confirmación** y pulsa **Retirar permiso de envío**. También puedes revisar los permisos en **Política**. Si prefieres decidir cada vez, elige **Enviar una vez**.
+Para volver a recibir la pregunta abre **Chat → Más → Memoria y ahorro → Envíos sin confirmación** y pulsa **Retirar permiso de envío**. También puedes revisar los permisos en **Política**. Si prefieres decidir cada vez, elige **Enviar una vez**.
 
-El permiso de texto no cubre adjuntos, referencias de memoria, instrucciones de extensiones, la consulta de planificación automática ni acciones sobre archivos. Si el destino cambia o el cliente no identifica la cuenta, ARCONTE volverá a preguntar o detendrá el envío.
+El permiso de envío no autoriza a cambiar archivos ni a ejecutar órdenes: eso se aprueba aparte. Si cambia la cuenta, el destino o la carpeta, o el cliente no identifica la cuenta, ARCONTE volverá a preguntar o detendrá el envío.
 
 En el campo del mensaje, **Enter** ejecuta la acción del botón principal. Al delegar, prepara el reparto o abre la revisión de la solicitud. Los permisos siguen vigentes. Si una mención admite varias interpretaciones, elige antes si quieres delegar o conservar el texto.
 

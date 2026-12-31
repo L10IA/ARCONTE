@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 const SPANISH = /[¿¡áéíóúñ«»]|(?<![\p{L}/\\.])(?:el|los|las|una|del|que|para|con|sin|por|según|este|esta|cada|todo|todas|abrir|cerrar|guardar|nuevo|buscar|proyecto|tarea|carpeta|archivo|agente|permiso|cuenta|modelo|revisar|elegir|añadir|quitar|crear|enviar|cancelar|ninguna)(?![\p{L}/\\])/iu;
 
-/** Every text, label and hint on screen, including collapsed options. */
+/** Every text, label and hint on screen, including collapsed options. Soft, so one run lists everything still untranslated. */
 async function expectEnglish(page: Page, where: string) {
   const texts = await page.evaluate(() => {
     const found = document.body.innerText.split('\n');
@@ -16,7 +16,7 @@ async function expectEnglish(page: Page, where: string) {
     }
     return found;
   });
-  expect(texts.filter(text => SPANISH.test(text) && text.trim() !== 'Español'), where).toEqual([]);
+  expect.soft(texts.filter(text => SPANISH.test(text) && text.trim() !== 'Español'), where).toEqual([]);
 }
 
 test('Chat en inglés · comandos, ayuda, emparejamiento, grupo, extensiones y MCP', async ({}, info) => {
@@ -55,13 +55,18 @@ test('Chat en inglés · comandos, ayuda, emparejamiento, grupo, extensiones y M
     await expect(page.getByTestId('command-help')).toHaveCount(0);
 
     await run('help');
-    await expect(page.getByTestId('command-help')).toContainText('“Single task”');
+    await expect(page.getByTestId('command-help')).toContainText('choose a project at the top');
     await expectEnglish(page, 'ayuda');
     await page.getByRole('button', { name: 'Close help' }).click();
+    // La ayuda nombra el botón igual que se ve en el selector.
+    await page.getByTestId('chat-project').click();
+    const add = (await page.getByTestId('chat-create-project').innerText()).trim();
+    await expectEnglish(page, 'selector de proyecto');
+    await page.keyboard.press('Escape');
     for (const [index, question] of ['How do I create a project?', '¿Cómo creo un proyecto?'].entries()) {
       await prompt.fill(question);
       await prompt.press('Enter');
-      await expect(page.getByRole('log').getByText('“+ Project”')).toHaveCount(index + 1);
+      await expect.soft(page.getByRole('log').getByText(`“${add}”`), question).toHaveCount(index + 1);
     }
     await page.getByTestId('new-free-chat').click();
 

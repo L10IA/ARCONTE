@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import type { ChatInboxApi, InboxMessage, InboxRequest, InboxTurn } from '../../contracts/src/chat-inbox.ts';
 import type { StoreSecretCipher } from '../../storage/src/store-security.ts';
 import { assertPlainDirectory } from '../../storage/src/acp-workspace-store.ts';
-import { ChatWorkError, checkChatPrivacy, type ChatProject, type ChatWorkTurn } from './chat-work-service.ts';
+import { ChatWorkError, ClientProblemError, checkChatPrivacy, type ChatProject, type ChatWorkTurn } from './chat-work-service.ts';
 import { readWorkSource, WorkEffectError } from './chat-work-effects.ts';
 import { sealWorkflowRoot } from './workflow-project-root.ts';
 import { defaultModelFor } from './team-execution-verdicts.ts';
@@ -271,9 +271,8 @@ export class ChatInboxService implements ChatInboxApi, QuotaWorkParticipant {
     for (const turn of turns) this.notify(thread, turn);
     let release: (()=>void)|undefined;
     let temp: ReturnType<typeof scratch>|undefined;
-    const persist = (result:InboxTurn, grant?:string) => {
-      const next = {...thread,updatedAt:now(), turns:thread.turns.map(t=>t.dispatchId===result.dispatchId ? result : t),
-        ...(grant && result.status==='completed' && {lastTextGrant:grant})};
+    const persist = (result:InboxTurn) => {
+      const next = {...thread,updatedAt:now(), turns:thread.turns.map(t=>t.dispatchId===result.dispatchId ? result : t)};
       this.store.put(next);
       thread=next;
     };
@@ -301,7 +300,6 @@ export class ChatInboxService implements ChatInboxApi, QuotaWorkParticipant {
         return this.tracker.run(operation,async signal=>{
           let sent=false;
           const result={...turn};
-          let approvedTextGrant:string|undefined;
           try {
             const verify = () => {
               signal.throwIfAborted();
@@ -316,10 +314,7 @@ export class ChatInboxService implements ChatInboxApi, QuotaWorkParticipant {
               status: 'waiting', instruction: question, actions: [] };
             const output = await this.runtime.execute({
               project, signal, context, verify,
-              ...(!source && !all && { textConsent: {
-                mode: 'direct', history: conversation.length > 0, previousGrant: previous?.lastTextGrant,
-                remember: (grantId: string) => { approvedTextGrant = grantId; },
-              } }),
+              textConsent: true,
               item, conversation: true,
               // Avoid repeating the app tour for each group member or for simple arithmetic.
               prompt: (all || isArithmeticQuestion(question)
@@ -338,13 +333,13 @@ export class ChatInboxService implements ChatInboxApi, QuotaWorkParticipant {
             operation.outcome = 'unconfirmed';
             result.status = signal.aborted ? 'cancelled' : 'failed';
             if (all && !sent) result.notSent = true;
-            result.error = sent ? 'El mensaje pudo llegar al agente. No se confirmó el resultado. Revisa el historial antes de repetirlo.'
+            result.error = sent && !(error instanceof ClientProblemError) ? 'El mensaje pudo llegar al agente. No se confirmó el resultado. Revisa el historial antes de repetirlo.'
               : signal.aborted ? 'Se canceló el envío.'
               : error instanceof ChatWorkError || error instanceof InboxError || error instanceof WorkEffectError ? error.message
               : !release ? 'No se pudo reservar la carpeta para el chat. Revisa si hay otro trabajo en curso.'
               : 'No se pudo enviar. Revisa el cliente, el modelo y los archivos seleccionados.';
           }
-          persist(result,approvedTextGrant);
+          persist(result);
         },controller.signal);
       }));
       if (results.some(r=>r.status==='rejected')) throw changed();

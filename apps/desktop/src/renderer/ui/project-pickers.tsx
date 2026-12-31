@@ -81,7 +81,8 @@ export function FolderReview({ folders, busy, onConfirm, onSkip }: {
 }) {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
-  const [chosen, setChosen] = useState(() => new Set<string>());
+  // Las que la persona eligió a mano ya están decididas. Las sugeridas las marca ella.
+  const [chosen, setChosen] = useState(() => new Set(folders.filter(item => item.manual).map(item => item.root)));
   const [review, setReview] = useState(false);
   const term = searchKey(query);
   const filtered = folders.filter(item => review ? chosen.has(item.root) :
@@ -103,6 +104,8 @@ export function FolderReview({ folders, busy, onConfirm, onSkip }: {
         <span role="status">{filtered.length} de {folders.length} {folders.length === 1 ? 'sugerencia' : 'sugerencias'} · {chosen.size} {chosen.size === 1 ? 'marcada' : 'marcadas'}</span>
         <button className="button" type="button" disabled={busy || (!review && !chosen.size)} aria-pressed={review}
           onClick={() => { setReview(!review); setPage(0); }}>{review ? 'Volver a sugerencias' : 'Ver selección'}</button>
+        {!review && visible.length > 1 && <button className="button" type="button" disabled={busy || visible.every(item => chosen.has(item.root))}
+          onClick={() => setChosen(new Set([...chosen, ...visible.map(item => item.root)]))}>Marcar las que se ven</button>}
       </div>
       <ul className="project-picker-folders">
         {visible.map(item => <li key={item.root}>

@@ -5,7 +5,8 @@ import { measureContext } from '../../../../../packages/core/src/context-efficie
 import type { AgentTokenUsage } from '../../../../../packages/contracts/src/codex-project.ts';
 import { app, ipcMain, type BrowserWindow } from 'electron';
 import type { ChatWorkRequest, WorkJob } from '../../../../../packages/contracts/src/chat-work.ts';
-import { ChatWorkError, ChatWorkService, checkChatPrivacy, type ChatProject, type ChatWorkTurn } from '../../../../../packages/core/src/chat-work-service.ts';
+import { clientProblem } from '../../../../../packages/contracts/src/client-problem.ts';
+import { ChatWorkError, ChatWorkService, ClientProblemError, checkChatPrivacy, type ChatProject, type ChatWorkTurn } from '../../../../../packages/core/src/chat-work-service.ts';
 import { DraftVault } from '../../../../../packages/core/src/draft-vault.ts';
 import type { PolicyBrokerService } from '../../../../../packages/core/src/policy-broker-service.ts';
 import type { WorkQueueService } from '../../../../../packages/core/src/work-queue-service.ts';
@@ -72,7 +73,7 @@ export async function runChatTurn(host: ChatHost, turn: ChatWorkTurn, standalone
         scope.bundle?.sha256 !== createHash('sha256').update(text).digest('hex') ||
         scope.bundle.bytes !== Buffer.byteLength(text)) return 'deny';
     asked = true;
-    consent = textConsent(host.policy, scope, turn, standalone, unextended, selected.memories, text, effort);
+    consent = textConsent(host.policy, scope, turn, standalone, unextended, text);
     const accepted = consent?.skipDialog || await reviewChatWork(owner(host), {
       instruction:item.instruction,
       remember: consent?.remember, effort: effort && effortLabel(effort),
@@ -92,13 +93,14 @@ export async function runChatTurn(host: ChatHost, turn: ChatWorkTurn, standalone
       standalone, pairing,
       effort: item.effort,
       usage(value) { usage = value; },
-      inspect(payload, prompt) {
+      inspect(payload, prompt, own) {
         turn.verify();
         // Check the actual strings before transport encoding. A newline at the end of a
         // file gets escaped twice in the Codex envelope and can look like a UNC path.
         // Main already checked each source, relative path and instruction before encoding.
         checkChatPrivacy(prompt);
-        unextended = prompt === selected.prompt;
+        // Lo escrito por la persona, con las instrucciones que eligió al emparejar. Las skills que activó en el proyecto van aparte.
+        unextended = own === promptWithRules;
         text = payload;
       },
       ready: turn.ready,
@@ -117,9 +119,9 @@ export async function runChatTurn(host: ChatHost, turn: ChatWorkTurn, standalone
   });
   turn.verify();
   if (!approved || response.status !== 'completed') {
-    // Only the exact, fixed pre-dispatch diagnostic is safe for display. Never relay provider errors.
+    // Provider errors are never relayed: they only select one of ARCONTE's own sentences.
     const externalInstructions = 'Codex cargó instrucciones externas. No se envió tu mensaje. ' +
-      'Abre «Emparejar Codex» en la cabecera del chat para elegir las instrucciones y conectar tu cuenta.';
+      'Abre «Emparejar Codex» en el menú «Más» del chat para elegir las instrucciones y conectar tu cuenta.';
     if (item.agent === 'codex' && !submitted && response.error === externalInstructions) {
       throw new ChatWorkError('Codex cargó instrucciones externas. No se envió tu mensaje. Abre «Emparejar Codex» para elegir cuáles usar.');
     }
@@ -127,8 +129,10 @@ export async function runChatTurn(host: ChatHost, turn: ChatWorkTurn, standalone
     if (item.agent === 'codex' && effort && !submitted && !asked && response.error === unsupported) {
       throw new ChatWorkError(unsupported);
     }
-    throw new ChatWorkError(asked && !approved ? 'No se autorizó este envío.' :
-      'El cliente no completó la tarea. Comprueba su disponibilidad, la cuenta y el modelo. Revisa el historial antes de repetir el envío.');
+    if (asked && !approved) throw new ChatWorkError('No se autorizó este envío.');
+    const known = clientProblem(item.agent, response.error ?? '', submitted);
+    if (known) throw new ClientProblemError(known);
+    throw new ChatWorkError('El cliente no completó la tarea. Comprueba su disponibilidad, la cuenta y el modelo. Revisa el historial antes de repetir el envío.');
   }
   if (!response.effectiveModel || response.effectiveModel !== item.model) {
     throw new ChatWorkError('El cliente no confirmó el modelo aprobado. Se descartaron las propuestas.');

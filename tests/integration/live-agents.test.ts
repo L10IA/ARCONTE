@@ -268,7 +268,7 @@ const calls = (peer: Peer, method: string) => peer.received.filter(message => me
 test('Codex: con la sesión cerrada no trabaja y, si es la emparejada, dice dónde volver a conectarla', async () => {
   const closed = () => codex({ on: (message, peer) => { if (message.method === 'account/read') { peer.say({ id: message.id, result: { account: null } }); return true; } } });
   await assert.rejects(openLiveCodex(options([closed(), closed()]).options), { reason: 'account', message: /^Inicia sesión en Codex/ });
-  await assert.rejects(openLiveCodex({ ...options([closed(), closed()]).options, home: root }), { reason: 'account', message: /«Emparejar Codex» en la cabecera del chat y pulsa «Volver a conectar»/ });
+  await assert.rejects(openLiveCodex({ ...options([closed(), closed()]).options, home: root }), { reason: 'account', message: /«Emparejar Codex» en el menú «Más» del chat y pulsa «Volver a conectar»/ });
 });
 
 test('Codex: aísla las herramientas ajenas, trabaja en su copia y recibe mensajes a mitad de turno', async () => {
@@ -291,6 +291,7 @@ test('Codex: aísla las herramientas ajenas, trabaja en su copia y recibe mensaj
     note('item/started', { item: { type: 'fileChange', id: 'f', changes: [{ path: `${root}\\src\\a.ts`, kind: { type: 'update' } }] } }),
     note('item/completed', { item: { type: 'commandExecution', id: 'c', command: 'node --test', status: 'failed' } }),
     { id: 7, ...note('item/commandExecution/requestApproval', { itemId: 'c', command: 'npm install', reason: 'Necesita red' }) },
+    { id: 15, ...note('item/commandExecution/requestApproval', { itemId: 'c', command: 'curl ejemplo.com', networkApprovalContext: { host: 'ejemplo.com', protocol: 'https' } }) },
     { id: 8, ...note('item/fileChange/requestApproval', { itemId: 'f', grantRoot: 'C:/otra' }) },
     { id: 14, ...note('item/commandExecution/requestApproval', { itemId: 'c', command: 'ls', additionalPermissions: { fileSystem: { write: ['C:/'] } } }) },
     { id: 9, ...note('item/permissions/requestApproval') }, { id: 10, ...note('mcpServer/elicitation/request') }, { id: 11, ...note('item/tool/call') },
@@ -303,15 +304,17 @@ test('Codex: aísla las herramientas ajenas, trabaja en su copia y recibe mensaj
     { type: 'activity', id: 'f', action: 'edit', title: 'src/a.ts', state: 'running' },
     { type: 'activity', id: 'c', action: 'command', title: 'node --test', state: 'failed' },
     { type: 'permission', id: '7', action: 'command', title: 'npm install', detail: 'Necesita red' },
+    // Permite la red a esa orden: se enseña cuál es, y no se podrá guardar.
+    { type: 'permission', id: '15', action: 'web', title: 'ejemplo.com', detail: 'curl ejemplo.com', network: true },
     { type: 'permission', id: '8', action: 'edit', title: 'C:/otra (src/a.ts)', detail: '' },
     { type: 'activity', id: 'g', action: 'edit', title: 'b.ts, C:/otra/c.ts', state: 'running' },
     { type: 'permission', id: '12', action: 'edit', title: 'b.ts, C:/otra/c.ts', detail: '' },
     { type: 'permission', id: '13', action: 'edit', title: 'Archivos fuera de su copia (h)', detail: '' },
   ]);
   agent.answer('7', true);
-  for (const id of ['8', '12', '13']) agent.answer(id, false);
+  for (const id of ['8', '12', '13', '15']) agent.answer(id, false);
   const replies = Object.fromEntries(peer.received.filter(message => !message.method).map(message => [message.id, message.result ?? message.error.code]));
-  assert.deepEqual(replies, { 7: { decision: 'accept' }, 8: { decision: 'decline' }, 12: { decision: 'decline' }, 13: { decision: 'decline' }, 14: { decision: 'decline' }, 9: { permissions: {}, scope: 'turn' }, 10: { action: 'decline', content: null }, 11: -32601 });
+  assert.deepEqual(replies, { 7: { decision: 'accept' }, 8: { decision: 'decline' }, 12: { decision: 'decline' }, 13: { decision: 'decline' }, 15: { decision: 'decline' }, 14: { decision: 'decline' }, 9: { permissions: {}, scope: 'turn' }, 10: { action: 'decline', content: null }, 11: -32601 });
   peer.say(note('turn/completed', { turn: { id: 'v1', status: 'completed' } }));
   await settle();
   assert.deepEqual([events.at(-1), agent.busy], [{ type: 'turn', status: 'completed' }, false]);

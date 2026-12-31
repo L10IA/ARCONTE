@@ -1,0 +1,20 @@
+.direct-head .project-picker { max-width: min(20rem, 100%); flex-wrap: nowrap; border-color: var(--border); }
+.project-picker > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-picker > i { font-style: normal; color: var(--muted); }
+.lc-menu:has(> :is(.project-choices, .chat-more)) { width: auto; max-width: 94vw; }
+.project-choices { display: grid; gap: 8px; width: min(25rem, 82vw); }
+.project-choices > input { width: 100%; }
+.project-choices-list { max-height: min(26rem, 52vh); overflow: auto; display: grid; gap: 8px; align-content: start; }
+.project-choices h3 { color: var(--muted); font-size: .78rem; padding: 4px 8px; }
+.project-choice { display: flex; align-items: center; }
+.project-choice > .lc-option { flex: 1; min-width: 0; }
+.project-choices small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-choice small { direction: rtl; text-align: left; }
+.project-choices [aria-pressed=true] > span { color: var(--accent); }
+.project-choices .lc-option[aria-current] { background: var(--raised); }
+.chat-more { display: grid; gap: 2px; width: min(21rem, 82vw); }
+.chat-more .lc-option > span { display: grid; flex: 1; min-width: 0; }
+.chat-more .lc-option small { white-space: normal; }
+.direct-head .chat-more .lc-option[aria-pressed=true] > span { color: var(--accent); font-size: inherit; }
+.chat-more h3 { color: var(--muted); font-size: .78rem; padding: 8px 8px 2px; }
+.chat-other-mode { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 6px 0; }

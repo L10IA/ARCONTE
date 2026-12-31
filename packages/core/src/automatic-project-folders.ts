@@ -1,12 +1,14 @@
 import { lstatSync, realpathSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { homedir, tmpdir } from 'node:os';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { isLocalAbsolutePath, readBoundedFileByFd } from './security-primitives.ts';
 
 /** Carpetas donde los clientes guardan su propio estado y las copias de trabajo de sus agentes. */
 const AGENT_FOLDERS = new Set(['.claude', '.codex', '.gemini']);
 /** Carpetas que Windows reserva en la raíz de cada disco. */
 const DRIVE_FOLDERS = new Set(['$recycle.bin', 'system volume information']);
+
+const PERSONAL_FOLDERS = new Set(['documents', 'documentos', 'desktop', 'escritorio', 'downloads', 'descargas', 'pictures', 'imágenes', 'videos', 'vídeos', 'music', 'música', 'onedrive', 'appdata']);
 
 /** Carpetas temporales y de Windows de este equipo. */
 export function systemFolders(): string[] {
@@ -40,6 +42,24 @@ function isLinkedWorktree(path: string): boolean {
     } catch { return false; }
     if (dirname(current) === current) return false;
   }
+}
+
+/**
+ * El repositorio al que pertenece una carpeta, o la carpeta misma. Quien abre un cliente en `proyecto/src` trabaja en
+ * `proyecto`: proponer cada subcarpeta llena la lista de entradas que no son proyectos.
+ */
+export function projectFolderOf(path: string): string {
+  for (let current = resolve(path); ; current = dirname(current)) {
+    if (lstatSync(join(current, '.git'), { throwIfNoEntry: false })?.isDirectory()) return isPersonalFolder(current) ? resolve(path) : current;
+    if (dirname(current) === current) return resolve(path);
+  }
+}
+
+/** La carpeta personal, lo que la contiene y las que Windows crea dentro para guardar de todo: no son un proyecto. */
+export function isPersonalFolder(path: string, home = homedir()): boolean {
+  const target = canonical(path), own = canonical(home);
+  return contains(target, own) || dirname(target) === own && PERSONAL_FOLDERS.has(basename(target)) ||
+    dirname(dirname(target)) === own && basename(dirname(target)).startsWith('onedrive') && PERSONAL_FOLDERS.has(basename(target));
 }
 
 /**

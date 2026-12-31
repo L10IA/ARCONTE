@@ -75,6 +75,12 @@ export function useConversation(id: string) {
 
 /** Lo último que dijo cada cliente se ve mientras responde otra vez: la cuenta o sus modelos pueden haber cambiado. */
 const known = new Map<LiveProvider, LiveClientView>();
+const watching = new Set<(provider: LiveProvider) => void>();
+/** Tras iniciar sesión, todo lo que enseñe a ese cliente se pone al día. */
+export function rememberClient(provider: LiveProvider, info: LiveClientView) {
+  if (info.problem) known.delete(provider); else known.set(provider, info);
+  for (const tell of watching) tell(provider);
+}
 export function useClient(provider: LiveProvider) {
   const [asked, setAsked] = useState<{ provider: LiveProvider; info: LiveClientView }>();
   const [attempt, setAttempt] = useState(0);
@@ -87,7 +93,32 @@ export function useClient(provider: LiveProvider) {
     }, cause => { if (alive) setAsked({ provider, info: { problem: stripIpcErrorPrefix(cause, 'No se pudo consultar este cliente.'), models: [] } }); });
     return () => { alive = false; };
   }, [provider, attempt]);
+  useEffect(() => {
+    const tell = (changed: LiveProvider) => { if (changed === provider) { setAsked(undefined); setAttempt(n => n + 1); } };
+    watching.add(tell);
+    return () => { watching.delete(tell); };
+  }, [provider]);
   return { info, retry: () => { setAsked(undefined); setAttempt(n => n + 1); } };
+}
+
+/** El estado de varios clientes a la vez. Falta el que todavía no ha contestado. */
+export function useClients(providers: readonly LiveProvider[]): Partial<Record<LiveProvider, LiveClientView>> {
+  const [views, setViews] = useState<Partial<Record<LiveProvider, LiveClientView>>>(() => Object.fromEntries(known));
+  const wanted = providers.join();
+  useEffect(() => {
+    let alive = true;
+    const ask = (provider: LiveProvider) => void live().client(provider).then(info => {
+      if (!info.problem) known.set(provider, info);
+      return info;
+    }, (cause): LiveClientView => ({ problem: stripIpcErrorPrefix(cause, 'No se pudo consultar este cliente.'), models: [] }))
+      .then(info => { if (alive) setViews(all => ({ ...all, [provider]: info })); });
+    const list = wanted.split(',').filter(Boolean) as LiveProvider[];
+    list.forEach(ask);
+    const tell = (changed: LiveProvider) => { if (list.includes(changed)) ask(changed); };
+    watching.add(tell);
+    return () => { alive = false; watching.delete(tell); };
+  }, [wanted]);
+  return views;
 }
 
 /** Las skills activas del proyecto. Se piden cada vez que hacen falta: la persona puede haberlas cambiado en Configuración. */

@@ -10,7 +10,7 @@ Abre **Nuevo chat**. Elige el agente y el modelo para el próximo mensaje. Puede
 2. Escribe, por ejemplo, `@all Comparen estas dos opciones`. Cada participante recibirá la misma pregunta con el contexto autorizado para ese envío. Cada consulta consume cuota por separado. Revisa cada solicitud. Las preferencias elegidas para Codex solo se añaden a sus envíos.
 3. Lee las respuestas en el mismo chat. Si un modelo falla, puedes seguir con los demás. Evita repetir el mensaje grupal para solicitar una única respuesta. Elige ese modelo y omite `@all`.
 
-El contexto incluye hasta cuatro intercambios recientes o las respuestas del último grupo dentro de un límite de 12 KiB. Las respuestas de un modelo pueden formar parte del contexto que autorizas compartir con otro. Al pasar desde un hilo del cliente, **Preparar grupo** abre un borrador en el mismo proyecto y conserva el historial nativo por separado. Para repartir encargos distintos usa **@Menciones**.
+El contexto incluye hasta cuatro intercambios recientes o las respuestas del último grupo dentro de un límite de 12 KiB. Las respuestas de un modelo pueden formar parte del contexto que autorizas compartir con otro. Al pasar desde un hilo del cliente, **Preparar grupo** abre un borrador en el mismo proyecto y conserva el historial nativo por separado. Para repartir encargos distintos usa **Más → Repartir con @menciones**.
 
 ## Comandos y extensiones
 
@@ -28,7 +28,7 @@ Escribe `/` al principio del mensaje. Usa las flechas para elegir, **Enter** par
 
 Escribe `/` y empieza a teclear el nombre para filtrar la lista. Los comandos propios de ARCONTE conservan sus nombres. Cuando dos extensiones coinciden, verás sufijos como `-2`. Comprueba el nombre y el origen antes de elegir. Un comando desconocido queda en el editor.
 
-Puedes escribir `/resumen extrae las tres decisiones` para abrir la skill o el plugin activo que aparezca como `/resumen`. Revisa el texto y pulsa **Insertar en el borrador**. El envío al modelo es una acción aparte. También puedes abrir el menú en **Tarea individual**, **@Menciones** y **Automático**. Revisa los destinatarios del reparto, especialmente si el texto contiene menciones. Los chats sin proyecto solo incluyen las extensiones de alcance global. Elige `/ayuda` para consultar la guía sin enviar el archivo que hayas adjuntado.
+Puedes escribir `/resumen extrae las tres decisiones` para abrir la skill o el plugin activo que aparezca como `/resumen`. Revisa el texto y pulsa **Insertar en el borrador**. El envío al modelo es una acción aparte. También puedes abrir el menú en las demás formas de trabajar. Revisa los destinatarios del reparto, especialmente si el texto contiene menciones. Los chats sin proyecto solo incluyen las extensiones de alcance global. Elige `/ayuda` para consultar la guía sin enviar el archivo que hayas adjuntado.
 
 **Emparejar Codex** separa las instrucciones globales disponibles en fragmentos. Revisa la vista previa y marca todas las secciones permitidas, algunas o ninguna. Los fragmentos detectados como privados quedan excluidos. Guarda la selección y pulsa **Conectar Codex** para iniciar sesión con el cliente oficial. ARCONTE prepara su propia carpeta y conserva los archivos originales. Si cambian las instrucciones, revisa de nuevo la selección. Los equipos, las etapas EGM, LIENZO 1.1 y las imágenes también usan esta sesión, sin las secciones elegidas. Conectar la cuenta y aprobar el envío son pasos independientes.
 
@@ -61,7 +61,7 @@ Esta versión admite servidores MCP públicos por HTTPS con Streamable HTTP, sin
 
 ## Usar la memoria y revisar el consumo en Chat
 
-1. En **Chat**, comprueba el proyecto que aparece en la cabecera. Abre **Memoria y ahorro** sin salir de tu conversación. También puedes buscar **ahorro de tokens** en **Configuración** y elegir el proyecto por nombre y ruta.
+1. En **Chat**, comprueba el proyecto que aparece en la cabecera. Abre **Más → Memoria y ahorro** sin salir de tu conversación. También puedes buscar **ahorro de tokens** en **Configuración** y elegir el proyecto por nombre y ruta.
 2. Pulsa **Autorizar** solo en las opciones que quieras aplicar automáticamente en ese proyecto. **Evitar repeticiones** elimina copias exactas del contexto compatible. **Compactar el contexto** reduce los fragmentos redundantes hasta el límite que indiques. El límite predeterminado es del 25 % y el máximo del 90 %. Es un límite de recorte, no una previsión de ahorro.
 3. Con **Recordar hechos del proyecto**, ARCONTE puede proponer hasta dos hechos relevantes que haya comprobado en la memoria de ese proyecto. Puede aumentar el consumo. Revisa la información y el destinatario antes de aprobar cada envío. Si un dato pertenece a otro proyecto, cancela el envío y revisa su origen en **Organización → Memoria de contexto**.
 4. Para desactivar una opción, pulsa **Retirar**. Para cambiar el límite de recorte, retira ese permiso y vuelve a concederlo con el nuevo valor. Si falta la confirmación, usa **Actualizar** para comprobar qué quedó guardado.
@@ -73,7 +73,7 @@ Si el agente recibió una versión compactada de un archivo y propone reemplazar
 ### Qué información se puede usar
 
 - **Sin proyecto**, se usa solo el contexto de la propia conversación y se pueden reducir repeticiones. Si la respuesta anterior por sí sola supera los 12 KiB, se pueden proponer hasta tres líneas completas relacionadas con tu pregunta, identificadas como extractos. Revisa el contenido antes de enviarlo. Se excluyen las copias importadas y el contexto anterior a un cambio de proyecto.
-- **Directo en un chat guardado en ARCONTE**, **Tarea individual**, **@Menciones** y **Automático** pueden usar los hechos autorizados cuando hay proyecto y se muestra todo el contenido para tu aprobación.
+- **Conversar sin tocar archivos** en un chat guardado en ARCONTE, **Preparar una tarea**, **Repartir con @menciones** y **Repartir en automático** pueden usar los hechos autorizados cuando hay proyecto y se muestra todo el contenido para tu aprobación.
 - **Hilos del cliente con proyecto** conservan la continuidad del propio cliente. Solo admiten reducir repeticiones en adjuntos de texto compatibles. No incorporan recuerdos de otros chats ni muestran el desglose de consumo de ARCONTE.
 - **Equipos y flujos EGM** pueden compactar documentos de texto compatibles en los pasos que preparan fuentes del proyecto para el agente. En Equipos también se pueden omitir instrucciones ya incluidas en el encargo del autor. La verificación independiente conserva las fuentes originales y las citas. Estos pasos no recuperan otros chats por su cuenta.
 
@@ -132,7 +132,7 @@ ARCONTE revisa los archivos al seleccionarlos y cada minuto mientras la aplicaci
 
 ARCONTE reconoce skills de Codex, Claude Code, Antigravity y OpenCode, así como carpetas compartidas de Agent Skills. En plugins compatibles se pueden usar las instrucciones Markdown incluidas. La ficha indica qué componentes necesitan el cliente de origen. Un plugin compuesto exclusivamente por un servidor MCP, hooks o código nativo aparece como **Solo catálogo**. Las cuentas y las credenciales se gestionan en su aplicación de origen. [Estructura de plugins de Codex](https://developers.openai.com/plugins/build/plugins) · [Personalizaciones de Antigravity](https://antigravity.google/docs/customization-discovery/) · [Plugins de Claude Code](https://code.claude.com/docs/en/plugins/manifest-reference) · [Plugins de OpenCode](https://opencode.ai/docs/plugins)
 
-Solo las extensiones de instrucciones activas acompañan a los encargos de los agentes de escritorio compatibles y a los equipos que los utilizan. Puedes mencionar una skill por nombre para priorizarla cuando haya muchas disponibles. En **Chat directo → En equipo**, cada agente recibe la lista de las activas y lee entera solo la que necesita. Los obreros por API siguen recibiendo las fuentes que aprobaste para el encargo.
+Solo las extensiones de instrucciones activas acompañan a los encargos de los agentes de escritorio compatibles y a los equipos que los utilizan. Puedes mencionar una skill por nombre para priorizarla cuando haya muchas disponibles. En el chat de un proyecto, cada agente recibe la lista de las activas y lee entera solo la que necesita. Los obreros por API siguen recibiendo las fuentes que aprobaste para el encargo.
 
 ## Buscar por intención, consultar decisiones y reasignar
 

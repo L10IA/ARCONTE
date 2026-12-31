@@ -124,7 +124,7 @@ export class ProtocolError extends Error {
   }
 }
 
-export const closedPairing = 'La sesión de Codex que usa ARCONTE se cerró. Abre «Emparejar Codex» en la cabecera del chat y pulsa «Volver a conectar».';
+export const closedPairing = 'La sesión de Codex que usa ARCONTE se cerró. Abre «Emparejar Codex» en el menú «Más» del chat y pulsa «Volver a conectar».';
 
 export class AppServer {
   private seq = 0;
@@ -1207,7 +1207,7 @@ export async function runCodexAppServer(options: CodexAppServerOptions): Promise
     }
     // project_doc_max_bytes=0 does not rule out instructions from CODEX_HOME.
     if (thread.instructionSources.length !== 0) {
-      rejectScope('Codex cargó instrucciones externas.', 'Abre «Emparejar Codex» en la cabecera del chat para elegir las instrucciones y conectar tu cuenta.');
+      rejectScope('Codex cargó instrucciones externas.', 'Abre «Emparejar Codex» en el menú «Más» del chat para elegir las instrucciones y conectar tu cuenta.');
     }
 
     if (options.authorizeDispatch || options.pairing) {

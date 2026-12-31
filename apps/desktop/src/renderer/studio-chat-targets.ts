@@ -4,6 +4,10 @@ import type { StudioTarget } from './chat-session-model.ts';
 export type ForgeChatArgs = {
   projectId: string; title: string; fields: Record<string, string>;
   apply: (changes: Record<string, string>) => void; busy?: boolean;
+  /** Lo que la persona pidió, para redactar una ficha desde cero. */
+  need?: string;
+  /** Muestra el chat ya abierto. */
+  open?: boolean;
 };
 export type LienzoChatArgs = {
   doc: LienzoDocument; frameId: string | null; selectedNodeId: string | null; busy: boolean;
@@ -30,12 +34,16 @@ export function changesFor(response: string, values: Fields) {
   return result;
 }
 
-export function forgeTarget({ projectId, title, fields, busy, apply }: ForgeChatArgs): StudioTarget {
+export function forgeTarget({ projectId, title, fields, busy, need, apply }: ForgeChatArgs): StudioTarget {
+  const request = 'Redacta el nombre, para qué sirve y las instrucciones a partir de la necesidad indicada.';
   return {
     studio: 'FORJA', id: title, label: title, busy: !!busy,
-    stamp: JSON.stringify([projectId, title, fields]), context: JSON.stringify({ ficha: title, editables: fields }, null, 2),
-    instruction: instructions + ' Los valores de la ficha son cadenas de texto. No añadas ubicaciones, código ni datos de acceso.',
-    example: 'Revisa esta configuración y propón una mejora concreta.',
+    stamp: JSON.stringify([projectId, title, fields, need]),
+    context: JSON.stringify({ ficha: title, necesidad: need, editables: fields }, null, 2),
+    instruction: instructions + ' Los valores de la ficha son cadenas de texto. No añadas ubicaciones, código ni datos de acceso.' +
+      (need === undefined ? '' : ' Cada valor admite hasta 2000 caracteres. Las instrucciones las seguirá otro agente: escríbelas como pasos claros.'),
+    example: need === undefined ? 'Revisa esta configuración y propón una mejora concreta.' : request,
+    ...(need !== undefined && { initialPrompt: request, sendLabel: 'Pedir borrador' }),
     propose(response) {
       const changes = changesFor(response, fields);
       return { changes, async apply() { apply(Object.fromEntries(changes.map(([key, , next]) => [key, next]))); } };

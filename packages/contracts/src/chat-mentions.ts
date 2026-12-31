@@ -19,7 +19,7 @@ function checkedText(value: unknown, limit: number, field: string): string {
 
 const noInstruction = 'Escribe un encargo para cada agente después de su mención.';
 const unknownAgent = 'Destinatario desconocido. Usa @Codex o @Claude. Para escribir una mención literal, antepón una barra invertida.';
-const supervised = 'Gemini mediante Antigravity requiere supervisión. Usa Chat directo para hablar con él.';
+const supervised = 'Gemini mediante Antigravity requiere supervisión. Usa el chat para hablar con él.';
 
 function markerAt(text: string, index: number) {
   const tail = text.slice(index);

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { _electron, expect, test } from '@playwright/test';
 import { createSolidPngBuffer } from '../../packages/core/src/image-capability.ts';
+import { openForge } from './helpers/routes.ts';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -115,7 +116,7 @@ test('Fase 2D: VisualStudioPanel (#6/#4/#12), escape XSS sin file:// y selector 
     expect(guardCheck.rejectedEmptyCodexModel).toBe(true);
 
     // Abrir directamente Visual y A11y SIN aprobar FORJA image-optimizer (usa getAssetThumbnail)
-    await page.getByTestId('nav-forge').click();
+    await openForge(page);
     await page.getByTestId('tab-visual-studio').click();
     await expect(page.getByTestId('visual-studio-panel')).toBeVisible();
     await expect(page.locator('#vs-project-select')).toContainText('Proyecto-Visual');

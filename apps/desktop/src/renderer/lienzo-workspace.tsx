@@ -30,7 +30,9 @@ import { VisualStudioPanel } from './visual-studio-panel.tsx';
 import { ActionIcon, LienzoMark, LienzoWordmark } from './ui/icons.tsx';
 import { DesktopStudio11 } from './lienzo-11/desktop-studio.tsx';
 import type { GoTo11 } from './lienzo-11/free-studio.tsx';
+import { writeLive } from './live-chat/live-drafts.ts';
 import { LiveWorkspace } from './live-chat/live-chat.tsx';
+import { AskAgents11 } from './lienzo-11/ask-agents.ts';
 import type { Lienzo11Refusal } from '../../../../packages/contracts/src/lienzo-11.ts';
 import { readStoredValue, writeStoredValue } from './ui/safe-storage.ts';
 import { stripIpcErrorPrefix } from './acp-feedback.ts';
@@ -67,7 +69,7 @@ const studioVersionKey = (projectId: string) => `arconte.lienzo.version.${projec
 const teamKey = 'arconte.lienzo.team';
 
 /** Alguien pide el diseño de un proyecto: un agente del chat en vivo, o la persona al seguir lo que hicieron. */
-export interface DesignVisit { n: number; projectId: string; pages?: string[]; agent?: boolean }
+export interface DesignVisit { n: number; projectId: string; pages?: string[]; agent?: boolean; /** Con los agentes al lado y este texto ya escrito para ellos. */ team?: boolean; ask?: string }
 
 function visualAssetName(asset: VisualImageAsset): string {
   const version = asset.versions.find(item => item.version === asset.currentVersion);
@@ -182,6 +184,8 @@ type LienzoWorkspaceProps = {
   active: boolean;
   visit?: DesignVisit;
   onOpenProjects?: () => void;
+  /** Sigue la misma conversación en el chat. */
+  onOpenChat?: (projectId: string) => void;
   renderChat?: (args: {
     doc: LienzoDocument;
     selectedNodeId: string | null;
@@ -191,7 +195,7 @@ type LienzoWorkspaceProps = {
   }) => ReactNode;
 };
 
-export function LienzoWorkspace({ active, visit, onOpenProjects, renderChat }: LienzoWorkspaceProps) {
+export function LienzoWorkspace({ active, visit, onOpenProjects, onOpenChat, renderChat }: LienzoWorkspaceProps) {
   const api = window.arconte.lienzo;
   const [projects, setProjects] = useState<ArconteHubProjectInfo[]>([]);
   const [listed, setListed] = useState(false);
@@ -248,6 +252,22 @@ export function LienzoWorkspace({ active, visit, onOpenProjects, renderChat }: L
   const [teamWaits, setTeamWaits] = useState(false);
   const showDesign = useCallback((pages: string[]) => { setFront('design'); setGoTo({ pages, done: () => setGoTo(undefined) }); }, []);
 
+  function showTeam(open: boolean) {
+    writeStoredValue(teamKey, open ? 'open' : 'closed');
+    setTeam(open);
+    setFront('team');
+  }
+  /** Deja escrito en el panel de los agentes sobre qué se les quiere pedir algo. */
+  const askAgents = useCallback((about: string) => {
+    writeLive(projectId, about);
+    showTeam(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const field = document.querySelector<HTMLTextAreaElement>('.lienzo-team textarea');
+      field?.focus();
+      field?.setSelectionRange(field.value.length, field.value.length);
+    }));
+  }, [projectId]);
+
   /** Protege los últimos cambios de 1.1 antes de cambiar de proyecto o volver a 1.0. `false` si no se pudo. */
   async function afterStudio11(next: () => void): Promise<boolean> {
     if (leaving) return false;
@@ -282,7 +302,7 @@ export function LienzoWorkspace({ active, visit, onOpenProjects, renderChat }: L
   useEffect(() => {
     if (!visit || attended.current === visit.n || !projects.some(project => project.id === visit.projectId)) return;
     attended.current = visit.n;
-    const { projectId: next, pages, agent } = visit;
+    const { projectId: next, pages, agent, team: beside, ask } = visit;
     const refuse = (reason: Lienzo11Refusal) => { if (agent) void window.arconte.lienzo11.refuse(next, reason).catch(() => {}); };
     // Un agente no cambia lo que la persona tiene delante ni la versión que eligió.
     if (agent && isClassic(next)) return refuse('classic');
@@ -291,6 +311,7 @@ export function LienzoWorkspace({ active, visit, onOpenProjects, renderChat }: L
       if (isClassic(next)) chooseStudio('1.1', next);
       if (next !== projectId) openProject(next);
       if (pages) showDesign(pages);
+      if (beside) { writeLive(next, ask ?? ''); showTeam(true); }
     };
     if (next === projectId) arrive();
     else void afterStudio11(arrive).then(done => { if (!done) refuse('unsaved'); });
@@ -847,10 +868,12 @@ export function LienzoWorkspace({ active, visit, onOpenProjects, renderChat }: L
           <div className="lienzo-topbar-group">
             {project && team && <div className="lc-segment lienzo-front" role="group" aria-label="Qué se ve">
               <button type="button" aria-pressed={front === 'design'} onClick={() => setFront('design')}>Diseño</button>
-              <button type="button" aria-pressed={front === 'team'} onClick={() => setFront('team')}>Equipo{teamWaits && <i role="img" aria-label="Espera tu respuesta" title="Espera tu respuesta" />}</button>
+              <button type="button" aria-pressed={front === 'team'} onClick={() => setFront('team')}>Agentes{teamWaits && <i role="img" aria-label="Espera tu respuesta" title="Espera tu respuesta" />}</button>
             </div>}
             {project && <button type="button" className="lienzo-action" data-testid="lienzo-live" aria-pressed={team}
-              onClick={() => { writeStoredValue(teamKey, team ? 'closed' : 'open'); setTeam(!team); setFront('team'); }}><ActionIcon name="chat" />Trabajar en equipo</button>}
+              onClick={() => showTeam(!team)}><ActionIcon name="chat" />Trabajar con agentes</button>}
+            {project && team && onOpenChat && <button type="button" className="lienzo-action" data-testid="lienzo-to-chat" title="La misma conversación, a toda la ventana"
+              onClick={() => onOpenChat(projectId)}>Abrir en el chat</button>}
             <button type="button" className="lienzo-action" data-testid="lienzo-version" disabled={leaving}
               title="Maquetas, prototipos, galería y video de la versión anterior. LIENZO 1.1 te espera donde lo dejes."
               onClick={() => void afterStudio11(() => chooseStudio('1.0'))}>{!summaries.length ? 'LIENZO 1.0' : summaries.length === 1 ? 'LIENZO 1.0, un documento' : `LIENZO 1.0, ${summaries.length} documentos`}</button>
@@ -859,8 +882,8 @@ export function LienzoWorkspace({ active, visit, onOpenProjects, renderChat }: L
       </header>
       {error && <p className="status-banner is-error" role="alert">{error}</p>}
       {project ? <div className="lienzo-room" data-team={team ? front : undefined}>
-        <DesktopStudio11 key={projectId} projectId={projectId} leave={leaveStudio11} goTo={goTo} />
-        {team && <aside className="direct-workspace lienzo-team" aria-label="Equipo de este diseño">
+        <AskAgents11 value={askAgents}><DesktopStudio11 key={projectId} projectId={projectId} leave={leaveStudio11} goTo={goTo} /></AskAgents11>
+        {team && <aside className="direct-workspace lienzo-team" aria-label="Agentes de este diseño">
           <div className="lc-tools" ref={setTeamToolbar} />
           <LiveWorkspace key={projectId} project={project} active={active} toolbar={teamToolbar} inStudio showDesign={showDesign} waits={setTeamWaits} />
         </aside>}
@@ -938,6 +961,9 @@ export function LienzoWorkspace({ active, visit, onOpenProjects, renderChat }: L
             >
               <LienzoIcon name="connectors" /><span>Conectores</span>
             </button>
+            {projectId && <button type="button" className="lienzo-action" data-testid="lienzo-live" disabled={busy}
+              title="Tus agentes diseñan en LIENZO 1.1. Este documento se queda aquí."
+              onClick={() => { chooseStudio('1.1'); showTeam(true); }}><ActionIcon name="chat" />Trabajar con agentes</button>}
             <button type="button" className="lienzo-action" data-testid="lienzo-version" disabled={busy}
               title="El estudio actual, donde también trabajan tus agentes. Este documento se queda aquí."
               onClick={() => chooseStudio('1.1')}>Volver a LIENZO 1.1</button>

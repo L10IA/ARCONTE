@@ -1,3 +1,4 @@
+import { faultMessage } from '../../contracts/src/fault.ts';
 import { createHash, randomUUID } from 'node:crypto';
 import { relative } from 'node:path';
 import type { ChatWorkApi, ChatWorkAction, ChatWorkItem, ChatWorkSnapshot, ChatWorkRequest, WorkAgent, WorkJob } from '../../contracts/src/chat-work.ts';
@@ -16,13 +17,8 @@ export interface ChatWorkTurn {
   securityReview?: true;
   /** Chat only. Structured work and plans retain their format instructions. */
   conversation?: true;
-  /** Main-owned, never an IPC option. Automatic planning always asks first. */
-  textConsent?: {
-    mode: 'direct' | ChatWorkRequest['mode'];
-    history?: boolean;
-    previousGrant?: string;
-    remember?: (grantId: string) => void;
-  };
+  /** Main-owned, never an IPC option: the person wrote this message in the chat and may have allowed it for good. */
+  textConsent?: true;
   project: ChatProject;
   item: ChatWorkItem;
   prompt: string;
@@ -278,7 +274,7 @@ export class ChatWorkService implements ChatWorkApi, QuotaWorkParticipant {
         run.view.error ??= error instanceof ChatWorkError ? error.message :
           !release ? 'No se pudo reservar la carpeta. Comprueba si otro agente está trabajando en el proyecto.' :
           run.submitted ? 'No se pudo confirmar el resultado. Revisa el historial antes de volver a enviar.' :
-          'Se interrumpió el trabajo. Comprueba el proyecto y las fuentes antes de volver a intentarlo.';
+          faultMessage(error, 'Se interrumpió el trabajo. Comprueba el proyecto y las fuentes antes de volver a intentarlo.');
         failPending(run);
       }
     }).finally(() => {
@@ -377,7 +373,7 @@ export class ChatWorkService implements ChatWorkApi, QuotaWorkParticipant {
       'Encargo del usuario (JSON): ' + JSON.stringify(item.instruction);
     const partial = new Set<string>();
     const output = await this.runtime.execute({project: run.project, item, prompt, context, signal, verify, ready,
-      ...(instructions === workInstructions && { textConsent: { mode: run.view.mode } }),
+      textConsent: true,
       compacted: paths => paths.forEach(path => partial.add(pathKey(path))),
       sending: () => { verify(); run.submitted = true; item.status = 'running'; this.changed(run); },
     });
@@ -526,7 +522,7 @@ export class ChatWorkService implements ChatWorkApi, QuotaWorkParticipant {
       action.status = signal.aborted ? 'cancelled' : 'failed';
       action.result = error instanceof ChatWorkError || error instanceof WorkEffectError ? error.message :
         signal.aborted ? 'Cancelado. Comprueba el archivo antes de continuar.' :
-        'No se pudo completar la operación. Comprueba las fuentes, la ruta y el formato del archivo o la disponibilidad de Node.js.';
+        faultMessage(error, 'No se pudo completar la operación. Comprueba las fuentes, la ruta y el formato del archivo o la disponibilidad de Node.js.');
     } finally {
       run.effects.delete(action.id);
       if (!signal.aborted) settle(run);
@@ -585,3 +581,5 @@ export class ChatWorkService implements ChatWorkApi, QuotaWorkParticipant {
 
 /** Only explicitly safe messages can be copied to a public snapshot. */
 export class ChatWorkError extends Error {}
+/** Un aviso propio sobre el cliente: su causa se conoce aunque el mensaje ya hubiera salido. */
+export class ClientProblemError extends ChatWorkError {}

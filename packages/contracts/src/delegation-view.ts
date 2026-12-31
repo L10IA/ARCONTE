@@ -39,7 +39,7 @@ export function describeDelegation(scope: ProjectDelegationScope, accountLabel: 
   const access = acp
     ? 'La CLI usa la carpeta del proyecto. Sus herramientas nativas pueden leer archivos accesibles a su proceso sin solicitar permiso a ARCONTE. El aislamiento completo del equipo sigue sin verificar.'
     : operation === 'project-image-prompt'
-      ? 'Claude Code puede solicitar imágenes que se guardarán en el proyecto y pueden consumir cuota de Codex. Cada solicitud sigue sujeta a los permisos de imágenes. Para enviar solo texto, usa Chat directo.'
+      ? 'Claude Code puede solicitar imágenes que se guardarán en el proyecto y pueden consumir cuota de Codex. Cada solicitud sigue sujeta a los permisos de imágenes. Para enviar solo texto, usa el chat.'
     : openCode ? 'Autoriza iniciar el cliente local para una consulta. Al iniciarse, el cliente puede cargar extensiones de su perfil. ARCONTE bloquea el envío de la instrucción si detecta extensiones externas o no logra verificar el inventario.'
       : operation === 'cli-prompt' ? 'Consulta de texto nueva con el cliente configurado.'
       : 'Consulta de solo lectura.';

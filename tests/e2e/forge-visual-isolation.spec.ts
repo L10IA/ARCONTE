@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { _electron, expect, test, type ElectronApplication } from '@playwright/test';
+import { openForge } from './helpers/routes.ts';
 
 type Fixture = {
   attempts: string[];
@@ -72,7 +73,7 @@ test('FORJA mantiene los borradores de Estudio visual por proyecto y revoca la a
     const comment = page.locator('#vs-ann-comment');
     const target = page.locator('#vs-ann-target');
     const paths = page.locator('#vs-audit-paths');
-    await nav.click();
+    await openForge(page);
     await header.selectOption(a);
     await visual.click();
     await expect(status).toContainText('Proyecto ' + a);

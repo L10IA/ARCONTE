@@ -11,7 +11,7 @@ import { ActionIcon } from './icons.tsx';
 
 const VIEW_LABELS: ReadonlyArray<{ id: ContextualHelpViewKind; label: string }> = [
   { id: 'home', label: 'Inicio' },
-  { id: 'chat', label: 'Chat directo' },
+  { id: 'chat', label: 'Chat' },
   { id: 'tasks', label: 'Tareas' },
   { id: 'task', label: 'Detalle' },
   { id: 'projects', label: 'Proyectos' },

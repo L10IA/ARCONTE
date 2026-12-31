@@ -13,7 +13,7 @@ type Probe = typeof globalThis & { chatToolAttempts: string[] };
 
 // All product IPC handlers remain installed. Fail closed at the process boundary
 // if navigation or help ever tries to dispatch a client or open a sign-in page.
-function guard({ dialog, shell }: Pick<typeof import('electron'), 'dialog' | 'shell'>) {
+function guard({ dialog, shell, ipcMain }: Pick<typeof import('electron'), 'dialog' | 'shell' | 'ipcMain'>) {
   const attempts: string[] = [];
   (globalThis as Probe).chatToolAttempts = attempts;
   const child = process.getBuiltinModule('node:child_process')!;
@@ -34,6 +34,10 @@ function guard({ dialog, shell }: Pick<typeof import('electron'), 'dialog' | 'sh
     attempts.push('browser');
     throw new Error('La prueba impide abrir el navegador.');
   };
+  // El chat pregunta a cada cliente si tiene cuenta. Aquí contesta la prueba: cualquier otro arranque cuenta como intento.
+  const handle = ipcMain.handle.bind(ipcMain);
+  ipcMain.handle = (channel, listener) => handle(channel, channel !== 'arconte:live-chat' ? listener
+    : (event, method: string, ...args: unknown[]) => method === 'client' ? { models: [], problem: 'Sin comprobar en esta prueba.' } : listener(event, method, ...args));
   dialog.showMessageBox = async () => {
     attempts.push('dialog');
     throw new Error('La prueba no autoriza operaciones externas.');
@@ -63,7 +67,8 @@ async function isolated(run: (page: Page, file: string, app: ElectronApplication
     await app.evaluate(guard);
     const page = await app.firstWindow();
     await page.setViewportSize({ width: 1280, height: 900 });
-    await expect(page.getByTestId('nav-direct-chat')).toHaveAttribute('aria-current', 'page');
+    // Perfil vacío y equipo ocupado: el primer arranque puede pasar de los 5 s de espera normales.
+    await expect(page.getByTestId('nav-direct-chat')).toHaveAttribute('aria-current', 'page', { timeout: 20_000 });
     await expect(page.getByTestId('inbox-prompt')).toBeEditable();
     await run(page, file, app, root);
     expect(await app.evaluate(() => (globalThis as Probe).chatToolAttempts)).toEqual([]);
@@ -235,7 +240,8 @@ test('Chat · /skills, /plugins, /lienzo y /forja llevan al destino correcto sin
       } else {
         const studio = name === 'lienzo' ? 'lienzo' : 'forge';
         await expect(page.getByTestId('nav-' + studio)).toHaveAttribute('aria-current', 'page');
-        await expect(studio === 'lienzo' ? page.getByRole('heading',{name:'Elige dónde guardar tus diseños'}) : page.getByTestId('forge-tab-pdf')).toBeVisible();
+        if (studio === 'lienzo') await expect(page.getByRole('heading',{name:'Elige dónde guardar tus diseños'})).toBeVisible();
+        else await expect(page.getByLabel('¿Qué herramienta necesitas?')).toBeFocused();
       }
       await page.getByTestId('nav-direct-chat').click();
       await expect(page.getByTestId('inbox-prompt')).toHaveValue('');

@@ -106,16 +106,19 @@ test('Chat sin proyecto · Main protege el destino, pide un permiso por mensaje 
   assert.equal((await send()).status, 'failed');
   assert.equal(reviews.length, 4);
   reject = 'Codex cargó instrucciones externas. No se envió tu mensaje. ' +
-    'Abre «Emparejar Codex» en la cabecera del chat para elegir las instrucciones y conectar tu cuenta.';
+    'Abre «Emparejar Codex» en el menú «Más» del chat para elegir las instrucciones y conectar tu cuenta.';
   assert.match((await send()).error, /Codex cargó instrucciones externas.*Emparejar Codex/);
   reject += ' Otra información';
   assert.doesNotMatch((await send()).error, /instrucciones externas|Otra información/);
+  // Sin sesión se dice qué pasa y que no salió nada; el detalle del cliente no aparece.
+  reject = 'Claude Code requiere una sesión activa de suscripción claude.ai antes de ejecutar. C:/privado';
+  assert.equal((await send({ client: 'claude', model: '' })).error, 'Inicia sesión en Claude Code y vuelve a intentarlo. Tu mensaje no se envió.');
   assert.equal(sent.length, 2);
-  assert.equal(dirs.length, 6);
-  assert.equal(new Set(dirs).size, 6);
+  assert.equal(dirs.length, 7);
+  assert.equal(new Set(dirs).size, 7);
   assert.ok(dirs.every(dir => !existsSync(dir)));
 
-  await t.test('recuerda solo texto por cuenta y modelo tras reiniciar, la revocación durante la espera bloquea el envío', async () => {
+  await t.test('recuerda el permiso por cuenta tras reiniciar, la revocación durante la espera bloquea el envío', async () => {
     const launch = () => {
       const policy = new PolicyBrokerService(dataRoot);
       registerChatInbox({
@@ -149,17 +152,17 @@ test('Chat sin proyecto · Main protege el destino, pide un permiso por mensaje 
     account = '2'.repeat(64);
     assert.equal((await next('Otra cuenta')).status, 'failed');
     account = '1'.repeat(64);
-    assert.equal((await next('Otro modelo', {model: 'otro'})).status, 'failed');
+    assert.equal((await next('Otro modelo', {model: 'otro'})).status, 'completed');
     assert.equal((await next('Otro proveedor', {client:'claude'})).status, 'failed');
-    assert.equal(reviews.length, 8);
+    assert.equal(reviews.length, 7);
     const other = {id:randomUUID()};
     beforeWrite = async () => { await reopened.revokePermission({grantId:chatGrants[0].id}); };
     assert.equal((await next('Revisa de nuevo', other)).status, 'failed');
-    assert.equal(reviews.length, 8);
+    assert.equal(reviews.length, 7);
     beforeWrite = undefined;
     assert.equal((await next('Tras retirar', other)).status, 'failed');
-    assert.equal(reviews.length, 9);
-    assert.equal(sent.length, 4);
+    assert.equal(reviews.length, 8);
+    assert.equal(sent.length, 5);
     assert.deepEqual((await policy.getSnapshot()).chatGrants, []);
   });
 });

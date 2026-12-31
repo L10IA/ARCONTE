@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { _electron, expect, test, type ElectronApplication } from '@playwright/test';
 import { createSolidPngBuffer } from '../../packages/core/src/image-capability.ts';
+import { openForge } from './helpers/routes.ts';
 
 test('FORJA separa las fichas, las rutas y las autorizaciones de cada proyecto', async () => {
   test.setTimeout(90_000);
@@ -24,7 +25,7 @@ test('FORJA separa las fichas, las rutas y las autorizaciones de cada proyecto',
       await mkdir(path);
       projects.push(await page.evaluate(async p => (await window.arconte.acp.createProject(p.name, p.path)).id, { name, path }));
     }
-    await page.getByTestId('nav-forge').click();
+    await openForge(page);
     const project = page.locator('#forge-isolated-project');
     const panel = page.getByTestId('forge-acquisition-section');
     const field = (id: string) => panel.locator('#forge-acq-' + id);

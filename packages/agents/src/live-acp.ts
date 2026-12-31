@@ -54,7 +54,7 @@ function describe(cwd: string, call: JsonObject): Shown {
   const title = action === 'command' ? shownCommand(cwd, text(input.command) || text(call.title))
     : (action === 'read' || action === 'edit') && paths.length ? paths.map(path => shownPath(cwd, path)).join(', ')
       : action === 'search' ? shownSearch(cwd, text(input.pattern) || text(input.query), single) || text(call.title)
-        : text(input.query) || text(input.url) || text(input.pattern) || text(call.title);
+        : text(input.url) || text(input.query) || text(input.pattern) || text(call.title);
   return { action, title, paths };
 }
 

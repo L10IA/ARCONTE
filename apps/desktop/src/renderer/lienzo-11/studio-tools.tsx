@@ -9,6 +9,7 @@ import {styleAdditions,addBruma,applyBrandOperation,brumaData,checkProposal,writ
 import type {Guide11 as Guide11Voice} from '../../../../../packages/core/src/lienzo-11-voice.ts';
 import type {FreeDoc} from '../../../../../packages/core/src/lienzo-11-free.ts';
 import {freeHTML} from '../../../../../packages/core/src/lienzo-11-free-export.ts';
+import {AskAgents11} from './ask-agents.ts';
 import {ChatStudio} from './chat-studio.tsx';
 import {SketchStudio} from './sketch-studio.tsx';
 import {BrandPanel,MapPanel,type Operation} from './professional.tsx';
@@ -167,7 +168,7 @@ export function StudioTools({source,shot,version,edits,apply,choose,request,proj
   const [spent,spend]=useState<Spent11>({}),[limit,cap]=useState(defaultBudget11);
   const {doc,page:pageId,pick,meta}=shot;
   const {brand,assets}=source;
-  const close=()=>open(undefined);
+  const close=()=>open(undefined),askAgents=useContext(AskAgents11);
   const data=useMemo(()=>brumaData(shot,source),[shot,source]);
   const links=meta.origin;
   const page=Object.entries(links?.pages??{}).find(([,v])=>v===pageId)?.[0]??data.prototype.startId;
@@ -256,17 +257,26 @@ export function StudioTools({source,shot,version,edits,apply,choose,request,proj
   }
   const shared={data,brand,assets,close,guide,review,select,page,item,document11:doc};
   const selected=pick&&meta.paths[pick];
+  /** Los agentes leen el diseño por nombres. El id solo hace falta si hay dos iguales. */
+  function about(){
+    const layers=doc.pages.find(p=>p.id===pageId),name=layers?.name??'';
+    if(!selection)return `En LIENZO, pantalla «${name}»: `;
+    const twin=layers!.layers.filter(l=>l.name===selection.name).length>1;
+    return `En LIENZO, pantalla «${name}», pieza «${selection.name}»${twin?` (${selection.id})`:''}: `;
+  }
   const proposal=pending?.proposal;
   return <>
     <nav ref={bar} className="us-tools" aria-label="Herramientas del documento" data-free-help="document" data-all={all||undefined}>
+      {askAgents&&<button data-free-help="document" data-testid="lienzo-ask" title={selection?'Pedir a tus agentes un cambio en '+selection.name:'Pedir a tus agentes un cambio en esta pantalla'}
+        onClick={()=>askAgents(about())}>Pedir a un agente</button>}
       <button data-free-help="bruma" title="Marca, alternativas y flujos" onClick={()=>open('bruma')}>
         <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 14 7 4l3 6 2-4 5 8Z"/></svg>Bruma</button>
       <button data-free-help="sketch" title={selected?'Reutilizar el trazo original':'Dibujar y convertir en capas'} onClick={()=>open('sketch')}>
         <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="m3 11 9-9 4 4-9 9-5 1Z M10 4l4 4"/></svg>Boceto</button>
-      <button data-free-help="chat" title={selection?'Editar '+selection.name:'Selecciona una pieza para editarla'} onClick={()=>open('chat')}>
+      <button className={askAgents&&'us-extra'} data-free-help="chat" title={selection?'Editar '+selection.name:'Selecciona una pieza para editarla'} onClick={()=>open('chat')}>
         <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 3h14v10H8l-5 3v-3H2Z M5 7h8M5 10h5"/></svg>Chat</button>
       {project&&<>
-        <button data-free-help="chooseAgent" aria-label="Agente" title={agent.direct?.label??'Elegir agente'} onClick={()=>manage('client')}>
+        <button className={askAgents&&'us-extra'} data-free-help="chooseAgent" aria-label="Agente" title={agent.direct?.label??'Elegir agente'} onClick={()=>manage('client')}>
           <i className={agent.direct?'cn-linked':'cn-dot'} aria-hidden="true">
             {agent.direct&&<ModelSymbol model={{id:agent.direct.model,name:agent.direct.label}}/>}
           </i>Agente</button>

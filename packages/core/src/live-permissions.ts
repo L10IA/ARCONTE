@@ -112,17 +112,31 @@ function tool([first = '', ...args]: string[]): string | undefined {
     : /^(?:npm|pnpm|yarn|bun|cargo|go|dotnet|make|gradle|mvn|flutter|dart|composer|deno)$/.test(known) && /^(?:test|t|build|check|clippy|fmt|format|vet|lint|analyze)$/.test(sub)) return `${known} ${sub}`;
 }
 
+/** Buscar vale para cualquier búsqueda; abrir una página, solo para su sitio: una dirección puede llevar datos a quien la recibe. */
+const searching = 'web search';
+function webTool(title: string): string | undefined {
+  // Solo Claude Code dice que busca, y ARCONTE lo escribe entre comillas. Codex pide el sitio sin más.
+  if (/^«[^»]*»$/.test(title)) return searching;
+  const host = /^https?:\/\/\S+$/i.test(title) ? URL.parse(title)?.host : /^[\w-]+(?:\.[\w-]+)+(?::\d+)?$/.exec(title)?.[0];
+  return host ? 'web ' + host.toLowerCase() : undefined;
+}
+/** Cómo se le dice a la persona. */
+export const coverName = (cover: string) => cover === searching ? 'buscar en internet' : cover.startsWith('web ') ? `consultar ${cover.slice(4)}` : cover;
+
 /**
  * Lo que la persona tiene que haber permitido para no volver a preguntarle: en herramientas de desarrollo conocidas,
  * `tool` con su nombre y su suborden; en lo demás, esa petición exacta. Vacío si solo lee dentro de la copia.
  */
 export function permissionKeys(action: LiveAction, title: string, root?: string): string[] {
   const exact = [`${action}: ${title}`];
+  if (action === 'web') { const web = webTool(title); return web ? ['tool ' + web] : exact; }
   if (action !== 'command') return exact;
   const list = parse(title, root);
   if (!list) {
-    // Una sola orden, aunque lleve signos que algún intérprete lee a su manera.
-    const alone = /[;&|<>`$%^(){}\r\n]/.test(title) ? undefined : tool(title.trim().split(/\s+/));
+    // Una sola orden, aunque lleve signos que algún intérprete lee a su manera. Las comillas se quitan antes de mirar las rutas,
+    // porque `"."."` acaba siendo `..`, y `~` al empezar una palabra es la carpeta de la persona.
+    const bare = title.trim().replace(/["']/g, '');
+    const alone = /[;&|<>`$%^(){}\u2010-\u201f\u2028\u2029]|(?![\t ])[\p{Cc}\p{Cf}]|(?:^|[\s=:,])~/u.test(bare) ? undefined : tool(bare.split(/\s+/));
     return alone ? ['tool ' + alone] : exact;
   }
   const keys = list.filter(order => !reads(order)).map(order => tool(order.words));

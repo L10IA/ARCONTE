@@ -116,13 +116,10 @@ test('interactive onboarding guide steps through all views and persists dismissa
     await window.screenshot({ path: testInfo.outputPath('onboarding-guide-step1.png'), fullPage: true });
     await next.press('Enter');
     await expect(window.getByText('Paso 2 de 6')).toBeVisible();
-    await expect(window.getByText(/Inicia sesión en el cliente que elijas.*modelo por API/)).toBeVisible();
-    await expect(window.getByRole('heading', { name: 'Prueba con tu primer encargo' })).toBeVisible();
-    const clients = window.getByRole('list', { name: 'Clientes detectados en el recorrido' });
-    const tools = await window.evaluate(async () => (await globalThis.window.arconte.inspect()).tools.map(tool => tool.id));
-    expect(tools.length).toBeGreaterThan(0);
-    await expect(clients.getByRole('listitem')).toHaveCount(tools.length);
-    for (const id of tools) await expect(clients.getByText(id, { exact: true })).toBeVisible();
+    await expect(window.getByRole('heading', { name: 'Conecta un agente y pide algo' })).toBeVisible();
+    const clients = window.locator('.onboarding-content').getByRole('list', { name: 'Agentes y cuentas' });
+    await expect(clients.getByRole('listitem')).toHaveCount(4);
+    for (const name of ['Claude Code', 'Codex', 'Antigravity', 'OpenCode']) await expect(clients.getByText(name, { exact: true })).toBeVisible();
     await window.screenshot({ path: testInfo.outputPath('onboarding-guide-step2.png'), fullPage: true });
     await window.getByRole('button', { name: 'Siguiente paso' }).click();
     await expect(window.getByText('Paso 3 de 6')).toBeVisible();
@@ -181,7 +178,7 @@ test('interactive onboarding guide steps through all views and persists dismissa
     await window.keyboard.press('Tab');
     await expect(openForge).toBeFocused();
     await window.keyboard.press('Enter');
-    await expect(window.getByTestId('guide-forge')).toBeVisible();
+    await expect(window.getByTestId('forge-studio')).toBeVisible();
     await window.getByRole('button', { name: 'Inicio', exact: true }).click();
     await expect(window.getByText('Paso 4 de 6')).toBeVisible();
     await expect(openForge).toBeFocused();
@@ -269,7 +266,7 @@ test('onboarding previews folders before registering projects from detected and 
     const migration = window.getByRole('dialog', { name: 'Elegir la ubicación de tus archivos' });
     await migration.getByLabel('Cliente de origen').selectOption('gemini');
     await migration.getByRole('button', { name: 'Elegir archivos de historial' }).click();
-    await expect(review.getByRole('checkbox')).not.toBeChecked();
+    await expect(review.getByRole('checkbox'), 'el historial se eligió a mano, pero la carpeta es una sugerencia').not.toBeChecked();
     await review.getByRole('checkbox').check();
     await review.getByRole('button', { name: 'Guardar selección (1)' }).click();
     await expect(migration).toBeHidden();

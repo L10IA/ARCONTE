@@ -1,6 +1,7 @@
 import { app, dialog, ipcMain } from 'electron';
 import type { CodexPairing } from '../../../../../packages/core/src/codex-pairing.ts';
 import { resolveCodexExecutable, connectCodex } from '../../../../../packages/agents/src/codex-app-server.ts';
+import { clientProblem } from '../../../../../packages/contracts/src/client-problem.ts';
 import { desktopChannels } from '../../desktop-api.ts';
 import { handleDesktopIpc } from '../quota-checkpoint-admission.ts';
 import { chatAdmission, type ChatHost } from './chat-work.ts';
@@ -23,7 +24,8 @@ export function registerCodexPairing(host: ChatHost, pairing: CodexPairing) {
       if (method!=='login' || args.length) throw new Error();
       const win = host.parent();
       const exe = resolveCodexExecutable({ appDataFallback: app.getPath('appData') });
-      if (!win || !exe) throw new Error();
+      if (!win) throw new Error();
+      if (!exe) throw new Error('ENOENT');
       const binding = pairing.prepareLogin();
       const operation = new AbortController();
       pending = operation;
@@ -49,6 +51,9 @@ export function registerCodexPairing(host: ChatHost, pairing: CodexPairing) {
         owner.removeListener('destroyed',stop);
         owner.removeListener('render-process-gone',stop);
       }
-    } catch { throw new Error('No se confirmó el emparejamiento. Revisa la selección y la sesión de Codex.'); }
+    } catch (error) {
+      throw new Error(clientProblem('codex', error instanceof Error ? error.message : '', false)?.replace(' Tu mensaje no se envió.', '')
+        ?? 'No se confirmó el emparejamiento. Revisa la selección y la sesión de Codex.');
+    }
   });
 }

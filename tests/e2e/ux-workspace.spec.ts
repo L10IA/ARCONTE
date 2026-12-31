@@ -1,3 +1,4 @@
+import { pickProject } from './helpers/chat-shell.ts';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -71,7 +72,7 @@ test('La guía lleva a cada ajuste, respeta la preferencia y devuelve el foco de
     await expect(dialog).toContainText('6 pasos');
     await expect(dialog).not.toContainText('docs/manual/');
     await expect(dialog.locator('option')).toHaveCount(9);
-    await expect(dialog.locator('option[value="chat"]')).toHaveText('Chat directo');
+    await expect(dialog.locator('option[value="chat"]')).toHaveText('Chat');
     await page.keyboard.press('Escape');
     await expect(help).toBeFocused();
   });
@@ -138,8 +139,8 @@ test('Los selectores con logo muestran el nombre entero y centrado, un solo recu
   await isolated(async (page, root) => {
     const folder = join(root, 'Proyecto');
     await mkdir(folder);
-    await page.evaluate(path => window.arconte.acp.createProject('Proyecto', path), folder);
-    for (const view of ['Proyectos', 'Organización', 'Chat directo']) {
+    const id = await page.evaluate(async path => (await window.arconte.acp.createProject('Proyecto', path)).id, folder);
+    for (const view of ['Proyectos', 'Organización', 'Chat']) {
       await page.getByRole('navigation').getByRole('button', { name: view, exact: true }).click();
       const pickers = page.locator('select.model-select:visible');
       await expect(pickers.first()).toBeVisible();
@@ -147,7 +148,7 @@ test('Los selectores con logo muestran el nombre entero y centrado, un solo recu
       expect.soft(await faults(pickers), view).toEqual([]);
     }
     await page.setViewportSize({ width: 720, height: 800 });
-    await page.getByTestId('chat-project').selectOption({ label: 'Proyecto' });
+    await pickProject(page, id, 'direct');
     await page.getByTestId('chat-provider').selectOption('gemini');
     await expect(page.getByTestId('chat-provider').locator('selectedcontent')).toHaveText('Gemini · Antigravity');
     expect.soft(await faults(page.locator('select.model-select:visible')), 'Chat estrecho').toEqual([]);

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { _electron, expect, test, type ElectronApplication } from '@playwright/test';
 import { extensionFixture } from './helpers/extension-fixture.ts';
+import { openForge, openForgeAdvanced } from './helpers/routes.ts';
 
 type State = { calls: string[]; stale: boolean; fail: boolean };
 type Main = typeof globalThis & { forgeTest: State };
@@ -61,7 +62,7 @@ for (const language of ['es', 'en']) test('FORJA · biblioteca, ámbito y consol
     const pid = await page.evaluate(async path => (await window.arconte.acp.createProject('Atlas',path)).id, project);
     const state = () => desktop!.evaluate(() => (globalThis as Main).forgeTest);
     await page.setViewportSize({ width: 1280, height: 900 });
-    await by('nav-forge').click();
+    await openForge(page);
     await expect(by('forge-area-home')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#forge-isolated-project option').filter({ hasText: 'Atlas' })).toHaveCount(1);
     await expect(by('forge-area-library').locator('span')).toHaveText('7');
@@ -76,6 +77,7 @@ for (const language of ['es', 'en']) test('FORJA · biblioteca, ámbito y consol
     await page.locator('.fs-step').first().locator('.button').click();
     await expect(by('remote-mcp-url')).toHaveValue('https://public.example.org/mcp');
     await page.keyboard.press('Escape');
+    await by('forge-area-capture').click();
     await by('forge-area-capture').press('ArrowRight');
     await expect(by('forge-area-library')).toBeFocused();
     const plugin = page.locator('.fs-tool[data-kind=plugin]');
@@ -87,7 +89,7 @@ for (const language of ['es', 'en']) test('FORJA · biblioteca, ámbito y consol
     await expect(plugin).toBeVisible();
     await page.locator('.fs-line input').fill('');
     await page.screenshot({path:info.outputPath(language + '-library.png')});
-    await page.getByRole('button', { name: language === 'es' ? 'Reducir el peso de una foto' : 'Reduce a photo’s file size' }).click();
+    await page.locator('#forge-area').getByRole('button', { name: language === 'es' ? 'Reducir el peso de una foto' : 'Reduce a photo’s file size' }).click();
     // "Foto" también coincide con el estudio visual. La acción pedida debe ir primero.
     const matches = page.locator('.fs-list .fs-tool[data-kind=included] h4');
     await expect(matches.first()).toHaveText(language === 'es' ? 'Optimizador de imágenes' : 'Image optimizer');
@@ -120,7 +122,9 @@ for (const language of ['es', 'en']) test('FORJA · biblioteca, ámbito y consol
     await page.setViewportSize({ width: 390, height: 780 });
     for (const area of ['home', 'capture', 'library', 'consoles']) {
       await by('forge-area-' + area).click();
-      expect(await by('forge-studio').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      for (const part of ['forge-studio', 'forge-advanced']) {
+        expect(await by(part).evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      }
     }
   } finally {
     await desktop?.close();
@@ -164,6 +168,7 @@ test('FORJA · programa de texto y conexión MCP con revisión y transporte sint
     await by('remote-mcp-install').click();
     await expect(page.getByRole('button', {name:'Quitar diccionario'})).toBeVisible();
     await page.keyboard.press('Escape');
+    await openForgeAdvanced(page);
     await by('forge-area-consoles').click();
     const row = (kind: string) => page.locator('.fs-consoles [data-kind=' + kind + ']');
     await expect(row('plugin')).toContainText('Código de texto v1');

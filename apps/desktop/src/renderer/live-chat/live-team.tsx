@@ -2,6 +2,7 @@ import { ModelPicker, ModelChoice } from '../ui/model-identity.tsx';
 import { useState } from 'react';
 import { maxAgents, type LiveAgentView, type LiveNewAgent, type LiveProvider, type LiveSessionView } from '../../../../../packages/contracts/src/live-chat.ts';
 import { effortLabel, isModelEffort } from '../../../../../packages/contracts/src/model-effort.ts';
+import { ConnectButton } from '../agent-accounts.tsx';
 import { ActionIcon } from '../ui/icons.tsx';
 import { Signal } from '../ui/signal.tsx';
 import { doing, isBusy, isOf, spentIn, standing, tokens } from './live-model.ts';
@@ -29,7 +30,7 @@ export function ModelFields({ provider, value, change, disabled }: { provider: L
       {efforts.map(level => <option key={level} value={level}>{effortLabel(level)}</option>)}
     </select></label>}
     {!info ? <p role="status">Consultando sus modelos…</p>
-      : info.problem ? <p role="alert">{info.problem} <button type="button" className="lc-quiet" onClick={retry}>Reintentar</button></p>
+      : info.problem ? <p role="alert">{info.problem} {info.needs === 'sign-in' ? <ConnectButton provider={provider} /> : <button type="button" className="lc-quiet" onClick={retry}>Reintentar</button>}</p>
         : info.account && <p>{`Usa la cuenta ${info.account}`}</p>}
   </div>;
 }

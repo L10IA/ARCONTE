@@ -17,6 +17,12 @@ export function extensionSearch(text: string) {
   return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('es-MX');
 }
 
+/** Lo que se marca de entrada. Si no cabe en una revisión, elige la persona: marcarlo todo acababa siempre en un rechazo. */
+function preselected(items: readonly ExtensionCandidate[]) {
+  const own = items.filter(item => !item.bundled && item.capability !== 'text-v1');
+  return own.length > 8 ? [] : own.map(item => item.id);
+}
+
 /** Onboarding, Organización y la biblioteca conservan la vista que abrió esta revisión. */
 export function LocalExtensionImporter({ onLibrary }: { onLibrary: (target: ExtensionLibraryTarget) => void }) {
   const [target, setTarget] = useState<ExtensionLibraryTarget | null>(null);
@@ -67,11 +73,10 @@ function ImportReview({ kind, onlyId, onClose, onLibrary }: { kind: LocalExtensi
       .then(([next, stored]) => {
         if (!current) return;
         const candidates = onlyId ? next.candidates.filter(item => item.id === onlyId) : next.candidates;
-        const eligible = candidates.filter(item => item.status !== 'current');
         setScan({ ...next, candidates });
         setInventory(stored);
-        setSelected(previous => new Set(eligible.filter(item => item.capability !== 'text-v1' &&
-          (attempt === 0 ? item.status === (onlyId ? 'update' : 'new') : previous.has(item.id))).map(item => item.id)));
+        setSelected(previous => new Set(attempt === 0 ? preselected(candidates.filter(item => item.status === (onlyId ? 'update' : 'new')))
+          : candidates.filter(item => item.status !== 'current' && item.capability !== 'text-v1' && previous.has(item.id)).map(item => item.id)));
       }).catch(cause => { if (current) setError(extensionError(cause, 'No se pudieron revisar las ubicaciones locales.')); })
       .finally(() => { if (current) setScanning(false); });
     return () => { current = false; };
@@ -105,8 +110,9 @@ function ImportReview({ kind, onlyId, onClose, onLibrary }: { kind: LocalExtensi
       const previousIds = new Set(candidates.map(item => item.id));
       const results = onlyId ? next.candidates.filter(item => item.id === onlyId) : next.candidates;
       const added = results.filter(item => !previousIds.has(item.id));
-      setSelected(previous => new Set(results.filter(item => item.status !== 'current' && item.capability !== 'text-v1'
-        && (previous.has(item.id) || (!previousIds.has(item.id) && item.status === (onlyId ? 'update' : 'new')))).map(item => item.id)));
+      setSelected(previous => new Set([
+        ...results.filter(item => item.status !== 'current' && item.capability !== 'text-v1' && previous.has(item.id)).map(item => item.id),
+        ...preselected(added.filter(item => item.status === (onlyId ? 'update' : 'new')))]));
       setScan({ ...next, candidates: results });
       setError('');
       setFolderNotice(added.length ? formatCount(added.length, 'elemento añadido a la revisión.', 'elementos añadidos a la revisión.')

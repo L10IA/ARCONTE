@@ -1,3 +1,4 @@
+import { expectProjects, pickMode, pickProject } from './helpers/chat-shell.ts';
 import { _electron, expect, test, type ElectronApplication, type Page } from '@playwright/test';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -68,7 +69,7 @@ async function isolated(run: (page:Page, state:()=>Promise<Fixture['slashTest']>
     await app.evaluate(install);
     const state = () => app!.evaluate(() => (globalThis as Fixture).slashTest);
     await page.getByTestId('nav-direct-chat').click();
-    await expect(page.getByTestId('chat-project').locator('option')).toHaveCount(3);
+    await expectProjects(page, 2);
     await run(page, state, app);
     expect((await state()).sent).toEqual([]);
   } finally {
@@ -110,9 +111,8 @@ test('Comandos · homónimos, teclado, petición y rechazo de una revisión desa
 
 test('Comandos · el proyecto delimita la oferta y los argumentos locales se revisan antes de insertar', async () => {
   await isolated(async (page,state) => {
-    const scope = page.getByTestId('chat-project');
     const field = page.getByTestId('chat-prompt');
-    await scope.selectOption('Atlas');
+    await pickProject(page, 'Atlas', 'direct');
     await field.fill('/local prueba');
     await expect(page.getByTestId('chat-command-local')).toBeVisible();
     await field.press('Enter');
@@ -123,7 +123,7 @@ test('Comandos · el proyecto delimita la oferta y los argumentos locales se rev
     await expect(field).toHaveValue('MCP local /local\nResultado de l\n\n');
     await field.fill('/informe');
     await expect(page.getByTestId('chat-command-informe')).toBeVisible();
-    await scope.selectOption('Oeste');
+    await pickProject(page, 'Oeste', 'direct');
     await expect(field).toHaveValue('');
     await field.fill('/informe');
     await expect(page.getByTestId('chat-commands')).toContainText('Comando no disponible');
@@ -139,9 +139,9 @@ test('Comandos · el proyecto delimita la oferta y los argumentos locales se rev
 
 test('Comandos · las tres modalidades de encargo preparan el borrador sin iniciar una tarea',async()=>{
   await isolated(async(page,state)=>{
-    await page.getByTestId('chat-project').selectOption('Atlas');
-    for(const mode of ['individual','mentions','auto']){
-      await page.getByTestId('chat-mode-'+mode).click();
+    await pickProject(page, 'Atlas', 'direct');
+    for(const mode of ['individual','mentions','auto'] as const){
+      await pickMode(page, mode);
       const field=page.getByTestId('work-prompt');
       await field.fill('/informe resume');
       await expect(page.getByTestId('work-prepare')).toBeDisabled();

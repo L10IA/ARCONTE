@@ -160,6 +160,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .sidebar-history h2, .sidebar-history-title { margin: 0 9px 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
 .history-task { min-height: 34px; }
 .history-task span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-task small { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 11.5px; }
 .module-brand { padding: 12px 6px 8px; margin-top: 12px; border-top: 1px solid var(--border); }
 .module-brand-button {
   width: 100%;

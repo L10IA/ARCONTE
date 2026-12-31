@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { openForgeTab, openProjectProduction, openSettings } from './helpers/routes.ts';
+import { openForge, openForgeTab, openProjectProduction, openSettings } from './helpers/routes.ts';
 import { _electron, expect, test, type ElectronApplication, type Locator } from '@playwright/test';
 import { createSolidPngBuffer } from '../../packages/core/src/image-capability.ts';
 import { createSimplePdfBuffer } from '../../packages/core/src/pdf-capability.ts';
@@ -60,7 +60,7 @@ test('FORJA M5 local checks, approval, PDF compose, image optimization and disab
 
   try {
     const page = await desktop.firstWindow();
-    await page.getByTestId('nav-forge').click();
+    await openForge(page);
     await expect(page.getByRole('heading', { name: 'FORJA · Taller de capacidades', level: 1 })).toBeVisible();
 
     await page.getByTestId('forge-tab-pdf').click();

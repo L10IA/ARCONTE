@@ -8,9 +8,9 @@ import { ActionIcon } from '../ui/icons.tsx';
 import { Changes, undoQuestion, type Focus } from './live-changes.tsx';
 import { Composer } from './live-composer.tsx';
 import { Dock } from './live-dock.tsx';
-import { liveDrafts, liveLayout, liveOpen, newDraft, type LiveLayout } from './live-drafts.ts';
+import { liveLayout, liveOpen, writeLive, type LiveLayout } from './live-drafts.ts';
 import { RoundView } from './live-lane.tsx';
-import { isOf, news, onTop, rounds, standing, type News } from './live-model.ts';
+import { isOf, news, onTop, rounds, standing, type LiveTool, type News } from './live-model.ts';
 import { Confirm, Counts, Do, Menu } from './live-parts.tsx';
 import { Conversations, Start, useConversations } from './live-start.tsx';
 import { Roster } from './live-team.tsx';
@@ -23,7 +23,8 @@ const shownRounds = 12;
 interface UndoClash { files: string[]; joins: string[]; later: ReturnType<typeof onTop> }
 
 /** Cuando se muestra junto al diseño, dentro de LIENZO, o puede llevar hasta él. */
-type Beside = Pick<LiveTools, 'inStudio' | 'showDesign'> & { /** Avisa de si algo espera a la persona. */ waits?: (waiting: boolean) => void };
+type Beside = Pick<LiveTools, 'inStudio' | 'showDesign'> & { /** Avisa de si algo espera a la persona. */ waits?: (waiting: boolean) => void;
+  /** Abre LIENZO o FORJA con lo que se escribió tras su comando. */ onTool?: (tool: LiveTool, text: string) => void };
 
 /** Dice en voz alta lo nuevo, una vez. Lo que ya estaba al abrir la conversación, o al volver a ella, no se repite. */
 function Aloud({ view, active }: { view: LiveSessionView; active: boolean }) {
@@ -40,7 +41,7 @@ function Aloud({ view, active }: { view: LiveSessionView; active: boolean }) {
   return <p className="visually-hidden" role="status">{said && <span key={said.id + said.text}>{said.text}</span>}</p>;
 }
 
-function Conversation({ id, project, installed, active, toolbar, leave, openOther, inStudio, showDesign, waits }: Beside & {
+function Conversation({ id, project, installed, active, toolbar, leave, openOther, inStudio, showDesign, waits, onTool }: Beside & {
   id: string; project: { id: string; name: string }; installed: readonly LiveProvider[]; active: boolean; toolbar: HTMLElement | null;
   leave: () => void; openOther: (id: string) => void;
 }) {
@@ -96,7 +97,7 @@ function Conversation({ id, project, installed, active, toolbar, leave, openOthe
           {lost && <p role="alert" className="acp-warning">{lost} <button type="button" className="lc-quiet" onClick={retry}>Reintentar</button></p>}
           {problem && <p role="alert" className="acp-warning">{problem} <button type="button" className="lc-quiet" onClick={forget}>Cerrar</button></p>}
           <Dock view={view} answered={() => foot.current?.querySelector('textarea')?.focus()} />
-          <Composer view={view} sent={follow} />
+          <Composer view={view} sent={follow} onTool={onTool} />
         </div>
       </div>
       {panel && <Changes view={view} {...(focus && { focus })} close={() => setPanel(false)} />}
@@ -126,11 +127,11 @@ function OtherConversations({ project, current, leave, open, remove }: {
 }
 
 /** El chat en vivo de un proyecto: la conversación abierta o la pantalla para empezar otra. */
-export function LiveWorkspace({ project, active, toolbar, transfer, clearTransfer, inStudio, showDesign, waits }: Beside & {
+export function LiveWorkspace({ project, active, toolbar, transfer, clearTransfer, inStudio, showDesign, waits, talkOnly, onTool }: Beside & {
+  talkOnly?: (text: string) => void;
   project: { id: string; name: string }; active: boolean; toolbar: HTMLElement | null; /** Texto que llega de otro modo del chat. */ transfer?: string; clearTransfer?: () => void;
 }) {
   const [open, setOpen] = useKept(liveOpen);
-  const [, setDrafts] = useKept(liveDrafts);
   const [setup, setSetup] = useState<LiveSetup>();
   const [problem, setProblem] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -149,14 +150,13 @@ export function LiveWorkspace({ project, active, toolbar, transfer, clearTransfe
   }, [project.id, attempt]);
   useEffect(() => {
     if (!transfer) return;
-    const key = liveOpen.get()[project.id] || newDraft(project.id);
-    setDrafts(all => ({ ...all, [key]: [all[key], transfer].filter(Boolean).join('\n\n') }));
+    writeLive(project.id, transfer);
     clearTransfer?.();
   }, [transfer]);
   return <div ref={ref} className="lc-space" style={inStudio ? undefined : { height: `calc(100dvh - ${top}px)` }}>
-    {id ? <Conversation key={id} id={id} project={project} installed={setup?.installed ?? []} active={active} toolbar={toolbar} leave={() => go('')} openOther={go} inStudio={inStudio} showDesign={showDesign} waits={waits} />
+    {id ? <Conversation key={id} id={id} project={project} installed={setup?.installed ?? []} active={active} toolbar={toolbar} leave={() => go('')} openOther={go} inStudio={inStudio} onTool={onTool} showDesign={showDesign} waits={waits} />
       : problem ? <div className="lc-start"><p role="alert" className="acp-warning">{problem} <button type="button" className="button" onClick={() => setAttempt(n => n + 1)}>Reintentar</button></p></div>
-        : setup && <Start key={project.id} project={project} setup={setup} conversations={list ?? []} remove={setQuestion} opened={go} inStudio={inStudio} />}
+        : setup && <Start key={project.id} project={project} setup={setup} conversations={list ?? []} remove={setQuestion} opened={go} inStudio={inStudio} talkOnly={talkOnly} onTool={onTool} />}
     {failed && !id && <p role="alert" className="acp-warning">{failed}</p>}
     {question && <Confirm question={{ ...question, run: () => question.run().then(reload) }} act={act} close={() => setQuestion(undefined)} />}
   </div>;

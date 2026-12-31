@@ -1,3 +1,4 @@
+import { pickMore } from './helpers/chat-shell.ts';
 import { _electron, expect, test, type ElectronApplication, type Page } from '@playwright/test';
 import { build, type PluginBuild } from 'esbuild';
 import { pathToFileURL } from 'node:url';
@@ -169,7 +170,7 @@ function operator(desktop: ElectronApplication, page: Page, projectId: string, e
     return page.evaluate(({ projectId, id, actionId }) => window.arconte.chatWork.decide(projectId, id, actionId, true),
       {projectId, id: run.id, actionId});
   };
-  async function review(kind: string, allow: boolean | 'always', content: string | RegExp, prior?: string, reusable = allow === 'always') {
+  async function review(kind: string, allow: boolean | 'always', content: string | RegExp, prior?: string, reusable = kind === 'send') {
     const next = () => desktop.windows().find(candidate => candidate !== page && !candidate.isClosed() && !used.has(candidate));
     await expect.poll(async () => {
       if (next()) return true;
@@ -207,7 +208,7 @@ function operator(desktop: ElectronApplication, page: Page, projectId: string, e
       await expect(modal.locator('#duration')).toContainText('sin proyecto');
     }
     if (reusable || !projectId) {
-      await expect(modal.locator('#duration')).toContainText('Memoria y ahorro');
+      await expect(modal.locator('#duration')).toContainText(english ? 'Memory and savings' : 'Memoria y ahorro');
       await expect(modal.locator('#always')).toBeEnabled();
     } else {
       await expect(modal.locator('#always')).toBeHidden();
@@ -232,7 +233,7 @@ test('Chat · Permitir siempre recuerda el destino tras reiniciar y permite revo
     const copy = await instrument(root);
     desktop = await launch(copy, root);
     let page = await desktop.firstWindow();
-    await page.getByTestId('chat-savings').waitFor();
+    await page.getByTestId('chat-more').waitFor();
     const first = operator(desktop, page, '');
     const [answer] = await Promise.all([send(page,1),first.review('send','always','TEXTO_PRUEBA 1')]);
     expect(answer.turns.at(-1)?.status).toBe('completed');
@@ -240,12 +241,12 @@ test('Chat · Permitir siempre recuerda el destino tras reiniciar y permite revo
     await desktop.close();
     desktop = await launch(copy, root);
     page = await desktop.firstWindow();
-    await page.getByTestId('chat-savings').waitFor();
+    await page.getByTestId('chat-more').waitFor();
     const second = operator(desktop, page, '');
     const again = await send(page,2);
     expect(again.turns.at(-1)?.status).toBe('completed');
     expect(again.turns.at(-1)?.effort).toBe('high');
-    await page.getByTestId('chat-savings').click();
+    await pickMore(page, 'chat-savings');
     const permissions = page.getByTestId('chat-text-consents');
     await permissions.locator('summary').click();
     await permissions.getByRole('button', {name:/Retirar permiso de envío/}).click();
@@ -362,17 +363,25 @@ test('Chat · permiso nativo por envío, reparto paralelo, edición y pruebas en
       await op.wait('done');
       await op.run(await op.prepare('individual', 'TEXTO_DISTINTO', []));
       await op.wait('done');
-      await op.run(await op.prepare('individual', 'NUEVO_ARCHIVO'));
-      await op.review('send', false, 'NUEVO_ARCHIVO');
+      // «Siempre» cubre también los archivos que añada la persona. Cambiar el proyecto se sigue aprobando aparte.
+      await op.run(await op.prepare('individual', 'NUEVO_ARCHIVO · PROPONER_CAMBIO'));
+      const unasked = await op.wait('review');
+      await op.request(unasked, 'write');
+      await op.review('write', false, 'Texto no autorizado', after);
+      await op.wait('done');
+      expect(await readFile(source, 'utf8')).toBe(after);
+      // Y solo vale para ese agente.
+      await op.run(await op.prepare('mentions', '@Claude OTRO_AGENTE', []));
+      await op.review('send', false, 'OTRO_AGENTE');
       await op.wait('failed');
       const savedGrants = await page.evaluate(async () => (await window.arconte.policy.getSnapshot()).chatGrants);
       expect(savedGrants).toHaveLength(1);
       expect(savedGrants![0]!.projectId).toBe(projectId);
       await page.evaluate(grantId => window.arconte.policy.revokePermission({grantId}), savedGrants![0]!.id);
       await op.run(await op.prepare('individual', 'TEXTO_REVOCADO', []));
-      await op.review('send', false, 'TEXTO_REVOCADO', undefined, true);
+      await op.review('send', false, 'TEXTO_REVOCADO');
       await op.wait('failed');
-      expect(await op.receipt()).toEqual({...receipt, sent:[...receipt.sent, 'codex', 'codex']});
+      expect(await op.receipt()).toEqual({...receipt, sent:[...receipt.sent, 'codex', 'codex', 'codex']});
     } finally {
       const run = await op.snapshot().catch(() => null);
       if (run && !['failed','done','cancelled'].includes(run.status)) {
@@ -419,7 +428,7 @@ test('Seguridad · revisión nativa de extensiones usa un permiso por envío y e
       const [result]=await Promise.all([
         page.evaluate(name=>window.arconte.localMcp.install({name,description:'Prueba de seguridad',template:'Tema {{texto}}.'})
           .then(()=>true,()=>false),name),
-        op.review('send',allow,'Actúa solo como revisor de seguridad'),
+        op.review('send',allow,'Actúa solo como revisor de seguridad',undefined,false),
       ]);
       return result;
     }

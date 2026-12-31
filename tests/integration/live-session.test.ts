@@ -95,7 +95,7 @@ async function serve(path: string, text: string): Promise<() => Promise<void>> {
   return async () => { child.stdin.end(); await until('que lo cierre', () => child.exitCode !== null); };
 }
 
-async function studio(t: TestContext, files: Record<string, string>, plays: Record<string, Play>, extra: { check?: LiveCheck; skills?: LiveSessionOptions['skills']; open?: (spec: LiveAgentSpec, connection: LiveConnection) => unknown; design?: LiveSessionOptions['design']; prepare?: LiveSessionOptions['prepare'] } = {}) {
+async function studio(t: TestContext, files: Record<string, string>, plays: Record<string, Play>, extra: Pick<LiveSessionOptions, 'remembered' | 'remember'> & { check?: LiveCheck; skills?: LiveSessionOptions['skills']; open?: (spec: LiveAgentSpec, connection: LiveConnection) => unknown; design?: LiveSessionOptions['design']; prepare?: LiveSessionOptions['prepare'] } = {}) {
   const base = mkdtempSync(join(tmpdir(), 'arconte-sesion-'));
   t.after(async () => {
     await session.close();
@@ -111,7 +111,7 @@ async function studio(t: TestContext, files: Record<string, string>, plays: Reco
   const start = async () => {
     const created = new LiveSession({
       id: 's', projectId: 'p', project: 'proyecto', copies: await LiveCopies.open({ projectRoot: project, storeRoot: join(base, 'vivo') }),
-      ...(extra.check && { check: extra.check }), ...(extra.design && { design: extra.design }), ...(extra.prepare && { prepare: extra.prepare }), ...(extra.skills && { skills: extra.skills }), ...(saved && { saved }), retryDelay: 5,
+      ...(extra.check && { check: extra.check }), ...(extra.design && { design: extra.design }), ...(extra.prepare && { prepare: extra.prepare }), ...(extra.skills && { skills: extra.skills }), ...(extra.remembered && { remembered: extra.remembered }), ...(extra.remember && { remember: extra.remember }), ...(saved && { saved }), retryDelay: 5,
       async open(spec, connection) {
         await extra.open?.(spec, connection);
         const list = opened[spec.id] ??= [];
@@ -2560,9 +2560,43 @@ test('un permiso para la sesión vale para todos y no se extiende a otras órden
     'npm install lodash', 'npm publish', 'git push', 'pip install x', 'python -m pip install x', 'cargo add x', 'go run x@latest',
     // Una opción que lee o escribe fuera de la copia no entra en el permiso de su herramienta.
     'git diff --output=C:/Users/x/a.txt', 'git diff --no-index NUL C:/Users/x/b', 'git log --output=../a', 'npx tsc --outFile /tmp/a.js', 'npx vitest --config="C:\\otra\\a.js"', 'npm test --prefix ~/otro',
+    // Las comillas partidas y `~` también salen de la copia, aunque otro signo impida leer la línea entera.
+    'prettier --write "."."" a@b', 'prettier --write ".""." a@b', 'prettier --write ~', 'eslint --fix ~/otro', 'npx tsc --outDir=~/x', 'npm test -- a@b "C:"/x', 'npm test -- @a “.”.',
     'npm test -- --registry=https://ejemplo.com', 'npx jest --outputFile=.\\./.\\./a', 'npm test && git diff --output=/a',
   ]) assert.deepEqual(permissionKeys('command', title, 'C:\\copia'), ['command: ' + title]);
   assert.deepEqual(permissionKeys('edit', 'C:/otra/a.txt'), ['edit: C:/otra/a.txt']);
+});
+
+test('lo permitido siempre deja de valer al retirarlo, y la red de una orden no se guarda', async t => {
+  const saved = new Set<string>();
+  const ask = (id: string, title = 'npm test') => ({ type: 'permission', id, action: 'command', title, detail: '' }) as const;
+  const web = (id: string, network = true) => ({ type: 'permission', id, action: 'web', title: 'ejemplo.com', detail: '', ...(network && { network: true as const }) }) as const;
+  const work = await studio(t, { 'a.txt': 'a' }, { claude: agent => agent.tell(ask('uno')) }, {
+    remembered: key => saved.has(key), remember: keys => { for (const key of keys) saved.add(key); return true; },
+  });
+  work.add('claude-code');
+  work.session.send('Hazlo');
+  await until('la pregunta', () => work.items('permission').length === 1);
+  const claude = work.agent('claude'), last = () => work.items('permission').at(-1)!;
+  work.session.answer(last().id, 'always');
+  claude.tell(ask('dos'));
+  assert.deepEqual([[...saved], claude.answers], [['tool npm test'], [['uno', true], ['dos', true]]]);
+  saved.clear();
+  claude.tell(ask('tres'));
+  assert.deepEqual([last().state, claude.answers.length], ['waiting', 2], 'Tras retirarlo se vuelve a preguntar, también aquí.');
+  work.session.answer(last().id, 'deny');
+
+  // Consultar un sitio se puede guardar; que una orden use la red hacia él, no, ni aprovecha lo guardado.
+  claude.tell(web('cuatro', false));
+  work.session.answer(last().id, 'always');
+  assert.deepEqual([...saved], ['tool web ejemplo.com']);
+  claude.tell(web('cinco'));
+  assert.deepEqual([last().state, last().network], ['waiting', true]);
+  saved.clear();
+  work.session.answer(last().id, 'always');
+  assert.deepEqual([...saved], []);
+  claude.done();
+  await work.quiet();
 });
 
 test('lo que permite la comprobación se retira con ella', async t => {

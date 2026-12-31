@@ -23,7 +23,7 @@ test('real project storage: actionable folder error, focus and drafts survive na
   try {
     const page = await desktop.firstWindow();
     await page.getByRole('button', { name: 'Inicio', exact: true }).click();
-    await page.locator('.onboarding-intents').getByRole('button', { name: 'Delegar a un agente' }).click();
+    await page.getByRole('button', { name: 'Proyectos', exact: true }).click();
     const title = page.getByRole('heading', { name: 'Proyectos con agente' });
     await expect(title).toBeVisible();
     await page.evaluate(() => new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));

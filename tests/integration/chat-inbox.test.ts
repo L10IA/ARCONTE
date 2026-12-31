@@ -274,7 +274,7 @@ test('Chat de grupo · envío concurrente, contexto común, acuse individual y c
   const barrier = Promise.withResolvers<void>();
   const started = Promise.withResolvers<void>();
   hooks.received = async turn=>{
-    assert.ok(!turn.textConsent);
+    assert.equal(turn.textConsent, true, 'Un grupo también respeta «Permitir siempre».');
     if (calls.length===3) started.resolve();
     await barrier.promise;
     return 'Respuesta de '+turn.item.model;

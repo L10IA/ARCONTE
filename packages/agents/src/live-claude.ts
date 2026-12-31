@@ -53,7 +53,7 @@ function describe(cwd: string, name: string, input: JsonObject): { action: LiveA
   const path = text(input.file_path) || text(input.path);
   const title = action === 'command' ? shownCommand(cwd, text(input.command))
     : action === 'edit' || action === 'read' ? shownPath(cwd, path)
-      : action === 'search' ? shownSearch(cwd, text(input.pattern), path) : action === 'web' ? text(input.query) || text(input.url)
+      : action === 'search' ? shownSearch(cwd, text(input.pattern), path) : action === 'web' ? (name === 'WebSearch' ? `«${text(input.query).replace(/[«»]/g, '"')}»` : text(input.url))
         : name.replace(/^mcp__[^_]+(?:_[^_]+)*__/, '');
   // Entero: la respuesta de la persona vale para esto y para nada más.
   return { action, title: action === 'command' ? title : oneLine(title || name, Infinity), detail: oneLine(text(input.description)) };

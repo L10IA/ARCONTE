@@ -41,10 +41,10 @@ You need 64-bit Windows 11 and at least one client signed in to your own account
 > [!IMPORTANT]
 > **Windows will show a warning.** ARCONTE 1.0 isn’t digitally signed yet, so SmartScreen will say “Windows protected your PC”. If the hash matches, click **More info**, then **Run anyway**. If it doesn’t, delete the file. You don’t need to turn off any protection. If **Smart App Control** is on, Windows may block the installer without offering that option. In that case, wait for the signed version. Read [our code signing policy](docs/CODE_SIGNING_POLICY.en.md).
 
-## Your first team task
+## Your first task
 
-1. Open **Direct Chat**, choose a folder and click **As a team**.
-2. Add Claude Code and Codex. The first agent on the list splits up the work.
+1. In **Getting started**, connect an agent and choose a folder.
+2. If you want to split up the work, click **Add agent**. The first one on the list splits it up.
 3. Write your request, such as “Fix the contact form and write tests for it”, and click **Start**.
 4. Answer any permission requests, then review the result under **Changes**.
 
@@ -55,7 +55,7 @@ Start with a project saved in Git or a copy of one. The full guide is in [Work w
 - ARCONTE is free. Each agent uses the allowance or credit in your own account with its provider.
 - Commands you allow run as your Windows user and can reach other folders. Codex can read files outside the project.
 - A merge is only as safe as your tests. If the project has none, review the changes.
-- From 1.0.1, ARCONTE can check for new versions and update in one click. It asks you before it connects. If you have 1.0.0, [install 1.0.1 over it](docs/releases/1.0.1.en.md#move-from-100-to-101).
+- From 1.0.1, ARCONTE can check for new versions and update in one click. It asks you before it connects. If you have 1.0.0, [install the new version over it](docs/releases/1.0.2.en.md#update).
 
 You’ll find the [known limits of 1.0](docs/releases/1.0.0.en.md#known-limits) in the release notes.
 

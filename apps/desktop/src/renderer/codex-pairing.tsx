@@ -2,6 +2,7 @@ import { ModelLabel } from './ui/model-identity.tsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { PairingView } from '../../../../packages/contracts/src/codex-pairing.ts';
 import { ActionIcon } from './ui/icons.tsx';
+import { stripIpcErrorPrefix } from './acp-feedback.ts';
 import './codex-pairing.css';
 
 type Pending = 'inspect' | 'save' | 'login' | 'cancel';
@@ -71,9 +72,10 @@ export function CodexPairing({ close }: { close: () => void }) {
       else if (op === 'save') setNotice(next.saved ? 'Selección guardada.' : 'Revisa las secciones para confirmar tu selección.');
       else if (op === 'login') setNotice(next.connected ? 'Codex está conectado. Puedes volver al chat.' : 'La sesión sigue pendiente.');
       else if (op === 'cancel') setNotice(next.connected ? 'La conexión ya se había completado.' : 'Inicio de sesión cancelado.');
-    } catch {
-      // Never expose CLI output, paths, server messages or account data here.
-      if (ticket === sequence.current) setError(failure[op]);
+    } catch (cause) {
+      // Main ya decide qué se puede contar: una causa conocida (sesión, cuota, red) o nada.
+      const known = stripIpcErrorPrefix(cause, '');
+      if (ticket === sequence.current) setError(known && !known.startsWith('No se confirmó el emparejamiento') ? known : failure[op]);
     } finally {
       if (ticket === sequence.current) {
         active.current = null;

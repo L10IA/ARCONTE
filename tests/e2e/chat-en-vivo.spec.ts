@@ -1,3 +1,4 @@
+import { pickMode } from './helpers/chat-shell.ts';
 import { test, type Page } from '@playwright/test';
 import { chooseTeam, expect, hasRelay, openTeam, withLive } from './helpers/live-fixture.ts';
 import { openLienzo, useTool } from './helpers/lienzo.ts';
@@ -84,7 +85,7 @@ test('Tres agentes trabajan a la vez, lo suyo se une solo, y detener a uno o qui
     await eventually(() => world.read('lista.txt')).toBe(all);
 
     // Desde otro modo se vuelve a ella por el historial.
-    await world.page.getByTestId('chat-mode-direct').click();
+    await pickMode(world.page, 'direct');
     await expect(world.page.locator('.lc-lane')).toHaveCount(0);
     await world.page.getByTestId('chat-library').click();
     const entry = world.page.getByRole('dialog', { name: 'Historial de conversaciones' }).getByRole('button', { name: 'Cambiad una línea cada uno' });
@@ -359,7 +360,7 @@ test('Las skills activas se eligen con /, los agentes las leen, y se ve lo que g
   test.skip(!hasRelay, 'Falta ArconteMcp.exe: npm run build:mcp:win');
   await withLive({ 'a.txt': 'a\n' }, async world => {
     await openTeam(world, ['Claude', 'Codex']);
-    const { page } = world, first = page.locator('.lc-start textarea'), skills = page.getByRole('listbox', { name: 'Skills activas' });
+    const { page } = world, first = page.locator('.lc-start textarea'), skills = page.getByRole('listbox', { name: 'Herramientas y skills' });
     await first.press('/');
     await expect(page.locator('.lc-prompt')).toContainText('No tienes skills activas para este proyecto.');
     await first.fill('');
@@ -374,9 +375,9 @@ test('Las skills activas se eligen con /, los agentes las leen, y se ve lo que g
       }
     });
     await first.press('/');
-    await expect(skills.getByRole('option')).toHaveText([/^\/avisosEscribe avisos cortos\.$/, /^\/revision-de-textosRevisa/]);
+    await expect(skills.getByRole('option')).toHaveText([/^\/lienzo/, /^\/forja/, /^\/avisosEscribe avisos cortos\.$/, /^\/revision-de-textosRevisa/]);
     await page.screenshot({ path: info.outputPath('elegir-skill.png') });
-    await first.press('ArrowDown');
+    for (let n = 0; n < 3; n++) await first.press('ArrowDown');
     await first.press('Enter');
     await expect(first).toHaveValue('/revision-de-textos ');
     await expect(skills).toHaveCount(0);
@@ -402,7 +403,7 @@ test('Las skills activas se eligen con /, los agentes las leen, y se ve lo que g
 
     const composer = page.locator('.lc-composer textarea');
     await composer.press('/');
-    await expect(skills.getByRole('option')).toHaveCount(2);
+    await expect(skills.getByRole('option')).toHaveCount(4);
     await page.screenshot({ path: info.outputPath('skill-leida-y-consumo.png') });
     await composer.press('Escape');
     await composer.fill('');
@@ -535,12 +536,12 @@ test('LIENZO 1.1 · un agente cambia el diseño abierto a la vez que la persona,
       agent.say(await agent.tool('lienzo_new', { name: 'Otro', w: 390, h: 780 }));
       agent.say(await agent.run('npm run deploy') ? 'Pude' : 'No pude');
     });
-    await front.getByRole('button', { name: 'Equipo' }).click();
+    await front.getByRole('button', { name: 'Agentes' }).click();
     await page.locator('.lc-composer textarea').fill('Empieza otro diseño');
     await page.locator('.lc-composer textarea').press('Enter');
     await front.getByRole('button', { name: 'Diseño' }).click();
     await expect(front.getByRole('img', { name: 'Espera tu respuesta' })).toBeVisible();
-    await front.getByRole('button', { name: 'Equipo' }).click();
+    await front.getByRole('button', { name: 'Agentes' }).click();
     await expect(lane(page, 'Claude')).toContainText('ya hay trabajo');
     await ask(page, 'Claude').getByRole('button', { name: 'No permitir' }).click();
     await expect(front.getByRole('img', { name: 'Espera tu respuesta' })).toHaveCount(0);

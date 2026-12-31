@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { _electron, expect, test } from '@playwright/test';
+import { openForge } from './helpers/routes.ts';
 
 test('FORJA · de la ficha al paquete y a la revisión sin firma, procesos ni red', async ({}, info) => {
   test.setTimeout(90_000);
@@ -36,7 +37,7 @@ test('FORJA · de la ficha al paquete y a la revisión sin firma, procesos ni re
       }
       return p;
     }, dir);
-    await page.getByTestId('nav-forge').click();
+    await openForge(page);
     await page.getByLabel('Proyecto de FORJA').selectOption({ label: project.name });
     const form = page.getByTestId('forge-acquisition-section');
     const field = (id: string) => form.locator('#forge-acq-' + id);

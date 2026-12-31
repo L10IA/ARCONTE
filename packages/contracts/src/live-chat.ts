@@ -104,7 +104,9 @@ export interface LiveAgentView extends LiveAgentSpec {
 }
 
 export interface LivePart { agent: string; task: string }
-export type LivePermissionState = 'waiting' | 'once' | 'session' | 'denied' | 'withdrawn';
+/** `always`: también en las próximas conversaciones de este proyecto. */
+export type LiveAnswer = 'once' | 'session' | 'always' | 'deny';
+export type LivePermissionState = 'waiting' | 'once' | 'session' | 'always' | 'denied' | 'withdrawn';
 /** `failing`: ya fallaba antes de unir. `slow`: no terminó a tiempo. `skipped`: la persona decidió unir sin ella. */
 export type LiveCheckState = 'passed' | 'failing' | 'slow' | 'skipped';
 
@@ -117,8 +119,9 @@ export type LiveItem = { id: number; at: string; round: number } & (
   | { kind: 'person'; text: string; to: string[]; waiting: string[]; missed?: string[]; spent?: Record<string, LiveUsage>; models?: Record<string, string> }
   | { kind: 'text'; agent: string; text: string; open?: boolean }
   | { kind: 'activity'; agent: string; action: LiveAction; title: string; state: 'running' | 'done' | 'failed' }
+  /** `network`: la red que pide una orden; permitirla vale para cualquier orden que use ese sitio, y por eso no se guarda. */
   /** `covers`: las herramientas que quedarían permitidas en toda la conversación, con cualquier opción. Sin ellas, solo esta petición exacta. */
-  | { kind: 'permission'; agent: string; action: LiveAction; title: string; detail: string; state: LivePermissionState; covers?: string[] }
+  | { kind: 'permission'; agent: string; action: LiveAction; title: string; detail: string; state: LivePermissionState; covers?: string[]; network?: true }
   | { kind: 'split'; agent: string; parts: LivePart[] }
   | { kind: 'join'; agent: string; join: LiveJoin; /** Archivos en total; `join.files` lleva los primeros. */ files: number; check?: LiveCheckState }
   /**
@@ -159,6 +162,8 @@ export interface LiveClientView {
   account?: string;
   /** Por qué no puede empezar ahora. */
   problem?: string;
+  /** Lo que la persona puede hacer para arreglarlo. */
+  needs?: 'install' | 'sign-in';
   models: LiveModel[];
 }
 
@@ -171,6 +176,9 @@ export interface LiveSetup {
 }
 
 export interface LiveNewAgent { provider: LiveProvider; model: string; effort?: ModelEffort }
+
+/** Un permiso guardado con «siempre en este proyecto». */
+export interface LiveRemembered { id: string; projectId: string; kind: 'agent' | 'check' | 'action'; label: string; at: string }
 
 export interface LiveSummary {
   id: string;
@@ -191,6 +199,14 @@ export interface LiveChatApi {
   setup(projectId: string): Promise<LiveSetup>;
   /** Pregunta al cliente su cuenta y sus modelos. No gasta cuota. */
   client(provider: LiveProvider): Promise<LiveClientView>;
+  /** Abre el inicio de sesión oficial del cliente y, al terminar, dice cómo quedó. */
+  signIn(provider: LiveProvider): Promise<LiveClientView>;
+  cancelSignIn(): Promise<void>;
+  /** Las conversaciones más recientes de todos los proyectos. */
+  recent(): Promise<LiveSummary[]>;
+  /** Lo permitido siempre en un proyecto. */
+  remembered(projectId: string): Promise<LiveRemembered[]>;
+  forget(id: string): Promise<void>;
   /** Las skills activas de un proyecto, para elegir una al escribir. */
   skills(projectId: string): Promise<LiveSkill[]>;
   list(projectId: string): Promise<LiveSummary[]>;
@@ -201,7 +217,7 @@ export interface LiveChatApi {
   /** `design`: se escribe con el diseño de LIENZO delante. */
   send(id: string, text: string, to: string[], design?: boolean): Promise<void>;
   stop(id: string, agent: string): Promise<void>;
-  answer(id: string, item: number, answer: 'once' | 'session' | 'deny'): Promise<void>;
+  answer(id: string, item: number, answer: LiveAnswer): Promise<void>;
   /** `false` si la persona no lo aprobó. */
   addAgent(id: string, agent: LiveNewAgent): Promise<boolean>;
   configure(id: string, agent: string, model: string, effort?: ModelEffort): Promise<void>;

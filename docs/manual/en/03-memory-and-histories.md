@@ -10,7 +10,7 @@ Open **New chat**. Choose the agent and the model for your next message. You can
 2. Type, for example, `@all Compare these two options`. Each participant gets the same question with the context authorized for that send. Each request uses quota separately. Review every request. The preferences you chose for Codex are only added to what is sent to Codex.
 3. Read the responses in the same chat. If one model fails, you can continue with the others. Don't repeat the group message to get a single response. Choose that model and leave out `@all`.
 
-The context includes up to four recent exchanges or the last group's responses, within a 12 KiB limit. One model's responses can be part of the context you authorize sharing with another. When you come from a client thread, **Prepare group** opens a draft in the same project and keeps the native history separate. To give each agent a different assignment, use **@Mentions**.
+The context includes up to four recent exchanges or the last group's responses, within a 12 KiB limit. One model's responses can be part of the context you authorize sharing with another. When you come from a client thread, **Prepare group** opens a draft in the same project and keeps the native history separate. To give each agent a different assignment, use **More → Split up with @mentions**.
 
 ## Commands and extensions
 
@@ -59,7 +59,7 @@ ARCONTE displays the response as text. You can discard it or insert it into your
 
 ## Use memory and review usage in Chat
 
-1. In **Chat**, check the project shown in the header. Open **Memory and savings** without leaving your conversation. You can also search for **token savings** in **Settings** and choose the project by name and path.
+1. In **Chat**, check the project shown in the header. Open **More → Memory and savings** without leaving your conversation. You can also search for **token savings** in **Settings** and choose the project by name and path.
 2. Click **Authorize** only on the options you want applied automatically in that project. **Avoid repetition** removes exact copies of compatible context. **Compact context** trims redundant fragments up to the limit you set. The default limit is 25% and the maximum is 90%. This setting limits how much ARCONTE can trim. Actual token savings will vary.
 3. With **Remember project facts**, ARCONTE can suggest up to two relevant facts it has checked in that project's memory. This may increase usage. Review the information and the recipient before you approve each message. If a fact belongs to another project, cancel the send and check its source in **Organization → Context memory**.
 4. To turn an option off, click **Revoke**. To change the trimming limit, revoke that permission and grant it again with the new value. If the confirmation is missing, use **Refresh** to check what was saved.
@@ -71,7 +71,7 @@ If the agent received a compacted version of a file and proposes replacing the o
 ### What information can be used
 
 - **No project**: only the conversation's own context is used, and repetition can be reduced. If the previous response alone is larger than 12 KiB, up to three complete lines related to your question may be suggested, marked as excerpts. Review the content before you send it. Imported copies and context from before a project change are left out.
-- **Direct in a chat saved in ARCONTE**, **Single task**, **@Mentions** and **Automatic** can use authorized facts when there's a project and the full content is shown for your approval.
+- **Chat without touching files** in a chat saved in ARCONTE, **Prepare a task**, **Split up with @mentions** and **Split automatically** can use authorized facts when there's a project and the full content is shown for your approval.
 - **Client threads with a project** keep the client's own continuity. They only allow reducing repetition in compatible text attachments. They don't bring in memories from other chats or show ARCONTE's usage breakdown.
 - **Teams and EGM flows** can compact compatible text documents in the steps that prepare project sources for the agent. In Teams, instructions already included in the author's assignment can also be skipped. Independent verification keeps the original sources and citations. These steps don't retrieve other chats on their own.
 
@@ -130,7 +130,7 @@ ARCONTE checks the files when you select them and every minute while the app sta
 
 ARCONTE recognizes skills from Codex, Claude Code, Antigravity and OpenCode, as well as shared Agent Skills folders. In compatible plugins, the bundled Markdown instructions can be used. The record shows which components need the source client. A plugin made up only of an MCP server, hooks or native code appears as **Catalog only**. Accounts and credentials are managed in their source app. [Codex plugin structure](https://developers.openai.com/plugins/build/plugins) · [Antigravity customizations](https://antigravity.google/docs/customization-discovery/) · [Claude Code plugins](https://code.claude.com/docs/en/plugins/manifest-reference) · [OpenCode plugins](https://opencode.ai/docs/plugins)
 
-ARCONTE includes instructions from active skills and plugins in tasks for compatible desktop agents and their teams. Text programs run only when you invoke them. You can mention a skill by name to give it priority when many are available. In **Direct chat → As a team**, each agent gets the list of active ones and reads in full only the one it needs. API workers still receive the sources you approved for the assignment.
+ARCONTE includes instructions from active skills and plugins in tasks for compatible desktop agents and their teams. Text programs run only when you invoke them. You can mention a skill by name to give it priority when many are available. In a project's chat, each agent gets the list of active ones and reads in full only the one it needs. API workers still receive the sources you approved for the assignment.
 
 ## Search by intent, look up decisions and reassign
 

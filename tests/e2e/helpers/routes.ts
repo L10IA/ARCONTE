@@ -36,12 +36,25 @@ export async function openProjectProduction(page: Page, projectId: string, tab: 
   await expect(page.getByTestId(`project-prod-tab-${tab}`)).toHaveAttribute('aria-selected', 'true');
 }
 
+/** Despliega «Avanzado» en FORJA, donde vive todo lo que no es el cuadro de entrada. */
+export async function openForgeAdvanced(page: Page): Promise<void> {
+  const advanced = page.getByTestId('forge-advanced');
+  if (await advanced.getAttribute('open') === null) await advanced.locator('> summary').click();
+  await expect(advanced).toHaveAttribute('open');
+}
+
+/** Abre FORJA con «Avanzado» desplegado. */
+export async function openForge(page: Page): Promise<void> {
+  await page.getByTestId('nav-forge').click();
+  await openForgeAdvanced(page);
+}
+
 /** Abre una herramienta de FORJA por su pestaña. */
 export async function openForgeTab(
   page: Page,
   tab: 'forge-tab-pdf' | 'forge-tab-image' | 'tab-forge-external' | 'tab-workflows' | 'tab-visual-studio',
 ): Promise<void> {
-  await page.getByTestId('nav-forge').click();
+  await openForge(page);
   await page.getByTestId(tab).click();
   await expect(page.getByTestId(tab)).toHaveAttribute('aria-selected', 'true');
 }

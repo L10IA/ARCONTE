@@ -237,7 +237,8 @@ export class LocalExtensionLibrary {
       byContent.set(content, id);
       reviewed.set(id, { origin, digest: descriptor.digest, before: existing?.current });
       const activeSource = existing && (currentEdition(existing).baseDigest ?? existing.current);
-      candidates.push({ ...descriptor, id, status: !existing ? 'new' : activeSource === descriptor.digest ? 'current' : 'update' });
+      candidates.push({ ...descriptor, id, status: !existing ? 'new' : activeSource === descriptor.digest ? 'current' : 'update',
+        ...(origin.key.startsWith('.system/') && { bundled: true as const }) });
     }
     for (const [source, count] of failures) warnings.push(source + ' · elementos que no se pudieron leer: ' + count + '.');
     this.reviews.set(kind, reviewed);

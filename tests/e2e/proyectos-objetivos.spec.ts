@@ -1,3 +1,4 @@
+import { expectProject } from './helpers/chat-shell.ts';
 import { _electron, expect, test, type ElectronApplication } from '@playwright/test';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -125,7 +126,7 @@ test('Proyectos distingue carpetas homónimas, filtra por organización y abre l
     await project.selectOption(ids.a);
     await activity.click();
     await work.getByRole('button', { name: 'Revisar encargo en el chat' }).click();
-    await expect(page.getByTestId('chat-project')).toHaveValue(ids.a);
+    await expectProject(page, ids.a);
     await expect(page.getByTestId('work-action')).toContainText('norte.json');
     await page.setViewportSize({ width:1440,height:940 });
     await app.evaluate(({ipcMain},item)=>{

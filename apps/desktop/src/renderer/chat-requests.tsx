@@ -18,7 +18,7 @@ export function CodexProfileHelp({ message }: {message?: string | null}) {
   if (!message?.includes('Codex cargó instrucciones externas')) return null;
   return <details className="chat-disclosure">
     <summary>Elegir las instrucciones de Codex</summary>
-    <p>Abre «Emparejar Codex» en la cabecera del chat. Elige las reglas que quieras compartir, guarda y conecta tu cuenta. ARCONTE se ocupa de la configuración y conserva el archivo original.</p>
+    <p>Abre «Emparejar Codex» en el menú «Más» del chat. Elige las reglas que quieras compartir, guarda y conecta tu cuenta. ARCONTE se ocupa de la configuración y conserva el archivo original.</p>
   </details>;
 }
 

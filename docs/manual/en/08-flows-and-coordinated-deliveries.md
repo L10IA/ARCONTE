@@ -28,13 +28,13 @@ In **LIENZO**, select a project. LIENZO 1.1 opens with your latest design or an 
 
 ### Design alongside your agents
 
-1. Click **Work as a team**. The conversation opens next to the design. If the project already has one, you continue there. Otherwise, choose who takes part and describe the screen you want.
+1. Click **Work with agents**. The conversation opens next to the design. If the project already has one, you continue there. Otherwise, choose who takes part and describe the screen you want.
 2. Keep designing while they work. Each agent's name appears on the pieces it changes. If it is working on another screen, a notice takes you there.
-3. Ask for adjustments in your own words. “Make this button bigger” works: the agent knows which screen you are looking at and which piece is selected.
+3. Ask for adjustments in your own words. **Ask an agent**, above the design, writes down which screen and element you mean. “Make this button bigger” works: the agent knows which screen you are looking at and which piece is selected.
 4. If you and an agent change the same value, yours is kept and the agent is told. Only you can change locked pieces.
 5. **Undo** in the studio goes through your changes only. To remove an agent's changes, use **Undo** in its message. Anything someone changed afterward is kept, and so is one of its screens if others already use it.
 
-You can also ask for a design from **Direct chat → As a team**. LIENZO works in the background and **View** takes you to the result. Each agent sends the design to its provider and uses its account's quota. LIENZO works with one project at a time: if you are looking at another one, the agent will ask you to switch.
+It is the same conversation as in the project's chat: **Open in the chat** takes it to the whole window. From the chat, type `/lienzo` and what you want, or open **More → Design in LIENZO**. If you ask for a design without leaving the chat, LIENZO works in the background and **View** takes you to the result. Each agent sends the design to its provider and uses its account's quota. LIENZO works with one project at a time: if you are looking at another one, the agent will ask you to switch.
 
 ### Save and recover a design
 

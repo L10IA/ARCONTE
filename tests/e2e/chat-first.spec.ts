@@ -1,3 +1,4 @@
+import { expectProject, openMore, pickMode, pickProject, startText } from './helpers/chat-shell.ts';
 import { _electron, expect, test, type Page } from '@playwright/test';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -26,7 +27,7 @@ async function launch(dir:string, folder:string, project='') {
     await page.setViewportSize({width:1440,height:930});
     await expect(page.getByTestId('nav-direct-chat')).toHaveAttribute('aria-current','page');
     await expect(page.getByTestId('inbox-prompt')).toBeEditable();
-    await expect(page.getByTestId('chat-project')).toHaveValue(project);
+    await expectProject(page, project);
     return {app,page};
   } catch(error) { await app.close();throw error; }
 }
@@ -49,7 +50,7 @@ async function create(page:Page) {
   await dialog.getByRole('button',{name:'Elegir carpeta'}).click();
   await dialog.getByTestId('chat-project-confirm').click();
   await expect(dialog).toHaveCount(0);
-  await expect(page.getByTestId('chat-project')).not.toHaveValue('');
+  await expect(page.getByTestId('chat-project')).not.toHaveAttribute('data-project', '');
 }
 test('Inicio en Chat · proyecto por texto, contexto explícito, menciones y borradores',async({},info)=>{
   await temporary(async(dir,folder)=>{
@@ -64,6 +65,7 @@ test('Inicio en Chat · proyecto por texto, contexto explícito, menciones y bor
       await el('new-free-chat').click();
       await expect(el('inbox-prompt')).toHaveValue('');
       await create(page);
+      await pickMode(page, 'direct');
       await el('chat-prompt').fill('Dime de qué trata el proyecto?');
       await expect(el('chat-send')).toBeDisabled();
       await el('chat-intent').getByRole('button',{name:'README.md'}).waitFor();
@@ -71,23 +73,24 @@ test('Inicio en Chat · proyecto por texto, contexto explícito, menciones y bor
       await el('chat-intent').getByRole('button',{name:'README.md'}).click();
       await expect(el('chat-intent')).toHaveCount(0);
       await expect(page.locator('.chat-file:visible').first()).toContainText('README.md');
-      const projectId=await el('chat-project').inputValue();
+      const projectId=(await page.getByTestId('chat-project').getAttribute('data-project'))!;
       await el('new-free-chat').click();
-      await el('chat-project').selectOption(projectId);
-      await expect(el('inbox-prompt')).toHaveValue('');
+      await expectProject(page, projectId);
+      await expect(startText(page)).toHaveValue('');
       await expect(el('chat-prompt')).toBeHidden();
       await expect(page.locator('.chat-file:visible')).toHaveCount(0);
-      await el('new-free-chat').click();
+      await pickProject(page, '');
       await el('chat-library').click();
       await page.getByRole('dialog').getByRole('button',{name:/De qué es el proyecto/}).click();
       await expect(el('inbox-prompt')).toHaveValue('¿De qué es el proyecto?');
       const task='@Codex revisa el código. @Claude propone pruebas.';
       await el('inbox-prompt').fill(task);
-      await page.getByRole('button',{name:'Pasar a @Menciones'}).click();
+      await page.getByRole('button',{name:'Trabajar con agentes'}).click();
       const dialog=page.getByRole('dialog');
       await dialog.getByLabel('Proyecto de destino').selectOption({label:'Atlas'});
       await dialog.getByTestId('chat-project-confirm').click();
-      await expect(el('work-prompt')).toHaveValue(task);
+      await expectProject(page, projectId);
+      await expect(startText(page)).toHaveValue(task);
       expect(await page.evaluate(()=>window.arconte.chatInbox.list())).toEqual([]);
     } finally {await app.close();}
   });
@@ -105,17 +108,19 @@ test('Historial · guarda en el perfil temporal, traslada y vuelve a abrir despu
         return project.id;
       },folder);
       await page.getByTestId('nav-direct-chat').click();
-      await expect(page.getByTestId('chat-project')).toHaveValue('');
-      await page.getByRole('button',{name:/Comparar rutas/}).click();
-      await page.getByRole('button',{name:'Guardar en favoritos'}).click();
-      await expect(page.getByRole('button',{name:'Quitar de favoritos'})).toHaveAttribute('aria-pressed','true');
+      await expectProject(page, '');
+      await page.getByTestId('chat-inbox').getByRole('button',{name:/Comparar rutas/}).click();
+      const more=await openMore(page);
+      await more.getByRole('button',{name:'Guardar en favoritos'}).click();
+      await expect(more.getByRole('button',{name:'Quitar de favoritos'})).toHaveAttribute('aria-pressed','true');
+      await page.keyboard.press('Escape');
       const text=page.getByTestId('inbox-prompt');
       await text.fill('Conserva el borrador por favor');
-      await page.getByRole('button',{name:'Mover chat',exact:true}).click();
+      await (await openMore(page)).getByRole('button',{name:'Mover chat',exact:true}).click();
       const dialog=page.getByRole('dialog');
       await dialog.getByLabel('Proyecto de destino').selectOption(id);
       await dialog.getByTestId('chat-project-confirm').click();
-      await expect(page.getByTestId('chat-project')).toHaveValue(id);
+      await expectProject(page, id);
       await expect(text).toHaveValue('Conserva el borrador por favor');
       await page.getByTestId('chat-library').click();
       await page.getByRole('dialog').getByRole('searchbox').fill('Conserva el borrador');
@@ -134,14 +139,14 @@ test('Historial · guarda en el perfil temporal, traslada y vuelve a abrir despu
       await expect(page.getByRole('dialog').getByRole('heading',{name:'Atlas'})).toBeVisible();
       await page.screenshot({animations:'disabled',path:info.outputPath('historial.png')});
       await match.click();
-      await expect(page.getByTestId('chat-project')).toHaveValue(id);
+      await expectProject(page, id);
       await expect(page.getByRole('log',{name:'Conversación'})).toContainText('Hay dos opciones');
       await page.getByTestId('inbox-prompt').fill('Mueve este chat al proyecto Atlas');
       await page.getByTestId('inbox-send').click();
       await expect(page.getByTestId('chat-project-confirm')).toBeDisabled();
       await page.getByLabel('Proyecto de destino').selectOption('-');
       await page.getByTestId('chat-project-confirm').click();
-      await expect(page.getByTestId('chat-project')).toHaveValue('');
+      await expectProject(page, '');
       await expect(page.getByTestId('inbox-prompt')).toHaveValue('');
     } finally {await app.close();}
   });
@@ -204,7 +209,7 @@ test('Mover chat · comprueba el destino si se pierde el acuse y deja el archivo
         });
       },projects);
       await page.getByTestId('nav-direct-chat').click();
-      await page.getByRole('button',{name:/Recorrido del sur/}).click();
+      await page.getByTestId('chat-inbox').getByRole('button',{name:/Recorrido del sur/}).click();
       await page.getByTestId('inbox-prompt').fill('Borrador del viaje');
       await page.getByRole('button',{name:'Adjuntar texto del proyecto'}).click();
       await expect(page.locator('.chat-file:visible')).toContainText('README.md');
@@ -218,10 +223,10 @@ test('Mover chat · comprueba el destino si se pierde el acuse y deja el archivo
       expect(await app.evaluate(()=> (globalThis as State).calls)).toBe(0);
       await page.getByRole('button',{name:'Cerrar ayuda'}).click();
       await prompt.fill('Borrador del viaje');
-      await page.getByRole('button',{name:'Mover chat',exact:true}).click();
+      await (await openMore(page)).getByRole('button',{name:'Mover chat',exact:true}).click();
       await page.getByLabel('Proyecto de destino').selectOption(projects[1]!);
       await page.getByTestId('chat-project-confirm').click();
-      await expect(page.getByTestId('chat-project')).toHaveValue(projects[1]!);
+      await expectProject(page, projects[1]!);
       await expect(page.getByTestId('inbox-prompt')).toHaveValue('Borrador del viaje');
       await expect(page.locator('.chat-file:visible')).toHaveCount(0);
       expect(await app.evaluate(()=> (globalThis as State).calls)).toBe(1);
@@ -266,7 +271,12 @@ test('Chat sin carpeta · no reasigna un envío pendiente ni borra otro borrador
       }).map(e=>e.tagName));
       expect(outside).toEqual([]);
       await el('inbox-send').click();
+      await expect(page.getByRole('button',{name:'Cancelar',exact:true})).toBeVisible();
+      await el('chat-project').click();
       await expect(el('chat-create-project')).toBeDisabled();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expectProject(page, '');
       await page.setViewportSize({width:1280,height:860});
       await el('new-free-chat').click();
       await expect(field).toHaveValue('');

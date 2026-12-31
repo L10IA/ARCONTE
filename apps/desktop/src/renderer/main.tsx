@@ -1,3 +1,4 @@
+import { RecentConversations } from './recent-conversations.tsx';
 import { memo, useCallback, useEffect, useRef, useState, type FormEvent, type RefObject } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { SystemBarStatus } from '../../../../packages/contracts/src/system-bar.ts';
@@ -23,6 +24,7 @@ import { LienzoWorkspace, type DesignVisit } from './lienzo-workspace.tsx';
 import { OrganizationWorkspace, focusOrganizationIfOutside } from './OrganizationWorkspace.tsx';
 import { SettingsWorkspace, type SettingsCategoryId } from './settings/SettingsWorkspace.tsx';
 import { SideChatPanel } from './side-chat-panel.tsx';
+import { clientAt } from './chat-drafts.ts';
 import { DirectChatWorkspace, focusDirectChatIfOutside, type ChatDestination } from './direct-chat.tsx';
 import { ForgeChat, LienzoChat } from './studio-chat.tsx';
 import type { ForgeChatArgs, LienzoChatArgs } from './studio-chat-targets.ts';
@@ -62,11 +64,11 @@ function formatDate(format: Intl.DateTimeFormat, value: string) {
 }
 
 const toolLabels: Record<DesktopSnapshot['tools'][number]['availability'], string> = {
-  verified: 'Perfil encontrado',
+  verified: 'Conectado',
   'available-unverified': 'Detectado',
   unavailable: 'Sin detectar',
   'needs-user-login': 'Requiere acceso',
-  unsupported: 'No compatible',
+  unsupported: 'Necesita atención',
 };
 
 const iconNames = { plus: 'plus', home: 'home', list: 'list', panel: 'panel', right: 'open', left: 'undo', search: 'search', task: 'history' } as const satisfies Record<string, ActionIconName>;
@@ -178,7 +180,7 @@ const EnvRailContent = memo(function EnvRailContent({
             {probingSessions ? 'Comprobando…' : 'Comprobar sesión'}
           </button>
         </div>
-        <p className="agent-session-hint">La comprobación busca perfiles en este equipo. El agente confirma el acceso al conectarse.</p>
+        <p className="agent-session-hint">«Comprobar sesión» le pregunta a cada cliente si puede contestar. No gasta cuota.</p>
         {snapshot ? <ul className="agent-list">{snapshot.tools.map(tool => (
           <li key={tool.id}>
             <div className="agent-row">
@@ -189,7 +191,7 @@ const EnvRailContent = memo(function EnvRailContent({
               <span className={`agent-state state-${tool.availability}`}>{toolLabels[tool.availability]}</span>
             </div>
             {(tool.availability === 'needs-user-login' || tool.availability === 'unsupported') && <small>{tool.detail}</small>}
-            {tool.id === 'Gemini CLI' && <small>Cliente independiente. Para usar Gemini en Chat directo, elige «Gemini · Antigravity». Puedes hacerlo sin Gemini CLI.</small>}
+            {tool.id === 'Gemini CLI' && <small>Cliente independiente. Para usar Gemini en el chat, elige «Gemini · Antigravity». Puedes hacerlo sin Gemini CLI.</small>}
           </li>
         ))}</ul> : <p className="meta">{loadError ? 'Entorno sin datos.' : 'Consultando el entorno…'}</p>}
       </section>
@@ -382,7 +384,7 @@ function App() {
     setChatMenu(false);
     const trigger = document.activeElement;
     const source = currentView.current;
-    const names: Partial<Record<View['kind'],string>> = {home:'Inicio',chat:'Chat directo',projects:'Proyectos',
+    const names: Partial<Record<View['kind'],string>> = {home:'Inicio',chat:'Chat',projects:'Proyectos',
       organization:'Organización',lienzo:'LIENZO',forge:'FORJA'};
     const label = names[source.kind];
     setReturnPoint(!restore && label && source.kind!==next.kind && trigger instanceof HTMLElement &&
@@ -448,15 +450,22 @@ function App() {
     navigate({ kind: 'lienzo' });
   }, [navigate]);
 
+  /** Abre LIENZO con sus agentes al lado y lo pedido ya escrito. */
+  const askDesign = useCallback((projectId: string, ask: string) => {
+    setDesignVisit(last => ({ n: (last?.n ?? 0) + 1, projectId, team: true, ask }));
+    navigate({ kind: 'lienzo' });
+  }, [navigate]);
+
   const openProjects = useCallback(() => navigate({ kind: 'projects' }), [navigate]);
   const openProjectChat = useCallback((acpProjectId: string, taskId: string, name: string) => {
     setProjectJump({ seq: Date.now(), acpProjectId, taskId, name });
     navigate({ kind: 'projects' });
   }, [navigate]);
-  const openDirectChat = useCallback((projectId: string, client: ChatDestination['client'], taskId?: string, mode?: ChatDestination['mode'], workId?: string) => {
-    setChatJump({ projectId, client, taskId, mode, workId });
+  const openDirectChat = useCallback((projectId: string, client: ChatDestination['client'], taskId?: string, mode?: ChatDestination['mode'], workId?: string, text?: string) => {
+    setChatJump({ projectId, client, taskId, mode, workId, text });
     navigate({ kind: 'chat' });
   }, [navigate]);
+  const openDesignChat = useCallback((projectId: string) => openDirectChat(projectId, 'codex', undefined, 'live'), [openDirectChat]);
   const renderForgeChat = useCallback((selection: ForgeChatArgs) =>
     <ForgeChat active={isForgeView} selection={selection} />, [isForgeView]);
   const inLienzo = view.kind === 'lienzo';
@@ -510,6 +519,14 @@ function App() {
     setForgeJump({ seq: Date.now(), tab, projectId });
     navigate({ kind: 'forge' });
   }, [navigate]);
+
+  const handleAskForge = useCallback((from?: { projectId: string; text: string }) => {
+    setForgeVisited(true);
+    setForgeJump({ seq: Date.now(), projectId: from?.projectId || undefined, text: from?.text });
+    navigate({ kind: 'forge' });
+  }, [navigate]);
+  const handleUseInChat = useCallback((projectId: string, command: string) =>
+    openDirectChat(projectId, clientAt({ projectId }), undefined, 'live', undefined, '/' + command + ' '), [openDirectChat]);
 
   const handleOpenProjectFromOrg = useCallback((target: { acpProjectId?: string; name: string; root?: string; taskId?: string }) => {
     setProjectJump({ seq: Date.now(), ...target });
@@ -604,7 +621,7 @@ function App() {
         </button>
         <nav id="desktop-navigation" className="destinations" aria-label="Espacio de trabajo">
           <button type="button" className="rail-button" data-testid="nav-direct-chat" onClick={() => navigate({ kind: 'chat' })} aria-current={isChat ? 'page' : undefined}>
-            <ActionIcon name="chat" /> Chat directo
+            <ActionIcon name="chat" /> Chat
           </button>
           <button type="button" className="rail-button" onClick={() => navigate({ kind: 'home' })} aria-current={view.kind === 'home' ? 'page' : undefined}>
             <Icon name="home" /> Inicio
@@ -633,6 +650,10 @@ function App() {
           </button>
         </nav>
         <div className="sidebar-history">
+          <RecentConversations watch={view} open={item => {
+            setChatJump(item.kind === 'live' ? { projectId: item.projectId, client: 'codex', mode: 'live', conversationId: item.id } : { projectId: item.projectId, client: 'codex', threadId: item.id });
+            navigate({ kind: 'chat' });
+          }} />
           {tasks.length > 0 && (
             <nav aria-labelledby="history-title">
               <p id="history-title" className="sidebar-history-title">Tareas recientes</p>
@@ -720,9 +741,11 @@ function App() {
               </p>
             )}
             <div hidden={!isChat}>
-              <DirectChatWorkspace onTool={tool=>{
+              <DirectChatWorkspace onTool={(tool,from)=>{
                 if (tool==='skills'||tool==='plugins') handleOpenSettingsCategory('local-extensions',{kind:tool==='skills'?'skill':'plugin'});
-                else handleNavigateKind(tool==='lienzo'?'lienzo':'forge');
+                else if (tool==='forja') handleAskForge(from);
+                else if (from) askDesign(from.projectId,from.text);
+                else handleNavigateKind('lienzo');
               }} onDesign={showDesign} active={isChat} destination={chatJump} contextOpen={chatContext} onProjects={openProjects}
                 visit={chatVisit} fresh={freshChat} onProjectChat={openProjectChat} />
             </div>
@@ -743,7 +766,7 @@ function App() {
             {lienzoVisited && (
               <div hidden={view.kind !== 'lienzo'}>
                 <h1 ref={lienzoHeading} tabIndex={-1} className="visually-hidden">LIENZO · Estudio creativo</h1>
-                <MemoLienzoWorkspace active={settledViewKind === 'lienzo'} visit={designVisit} onOpenProjects={openProjects} renderChat={renderLienzoChat} />
+                <MemoLienzoWorkspace active={settledViewKind === 'lienzo'} visit={designVisit} onOpenProjects={openProjects} onOpenChat={openDesignChat} renderChat={renderLienzoChat} />
               </div>
             )}
             {forgeVisited && (
@@ -756,6 +779,7 @@ function App() {
                   onOpenSettings={handleOpenSettingsCategory}
                   renderChat={renderForgeChat}
                   onOpenProject={handleOpenProjectFromForge}
+                  onUseInChat={handleUseInChat}
                 />
               </div>
             )}
@@ -783,7 +807,7 @@ function App() {
               <header className="workspace-banner">
                 <div className="banner-copy">
                   <h1 ref={heading} tabIndex={-1} className="desk-section-title">Tu espacio de trabajo</h1>
-                  <p>Empieza en Chat directo. Puedes investigar sin carpeta o elegir un proyecto para trabajar con archivos.</p>
+                  <p>Empieza en el chat. Puedes investigar sin carpeta o elegir un proyecto para trabajar con archivos.</p>
                 </div>
                 <MemoWorkspaceScene scene="welcome" placement="banner" />
               </header>
@@ -791,7 +815,7 @@ function App() {
               <header className="page-heading">
                 {view.kind === 'task' && <button className="button back-button" type="button" onClick={() => navigate({ kind: 'tasks' })}><Icon name="left" /> Tareas</button>}
                 <h1 ref={heading} tabIndex={-1} className="desk-section-title">{view.kind === 'tasks' ? 'Tareas locales' : activeTask?.title ?? 'Tarea local'}</h1>
-                {view.kind==='tasks' && <p className="desk-task-note">Anota un pendiente privado y márcalo al terminar. Para encargarlo a un agente, usa Chat directo.</p>}
+                {view.kind==='tasks' && <p className="desk-task-note">Anota un pendiente privado y márcalo al terminar. Para encargarlo a un agente, usa el chat.</p>}
               </header>
             )}
 
@@ -805,17 +829,14 @@ function App() {
             {snapshot && (
               <div hidden={view.kind !== 'home'}>
                 <MemoOnboardingGuide
-                  tools={snapshot.tools}
                   onNavigate={handleNavigateKind}
                   onOpenSideChat={handleOpenSideChat}
-                  onProbeSessions={handleProbeSessionsVoid}
-                  probingSessions={probingSessions}
                 />
               </div>
             )}
             {view.kind === 'home' && <section className="agent-start" aria-labelledby="agent-start-title">
               <div><h2 id="agent-start-title">Delegar una tarea</h2>
-                <p>Describe el objetivo en Chat directo o abre la carpeta si quieres revisar primero el proyecto.</p></div>
+                <p>Describe el objetivo en el chat o abre la carpeta si quieres revisar primero el proyecto.</p></div>
               <button className="button" type="button" onClick={()=>navigate({kind:'chat'})}>Volver al chat</button>
               <button className="button primary" type="button" onClick={() => navigate({ kind: 'projects' })}>Abrir proyectos con agente <Icon name="right" /></button>
             </section>}

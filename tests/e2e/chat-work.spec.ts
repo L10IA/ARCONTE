@@ -1,3 +1,4 @@
+import { expectProject, pickMode, pickProject, startText, stubLiveStart } from './helpers/chat-shell.ts';
 import { _electron, test, expect, type ElectronApplication, type Page } from '@playwright/test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -107,8 +108,9 @@ async function withWork(run: (page: Page, app: ElectronApplication) => Promise<v
     await page.getByTestId('nav-direct-chat').waitFor();
     page.setDefaultTimeout(5000);
     await app.evaluate(install);
+    await stubLiveStart(app);
     await page.getByTestId('nav-direct-chat').click();
-    await page.getByTestId('chat-project').selectOption('Atlas');
+    await pickProject(page, 'Atlas', 'direct');
     await run(page, app);
     expect(errors).toEqual([]);
   } finally {
@@ -156,14 +158,14 @@ test('Chat · mención explícita, edición y una decisión por propuesta', asyn
     await expect(control('chat-send')).toBeDisabled();
     await page.getByRole('button', { name: 'Mantener como texto' }).click();
     await expect(control('chat-send')).toBeEnabled();
-    await page.getByRole('button', { name: 'Pasar a @Menciones' }).click();
-    await expect(control('work-prompt')).toHaveValue(text);
+    await pickMode(page, 'mentions');
+    await control('work-prompt').fill(text);
     await page.getByText('Fuentes del proyecto', { exact: false }).first().click();
     await control('work-files').fill('../otro');
     await expect(control('work-prepare')).toBeDisabled();
     await control('work-files').fill('src/login.js');
-    await control('chat-mode-individual').click();
-    await control('chat-mode-mentions').click();
+    await pickMode(page, 'individual');
+    await pickMode(page, 'mentions');
     await expect(control('work-prompt')).toHaveValue(text);
     await page.getByText('Modelos · Predeterminados', { exact: true }).click();
     await page.getByRole('combobox', { name: 'Modelo de Codex', exact: true }).selectOption('gpt-6.3-astra');
@@ -180,8 +182,8 @@ test('Chat · mención explícita, edición y una decisión por propuesta', asyn
     await page.getByRole('button', { name: 'Guardar reparto' }).click();
     await page.getByRole('button', { name: 'Editar reparto' }).click();
     await page.getByRole('textbox', { name: 'Trabajo 2', exact: true }).fill('Otro cambio sin guardar');
-    await control('chat-project').selectOption('Foro');
-    await control('chat-project').selectOption('Atlas');
+    await pickProject(page, 'Foro', 'direct');
+    await pickProject(page, 'Atlas');
     await expect(page.getByRole('textbox', { name: 'Trabajo 2', exact: true })).toHaveValue('Otro cambio sin guardar');
     await expect(control('work-launch')).toHaveCount(0);
     await page.getByRole('button', { name: 'Descartar edición' }).click();
@@ -190,7 +192,7 @@ test('Chat · mención explícita, edición y una decisión por propuesta', asyn
     await expect(control('work-plan')).toContainText('Trabajo en curso');
     expect((await state(app)).plans.Atlas?.jobs[1]?.instruction).toBe('Prepara las pruebas de acceso');
     await change(app, { stage: 'review' });
-    await control('chat-mode-direct').click();
+    await pickMode(page, 'direct');
     await expect(control('work-notice')).toContainText('Revisa las propuestas');
     await control('work-notice').getByRole('button', { name: 'Ver encargo' }).click();
     await expect(control('work-action')).toHaveCount(2);
@@ -208,7 +210,7 @@ test('Chat · mención explícita, edición y una decisión por propuesta', asyn
     await reject.click();
     await expect(control('work-action').first()).toContainText('Rechazada');
     await expect(control('work-plan')).toContainText('Encargo terminado');
-    await control('chat-mode-direct').click();
+    await pickMode(page, 'direct');
     await expect(chat).toHaveValue(text);
     expect((await state(app)).calls).toEqual(['prepare', 'launch', 'decide', 'decide']);
   });
@@ -217,13 +219,13 @@ test('Chat · mención explícita, edición y una decisión por propuesta', asyn
 test('Chat · borradores independientes, falta de acuse y cancelación', async ({}, info) => {
   await withWork(async (page, app) => {
     const control = (key: string) => page.getByTestId(key);
-    await control('chat-mode-individual').click();
+    await pickMode(page, 'individual');
     await control('work-prompt').fill('Comprueba el acceso');
     await control('work-conversation').getByRole('combobox', {name: 'Agente', exact: true}).selectOption('claude-code');
-    await control('chat-project').selectOption('Foro');
-    await control('chat-mode-individual').click();
+    await pickProject(page, 'Foro', 'direct');
+    await pickMode(page, 'individual');
     await expect(control('work-prompt')).toHaveValue('');
-    await control('chat-project').selectOption('Atlas');
+    await pickProject(page, 'Atlas');
     await expect(control('work-prompt')).toHaveValue('Comprueba el acceso');
     const environment=page.getByRole('button',{name:'Entorno',exact:true});
     if(await environment.getAttribute('aria-expanded')!=='true') await environment.click();
@@ -264,44 +266,61 @@ test('Chat · borradores independientes, falta de acuse y cancelación', async (
 
 test('Chat · un fallo al abrir Proyectos bloquea el destino anterior hasta comprobar el nuevo', async () => {
   await withWork(async (page, app) => {
-    await page.getByTestId('chat-project').selectOption('Foro');
+    await pickProject(page, 'Foro', 'direct');
     await page.getByTestId('chat-prompt').fill('Borrador de Foro');
     await page.getByRole('button',{name:'Proyectos',exact:true}).click();
     await page.locator('#project-agent').selectOption('codex');
     await change(app,{unavailable:true});
-    await page.getByTestId('project-delegate').click();
+    await page.getByRole('button',{name:'Abrir en el chat',exact:true}).click();
     await expect(page.getByTestId('chat-project')).toBeDisabled();
     await expect(page.getByTestId('chat-library')).toBeDisabled();
     await expect(page.getByTestId('chat-prompt')).toBeHidden();
     await expect(page.getByTestId('work-prompt')).toBeHidden();
+    await expect(startText(page)).toBeHidden();
     await change(app,{unavailable:false});
     await page.getByRole('button',{name:'Reintentar',exact:true}).click();
-    await expect(page.getByTestId('chat-project')).toHaveValue('Atlas');
-    await expect(page.getByTestId('work-prompt')).toHaveValue('');
+    await expectProject(page, 'Atlas');
+    await expect(startText(page)).toHaveValue('');
     expect((await state(app)).calls).toEqual([]);
   });
 });
 
-test('Chat · delegar desde Proyectos respeta Directo y las menciones no heredan archivos anteriores', async () => {
+test('Chat · abrir desde Proyectos lleva al chat del proyecto con el cliente elegido y conserva lo escrito para el otro', async () => {
   await withWork(async (page, app) => {
     const control = (key: string) => page.getByTestId(key);
     await control('chat-provider').selectOption('claude');
     await control('chat-prompt').fill('@Claude revisa los mensajes');
     await page.getByRole('button', { name: 'Proyectos', exact: true }).click();
     await page.locator('#project-agent').selectOption('codex');
-    await control('project-delegate').click();
-    await expect(control('chat-mode-individual')).toHaveAttribute('aria-pressed', 'true');
-    await control('chat-mode-mentions').click();
+    await page.getByRole('button', { name: 'Abrir en el chat', exact: true }).click();
+    await expect(startText(page)).toHaveValue('');
+    await pickMode(page, 'direct');
+    // El botón abre con el agente elegido en Proyectos; el borrador de Claude sigue en Claude.
+    await expect(control('chat-provider')).toHaveValue('codex');
+    await expect(control('chat-prompt')).toHaveValue('');
+    await control('chat-provider').selectOption('claude');
+    await expect(control('chat-prompt')).toHaveValue('@Claude revisa los mensajes');
+    expect((await state(app)).calls).toEqual([]);
+  });
+});
+
+test('Chat · las menciones pasan al chat del proyecto sin enviarse ni tocar un encargo anterior', async () => {
+  await withWork(async (page, app) => {
+    const control = (key: string) => page.getByTestId(key);
+    await control('chat-provider').selectOption('claude');
+    await control('chat-prompt').fill('@Claude revisa los mensajes');
+    await pickMode(page, 'mentions');
     await page.getByText('Fuentes del proyecto', { exact: false }).first().click();
     await control('work-files').fill('anterior.md');
-    await control('chat-mode-direct').click();
+    await pickMode(page, 'direct');
     await expect(control('chat-provider')).toHaveValue('claude');
     await expect(control('chat-prompt')).toHaveValue('@Claude revisa los mensajes');
-    await page.getByRole('button', { name: 'Pasar a @Menciones' }).click();
-    await expect(control('work-prepare')).toBeDisabled();
-    await page.getByRole('button', { name: 'Reemplazar con el texto de Directo' }).click();
-    await expect(control('work-prompt')).toHaveValue('@Claude revisa los mensajes');
-    await expect(control('work-files')).toHaveValue('');
+    await page.getByRole('button', { name: 'Trabajar con agentes' }).click();
+    // Lo que promete el aviso: el texto queda escrito en el chat del proyecto y nada más se mueve.
+    await expect(startText(page)).toHaveValue('@Claude revisa los mensajes');
+    await pickMode(page, 'mentions');
+    await expect(control('work-prompt')).toHaveValue('');
+    await expect(control('work-files')).toHaveValue('anterior.md');
     expect((await state(app)).calls).toEqual([]);
   });
 });
@@ -309,7 +328,7 @@ test('Chat · delegar desde Proyectos respeta Directo y las menciones no heredan
 test('Chat · planificación automática, alcance por proyecto y descarte antes del envío', async ({}, info) => {
   await withWork(async (page, app) => {
     const control = (key: string) => page.getByTestId(key);
-    await control('chat-mode-auto').click();
+    await pickMode(page, 'auto');
     await control('work-prompt').fill('Mejora el formulario');
     await control('work-conversation').getByRole('combobox', {name: 'Coordinador', exact: true}).selectOption('claude-code');
     await expect(control('work-prepare')).toBeEnabled();
@@ -319,7 +338,7 @@ test('Chat · planificación automática, alcance por proyecto y descarte antes 
     expect((await state(app)).last).toMatchObject({ projectId: 'Atlas', mode:'auto', agent:'claude-code' });
     await change(app, { stage: 'ready' });
     await expect(control('work-launch')).toBeEnabled();
-    await control('chat-mode-individual').click();
+    await pickMode(page, 'individual');
     await expect(control('work-prepare')).toBeDisabled();
     await page.getByRole('button', { name: 'Ver encargo', exact: true }).click();
     await control('work-cancel').click();

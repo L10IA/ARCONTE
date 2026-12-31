@@ -340,6 +340,8 @@ export class PolicyBrokerService implements PolicyBrokerApi {
     const existing = state.chatGrants?.find(g => g.binding === binding);
     if (existing) return existing.id;
     const id = 'chat-' + randomUUID();
+    // Los de un solo modelo o modo ya no se consultan: este los incluye.
+    state.chatGrants = state.chatGrants?.filter(g => !g.mode || g.agent !== scope.agent || g.projectId !== scope.projectId || g.accountHint !== scope.accountHint);
     (state.chatGrants ??= []).push({ ...scope, id, binding, grantedAt: new Date().toISOString() });
     this.appendAudit(state, 'chat:permiso', `Envíos de texto autorizados · ${scope.agent} · ${id}`);
     this.saveState(state);

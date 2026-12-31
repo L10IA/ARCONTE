@@ -1,3 +1,4 @@
+import { expectProject } from './helpers/chat-shell.ts';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -143,7 +144,7 @@ test('legacy workspace IDs and ACP labels with unpaired surrogates survive catal
   try {
     let page = await desktop.firstWindow();
     await expect(page.getByTestId('inbox-prompt')).toBeEditable();
-    await expect(page.getByTestId('chat-project')).toHaveValue('');
+    await expectProject(page, '');
     const directory = await page.evaluate(()=>window.arconte.acp.directory());
     expect(Object.keys(directory.projects[0]!).sort()).toEqual(['id','name','root']);
     expect(Object.keys(directory.tasks[0]!).sort()).toEqual(['createdAt','id','projectId','title']);
